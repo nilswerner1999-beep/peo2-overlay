@@ -69,7 +69,7 @@ function fuerMich(it,char){
  const slots=it.slot==='ring'?['ring1','ring2']:[it.slot];
  const v=slots.map(s=>vergleiche(it,char.ausruestung[s],s,char)).sort((a,b)=>b.prozent-a.prozent)[0];
  if(it.slot==='waffe'&&w&&w.art!==it.art)v.warn.unshift(`Andere Waffenart (${it.klasse}): deine Fertigkeiten müssen dazu passen`);
- if(/Einzigartig/.test(it.seltenheit)&&it.mods.some(m=>m.art==='X'&&!m.key))v.warn.push('Spezialeffekte des Uniques sind nicht eingerechnet');
+ if(/Einzigartig/.test(it.seltenheit)&&it.mods.some(m=>m.art==='X'&&!m.key))v.warn.push('Spezialeffekte des einzigartigen Items sind nicht eingerechnet');
  const p=v.prozent>100?'mehr als doppelt so gut':(v.prozent>0?'+':v.prozent<0?'−':'')+Math.abs(v.prozent)+' %';
  if(v.fehltAttr)return{...v,status:'grau',passtNicht:v.fehltAttr>8,titel:`Nicht tragbar: ${v.fehltAttr} Attributpunkte zu wenig`};
  const gut=v.prozent>=char.schwelle;
@@ -89,14 +89,14 @@ function markt(it,einst={}){
  const p=rund(Math.min(100,s/ideal*100));gut.sort((a,b)=>b.gewicht-a.gewicht);
  const sp=einst.schwellePreis??45,sc=einst.schwelleCraft??30;
  if(it.unidentifiziert)return{p:null,status:'grau',unid:true,titel:'Erst identifizieren',gut:[],schwach:[]};
- if(!it.erweitert&&!/Normal/.test(it.seltenheit))return{p:null,status:'grau',titel:'Keine Mod-Details im Itemtext',gut:[],schwach:[]};
+ if(!it.erweitert&&!/Normal/.test(it.seltenheit))return{p:null,status:'grau',titel:'Keine Angaben zu Modifikatoren im Itemtext',gut:[],schwach:[]};
  // Vergleich mit dem, was auf dieser Itemstufe hoechstens moeglich ist: interessant fuer Leute, die gerade leveln
  let lv=0;if(it.ilvl<75){for(const [k,v] of Object.entries(it.werte)){if(!W[k]||!g[k])continue;const b=k==='dps'?refVon(k)*Math.pow(it.ilvl/80,1.6):['ruestung','ausweichen','schild'].includes(k)?refVon(k)*Math.pow(it.ilvl/80,1.3):P.besterWert(it,k)||refVon(k,slot);lv+=g[k]*Math.min(1.1,v/b)}}
  const pl=rund(Math.min(100,lv/ideal*100));const pot=C.potenzial(it,g);const max=pot===null?p:rund(Math.min(100,(s+pot)/ideal*100));const extra={roh:s,ideal,max,level:pl};
  let status='weg',titel='Nein, kaum gefragt';
  if(p>=sp){status='gelb';titel='Lohnt sich zu prüfen'}
  else if(p>=sc&&it.frei&&max>=sp+10&&(extra.sieg=C.erfolg(it,g,s,ideal,sp))>=.25){status='blau';titel='Vielleicht: erst nach dem Craften'}
- else if(pl>=(ms==='waffe'?75:50)&&it.ilvl>=20&&!/Normal/.test(it.seltenheit)){status='gelb';titel='Vielleicht: als Level-Item';extra.levelItem=true}
+ else if(pl>=(ms==='waffe'?75:50)&&it.ilvl>=20&&!/Normal/.test(it.seltenheit)){status='gelb';titel='Vielleicht: für niedrige Stufen';extra.levelItem=true}
  else if(/Normal/.test(it.seltenheit)&&it.ilvl>=80&&(it.erfordert.stufe>=65||['ring','amulett','guertel'].includes(slot))){status='blau';titel='Vielleicht: gute Craft-Basis'}
  const knapp=status==='weg'&&p>=sp-10;if(knapp)titel='Vielleicht: knapp unter der Grenze';
  // Drei Stufen: ja, vielleicht, nein. p bleibt intern, weil es kein Preis ist.

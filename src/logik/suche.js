@@ -21,10 +21,10 @@ const GRUPPEN=[
   ['Meine Lücken: Blitz + Kälte ab 25 %',`"${ab(25)}% zu (k.lte|blitz)w"`],
   ['Stiefel mit Tempo ab 20 %',bau([['tempo',20]])],['Leben UND Widerstand',`"${ab(50)} zu maximalem leben" "${ab(20)}% zu (feuer|k.lte|blitz)w"`],
   ['Energieschild ab 40',bau([['schild',40]])],['Wille',bau([['wille',20]])],['Starke Waffe',`"${ab(80)}% erh.hter physischer"`],['+ Nahkampf-Stufe',bau([['nahkampf',1]])]]},
- {name:'Uniques und Währung',b:[['Uniques','"seltenheit: einz"'],['Währung','"seltenheit: w.hr"'],['Gemmen','"seltenheit: gem"'],['Seltene Items','"seltenheit: selten"']]},
- {name:'Wegsteine und Tablets',b:[
+ {name:'Einzigartige und Währung',b:[['Einzigartige','"seltenheit: einz"'],['Währung','"seltenheit: w.hr"'],['Gemmen','"seltenheit: gem"'],['Seltene Items','"seltenheit: selten"']]},
+ {name:'Wegsteine und Tafeln',b:[
   ['Seltenheit ab 30 %',`"gegenstandsseltenheit: \\+?${ab(30)}"`],['Gruppengröße ab 15 %',`"monstergruppengr..e: \\+?${ab(15)}"`],['Seltene Monster ab 20 %',`"seltene monster: \\+?${ab(20)}"`],
-  ['Gefährliche',`"${GEFAHR}"`],['Ohne Gefährliche',`"!${GEFAHR}"`],['Tablets','"tafel|tablet"']]},
+  ['Gefährliche',`"${GEFAHR}"`],['Ohne Gefährliche',`"!${GEFAHR}"`],['Tafeln','"tafel|tablet"']]},
  {name:'Basen zum Craften',b:[['Normal, Stufe 80+',`"seltenheit: normal" "gegenstandsstufe: 8\\d"`],['Normal, Stufe 65+',`"seltenheit: normal" "gegenstandsstufe: ${ab(65)}"`],['Außergewöhnlich','"au.ergew.hnlich"'],['Zweihandschwerter','"zweihandschw"']]},
 ];
 module.exports={GRUPPEN,MOD,bau,ab,u,LIMIT:250};
