@@ -76,7 +76,7 @@ app.whenReady().then(async()=>{
  sicher(panel);sicher(karte);await seite(panel,'panel.html');await seite(karte,'karte.html');
  const merk=()=>{if(panel.isVisible()&&!TEST)dienst.setze('panelPos',panel.getBounds())};panel.on('moved',merk);panel.on('resized',merk);
  panel.on('close',e=>{if(!app.beendet){e.preventDefault();panelWeg()}});karte.on('close',e=>{if(!app.beendet){e.preventDefault();karteWeg()}});
- app.on('before-quit',e=>{if(app.beendet)return;app.beendet=true;e.preventDefault();lesen.ende().finally(()=>app.quit())});
+ app.on('before-quit',e=>{if(app.beendet)return;app.beendet=true;e.preventDefault();setTimeout(()=>process.kill(process.pid),6000);lesen.ende().finally(()=>app.quit())});
  tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'fenster','symbol.png')));tray.setToolTip('PoE2-Overlay: F3 Panel, F4 Item');
  tray.setContextMenu(Menu.buildFromTemplate([{label:'Panel öffnen',click:panelZeigen},{label:'Mit Windows starten',type:'checkbox',checked:app.getLoginItemSettings().openAtLogin,click:m=>app.setLoginItemSettings({openAtLogin:m.checked})},{type:'separator'},{label:'Beenden',click:()=>app.quit()}]));tray.on('click',panelZeigen);
  setInterval(waechter,300);lesen.start().catch(()=>{});await preise();setInterval(preise,30*60e3);

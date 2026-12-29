@@ -3,7 +3,7 @@ const {nativeImage,desktopCapturer,screen}=require('electron');const path=requir
 // Felder bei 1440 Pixel Bildhoehe, vom linken oberen Rand
 const FELD={stufe:[98,172,350,200],staerke:[690,172,775,200],geschick:[690,204,775,232],intelligenz:[690,237,775,264],feuer:[285,636,415,668],kaelte:[660,636,792,668],blitz:[285,714,415,746],chaos:[660,714,792,746]};
 let ocr=null;
-function start(){return ocr??=(async()=>{const {createWorker}=require('tesseract.js');return createWorker('eng',1,{langPath:path.join(path.dirname(require.resolve('@tesseract.js-data/eng/package.json')),'4.0.0_best_int'),gzip:true,cacheMethod:'none'})})().catch(e=>{ocr=null;throw e})}
+function start(){if(zu)return Promise.reject(new Error('wird beendet'));return ocr??=(async()=>{const {createWorker}=require('tesseract.js');return createWorker('eng',1,{langPath:path.join(path.dirname(require.resolve('@tesseract.js-data/eng/package.json')),'4.0.0_best_int'),gzip:true,cacheMethod:'none'})})().catch(e=>{ocr=null;throw e})}
 async function aufnahme(){const d=screen.getDisplayNearestPoint(screen.getCursorScreenPoint());const g={width:Math.round(d.size.width*d.scaleFactor),height:Math.round(d.size.height*d.scaleFactor)};
  const q=await desktopCapturer.getSources({types:['screen'],thumbnailSize:g});return(q.find(s=>s.display_id===String(d.id))||q[0]).thumbnail}
 function feld(bild,b,s,klein){const g=bild.getSize();const r={x:Math.round(b[0]*s),y:Math.round(b[1]*s),width:Math.round((b[2]-b[0])*s),height:Math.round((b[3]-b[1])*s)};if(r.x+r.width>g.width||r.y+r.height>g.height)return null;
@@ -12,7 +12,8 @@ function feld(bild,b,s,klein){const g=bild.getSize();const r={x:Math.round(b[0]*
  return nativeImage.createFromBitmap(o,{width:W,height:H}).toPNG()}
 async function text(w,png,ziffern){await w.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:ziffern?'0123456789%()-':''});return(await w.recognize(png)).data.text.trim()}
 // hoehe: Bildhoehe, zu der das Bild gehoert (fuer den Test uebergebbar)
-async function ausBild(bild,hoehe=bild.getSize().height){const s=hoehe/1440,w=await start();
+function ausBild(bild,hoehe){const p=arbeit.catch(()=>{}).then(()=>lesenJetzt(bild,hoehe));arbeit=p.catch(()=>{});return p}
+async function lesenJetzt(bild,hoehe=bild.getSize().height){const s=hoehe/1440,w=await start();
  const st=feld(bild,FELD.stufe,s,false);const m=st&&(await text(w,st,false)).match(/stufe\s*(\d{1,3})/i);if(!m||+m[1]<1||+m[1]>100)return null;
  const o={stufe:+m[1]};for(const k of ['staerke','geschick','intelligenz']){const t=(await text(w,feld(bild,FELD[k],s,false),true)).match(/^\d{1,4}$/);if(t)o[k]=+t[0]}
  for(const k of ['feuer','kaelte','blitz','chaos']){const t=(await text(w,feld(bild,FELD[k],s,true),true)).match(/^(-?\d{1,3})%?\((-?\d{1,3})%?\)$/);
@@ -24,5 +25,7 @@ let lage=null;
 function leiste(bild){const {AUS,erkenne}=require('./logik/skills');const g=bild.getSize(),s=g.height/1440,w=Math.round(AUS.b*s),h=Math.round(AUS.h*s);if(w>g.width)return null;
  const t=bild.crop({x:g.width-w,y:g.height-h,width:w,height:h}).resize({width:AUS.b,height:AUS.h,quality:'best'});const z=t.getSize();if(z.width!==AUS.b||z.height!==AUS.h)return null;
  const r=erkenne(t.toBitmap(),lage);if(r)lage=r.lage;return r&&r.ids}
-async function ende(){const o=ocr;ocr=null;if(o)try{await(await o).terminate()}catch{}}
+// Beenden darf nie haengen: laufende Erkennung kurz abwarten, danach hoechstens zwei Sekunden aufs Abschalten
+let zu=false,arbeit=Promise.resolve();const hoechstens=(p,ms)=>Promise.race([p.catch(()=>{}),new Promise(f=>setTimeout(f,ms))]);
+async function ende(){zu=true;await hoechstens(arbeit,2000);const o=ocr;ocr=null;if(o)await hoechstens(o.then(w=>w.terminate()),2000)}
 module.exports={leiste,ende,aufnahme,ausBild,start};
