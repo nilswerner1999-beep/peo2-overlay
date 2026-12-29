@@ -1,3 +1,12 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline'"><title>Item</title><link rel="stylesheet" href="stil.css">
-<style>body{border:1px solid var(--gold)}#k{padding:11px 14px 12px}h1{font-size:15px;margin:0;font-weight:600}h1+div{font-size:12.5px;margin-bottom:8px}.u{padding:8px 0;border-top:1px solid var(--linie)}.u h2{font-size:12.5px;font-weight:500;margin:0;color:var(--leise)}.u>b{font-size:16px;font-weight:600}ul{list-style:none;margin:5px 0 0;padding:0}li{padding:1px 0 1px 20px;text-indent:-20px;font-size:13.5px}.r{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}button{padding:3px 9px;font-size:13px}.grau,.weg{color:var(--leise)}</style>
-<div id="k"></div><script src="karte.js"></script></html>
+<!doctype html><html lang="de"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:"><title>Item</title><link rel="stylesheet" href="stil.css">
+<style>
+body{border:1px solid var(--fuge)}#k{padding:14px 16px 14px;position:relative}h1{font-size:17px;line-height:1.25;margin:0 34px 0 0;font-weight:650;letter-spacing:-.01em}.meta{font-size:14px;color:var(--nebel);margin:1px 34px 12px 0}
+#f{position:absolute;right:10px;top:10px;padding:6px;color:var(--nebel);background:none}#f:hover{background:var(--platte)}#f.an{color:var(--dunkel);background:var(--kreide)}#f svg{display:block}
+.urteil{display:grid;grid-template-columns:1fr 1fr;gap:8px}.urteil>div:only-child{grid-column:1/-1}
+.feld{border-radius:9px;padding:9px 12px 10px;background:var(--platte);color:var(--kreide)}.feld small{display:block;font-size:13.5px;opacity:.8}.feld b{display:block;font-size:20px;line-height:1.2;letter-spacing:-.015em;font-weight:680}.feld span{font-size:14px;font-weight:520}
+.feld.gruen{background:var(--moos);color:var(--dunkel)}.feld.gelb{background:var(--bernstein);color:var(--dunkel)}.feld.blau{background:var(--kobalt);color:var(--dunkel)}.feld.rot b{color:var(--ziegel)}
+h2{font-size:14.5px;font-weight:650;margin:15px 0 4px}h2 small{font-weight:450;color:var(--nebel);font-size:13.5px}.satz{font-size:14px;color:#c9d3dc;margin:0 0 4px}
+.w{font-size:14px;color:var(--bernstein);padding:1px 0}.d{display:grid;grid-template-columns:62px 1fr;gap:9px;font-size:14px;padding:1.500px 0}.d b{text-align:right}.d small{font-size:13px;color:var(--nebel);display:block;line-height:1.25}
+.q{display:grid;grid-template-columns:1fr 70px 40px;gap:10px;align-items:center;font-size:14px;padding:1.500px 0}.q i{height:4px;border-radius:2px;background:var(--tief);display:block;overflow:hidden}.q i::before{content:"";display:block;height:100%;width:var(--p);background:var(--f);border-radius:2px}.q span:last-child{text-align:right;color:var(--nebel)}
+.r{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:12px}.r button{font-size:14px;padding:5px 11px}.r .still{padding:5px 8px}.r .leise{font-size:14px;margin-right:2px}
+</style><div id="k"></div><script src="karte.js"></script></html>

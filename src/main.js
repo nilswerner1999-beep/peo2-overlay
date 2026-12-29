@@ -8,13 +8,13 @@ if(!TEST&&!app.requestSingleInstanceLock())app.quit();
 const win=process.platform==='win32'?require('./win'):{vorne:()=>0,titel:()=>'',nachVorne(){},ablageNr:()=>0,kopiere:()=>false,tasten:()=>false};
 let panel,karte,tray,dienst,spielHwnd=0,tastenAn=false,laeuft=false;
 const seite=(w,n)=>w.loadFile(path.join(__dirname,'fenster',n));
-const opt={frame:false,show:false,skipTaskbar:true,alwaysOnTop:true,fullscreenable:false,maximizable:false,minimizable:false,backgroundColor:'#14110d',webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true,contextIsolation:true}};
+const opt={frame:false,show:false,skipTaskbar:true,alwaysOnTop:true,fullscreenable:false,maximizable:false,minimizable:false,backgroundColor:'#1b2129',webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true,contextIsolation:true}};
 function sicher(w){w.setAlwaysOnTop(true,'screen-saver');w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault())}
 function panelZeigen(){
  if(panel.isVisible())return panelWeg();
  const p=dienst._s().panelPos;const d=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
  let g=p&&screen.getAllDisplays().some(({workArea:a})=>p.x>=a.x-50&&p.x<a.x+a.width-80&&p.y>=a.y-10&&p.y<a.y+a.height-60)?p:null;
- if(!g){const b=Math.min(860,d.width-40),h=Math.min(680,d.height-60);g={x:Math.round(d.x+(d.width-b)/2),y:d.y,width:b,height:h}}
+ if(!g){const b=Math.min(940,d.width-40),h=Math.min(700,d.height-60);g={x:Math.round(d.x+(d.width-b)/2),y:d.y,width:b,height:h}}
  panel.setBounds(g);panel.setOpacity(dienst._s().deckkraft/100);panel.show();panel.focus();panel.webContents.send('zeigen')}
 function panelWeg(){panel.hide();if(spielHwnd)win.nachVorne(spielHwnd)}
 // Karte schliesst sich von selbst, sobald die Maus Item und Karte verlaesst
@@ -61,7 +61,7 @@ app.on('second-instance',()=>panel&&!panel.isVisible()&&panelZeigen());
 app.on('window-all-closed',()=>{});
 app.whenReady().then(async()=>{
  dienst=require('./dienst')(path.join(app.getPath('userData'),'speicher.json'));
- panel=new BrowserWindow({...opt,width:860,height:680,minWidth:640,minHeight:420,title:'PoE2-Overlay'});karte=new BrowserWindow({...opt,width:400,height:300,resizable:false,title:'PoE2-Overlay Karte'});
+ panel=new BrowserWindow({...opt,width:940,height:700,minWidth:640,minHeight:420,title:'PoE2-Overlay'});karte=new BrowserWindow({...opt,width:400,height:300,resizable:false,title:'PoE2-Overlay Karte'});
  sicher(panel);sicher(karte);await seite(panel,'panel.html');await seite(karte,'karte.html');
  const merk=()=>{if(panel.isVisible()&&!TEST)dienst.setze('panelPos',panel.getBounds())};panel.on('moved',merk);panel.on('resized',merk);
  panel.on('close',e=>{if(!app.beendet){e.preventDefault();panelWeg()}});karte.on('close',e=>{if(!app.beendet){e.preventDefault();karteWeg()}});

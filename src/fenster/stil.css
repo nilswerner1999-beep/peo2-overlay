@@ -1,7 +1,21 @@
-:root{--bg:#14110d;--flaeche:#1d1812;--flaeche2:#271f17;--linie:#3d3223;--text:#ece3d2;--leise:#a99c86;--gold:#d9ad58;--gruen:#7fc97a;--rot:#e5786b;--gelb:#ecc94f;--blau:#79aee8;font:14px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--text);background:var(--bg)}
-*{box-sizing:border-box}body{margin:0;overflow:hidden}button,input,select{font:inherit;color:inherit}
-button{background:var(--flaeche2);border:1px solid var(--linie);border-radius:6px;padding:5px 11px;cursor:pointer}button:hover{border-color:var(--gold)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
-button.haupt{background:var(--gold);color:#1a1408;border-color:var(--gold);font-weight:600}button.klein{padding:2px 8px;font-size:13px}button.an{border-color:var(--gold);color:var(--gold)}
-input,select{background:#0f0c09;border:1px solid var(--linie);border-radius:6px;padding:5px 8px;min-width:0}input[type=number]{width:76px}input[type=range]{padding:0;accent-color:var(--gold)}input[type=checkbox]{accent-color:var(--gold)}
-::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:var(--linie);border-radius:5px}
-.leise{color:var(--leise)}.gruen{color:var(--gruen)}.rot{color:var(--rot)}.gelb{color:var(--gelb)}.blau{color:var(--blau)}.gold{color:var(--gold)}
+@font-face{font-family:Hanken;src:url(schrift.woff2) format("woff2");font-weight:100 900}
+:root{--grund:#1b2129;--platte:#252d37;--tief:#151a20;--fuge:#35404d;--kreide:#eef2f5;--nebel:#9eacba;--moos:#63c08d;--bernstein:#e9b44c;--kobalt:#78a9f5;--ziegel:#ea8479;--dunkel:#12161b;
+font:15px/1.45 Hanken,"Segoe UI",sans-serif;color:var(--kreide);background:var(--grund);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0;overflow:hidden}b,strong{font-weight:650}p{margin:0 0 10px;max-width:70ch}
+button,input,select{font:inherit;color:inherit}
+button{background:var(--platte);border:0;border-radius:7px;padding:7px 13px;cursor:pointer;font-weight:520}
+button:hover{background:#303a46}button:active{background:#3a4654}
+button.haupt{background:var(--kreide);color:var(--dunkel);font-weight:650}button.haupt:hover{background:#fff}
+button.klein{padding:4px 10px;font-size:14px}button.still{background:none;color:var(--nebel);padding:4px 8px}button.still:hover{color:var(--kreide);background:var(--platte)}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:2px solid var(--kobalt);outline-offset:2px}
+input,select{background:var(--tief);border:1px solid transparent;border-radius:7px;padding:6px 10px;min-width:0}input:hover,select:hover{border-color:var(--fuge)}input:focus,select:focus{border-color:var(--kobalt);outline:0}input::placeholder{color:#7b8997}
+input[type=number]{width:74px;appearance:textfield}input[type=number]::-webkit-inner-spin-button{display:none}
+select{appearance:none;padding-right:28px;background:var(--tief) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239eacba' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center}
+input[type=checkbox],input[type=radio]{accent-color:var(--kreide);width:16px;height:16px;margin:0;vertical-align:-2px}
+input[type=range]{appearance:none;padding:0;height:18px;background:none;border:0}input[type=range]::-webkit-slider-runnable-track{height:3px;border-radius:2px;background:var(--fuge)}input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;margin-top:-5.5px;border-radius:50%;background:var(--kreide)}
+::-webkit-scrollbar{width:12px}::-webkit-scrollbar-thumb{background:var(--fuge);border-radius:6px;border:4px solid var(--grund)}
+.leise{color:var(--nebel)}.gruen{color:var(--moos)}.rot{color:var(--ziegel)}.gelb{color:var(--bernstein)}.blau{color:var(--kobalt)}.gold{color:var(--kreide)}
+/* Umschalter: zusammengehoerende Optionen in einer Schiene */
+.wahl{display:inline-flex;background:var(--tief);border-radius:8px;padding:3px}.wahl button{background:none;color:var(--nebel);padding:4px 11px;font-size:14px;border-radius:6px}.wahl button:hover{color:var(--kreide)}.wahl button.an{background:var(--fuge);color:var(--kreide)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
