@@ -1,24 +1,38 @@
 // Liest das offene Charakterfenster: ein Bild pro Tastendruck oder Klick, ausgewertet nur auf diesem PC.
 const {nativeImage,desktopCapturer,screen}=require('electron');const path=require('path');
-// Felder bei 1440 Pixel Bildhoehe, vom linken oberen Rand
-const FELD={stufe:[98,172,350,200],staerke:[690,172,775,200],geschick:[690,204,775,232],intelligenz:[690,237,775,264],feuer:[285,636,415,668],kaelte:[660,636,792,668],blitz:[285,714,415,746],chaos:[660,714,792,746]};
+// Suchbereiche bei 1440 Pixel Bildhoehe, grosszuegig: Der Text wird darin gesucht, ein paar Pixel Versatz stoeren nicht
+const FELD={stufe:[84,162,362,208],staerke:[668,164,800,206],geschick:[668,196,800,238],intelligenz:[668,229,800,271],feuer:[268,624,432,680],kaelte:[646,624,808,680],blitz:[268,702,432,758],chaos:[646,702,808,758]};
 let ocr=null;
 function start(){if(zu)return Promise.reject(new Error('wird beendet'));return ocr??=(async()=>{const {createWorker}=require('tesseract.js');return createWorker('eng',1,{langPath:path.join(path.dirname(require.resolve('@tesseract.js-data/eng/package.json')),'4.0.0_best_int'),gzip:true,cacheMethod:'none'})})().catch(e=>{ocr=null;throw e})}
 async function aufnahme(){const d=screen.getDisplayNearestPoint(screen.getCursorScreenPoint());const g={width:Math.round(d.size.width*d.scaleFactor),height:Math.round(d.size.height*d.scaleFactor)};
  const q=await desktopCapturer.getSources({types:['screen'],thumbnailSize:g});return(q.find(s=>s.display_id===String(d.id))||q[0]).thumbnail}
-function feld(bild,b,s,klein){const g=bild.getSize();const r={x:Math.round(b[0]*s),y:Math.round(b[1]*s),width:Math.round((b[2]-b[0])*s),height:Math.round((b[3]-b[1])*s)};if(r.x+r.width>g.width||r.y+r.height>g.height)return null;
- const w=(b[2]-b[0])*4,h=(b[3]-b[1])*4;const t=bild.crop(r).resize({width:w,height:h,quality:'best'});const a=t.toBitmap(),z=t.getSize(),R=30,W=z.width+2*R,H=z.height+2*R;const o=Buffer.alloc(W*H*4,255);const T=klein?85:120;
- for(let y=0;y<z.height;y++)for(let x=0;x<z.width;x++){const i=(y*z.width+x)*4;const l=Math.max(.114*a[i]+.587*a[i+1]+.299*a[i+2],.8*Math.max(a[i],a[i+1],a[i+2]));const v=l>T+45?0:l<T-25?255:Math.round(255-(l-T+25)*255/70);const k=((y+R)*W+x+R)*4;o[k]=o[k+1]=o[k+2]=v}
+const F=3; // Vergroesserung gegenueber 1440
+// Schneidet den Bereich aus und behaelt nur Teile, die zur Textzeile gehoeren. stufe: Schwelle ueber dem Hintergrund
+function feld(bild,b,s){const g=bild.getSize();const r={x:Math.max(0,Math.round(b[0]*s)),y:Math.max(0,Math.round(b[1]*s)),width:Math.round((b[2]-b[0])*s),height:Math.round((b[3]-b[1])*s)};if(r.x+r.width>g.width||r.y+r.height>g.height)return null;
+ const t=bild.crop(r).resize({width:(b[2]-b[0])*F,height:(b[3]-b[1])*F,quality:'best'});const a=t.toBitmap(),{width:w,height:h}=t.getSize(),l=new Uint8Array(w*h);for(let i=0;i<w*h;i++)l[i]=Math.max(.114*a[i*4]+.587*a[i*4+1]+.299*a[i*4+2],.8*Math.max(a[i*4],a[i*4+1],a[i*4+2]));
+ const st=[...l].sort((x,y)=>x-y);return{l,w,h,grund:st[st.length>>1]}}
+function zeile(f,ueber){if(!f)return null;const{l,w,h,grund}=f,T=Math.min(200,grund+ueber),nr=new Int32Array(w*h),teile=[];
+ for(let p=0;p<w*h;p++){if(nr[p]||l[p]<T)continue;const t={n:teile.length+1,x0:w,x1:0,y0:h,y1:0,z:0},q=[p];nr[p]=t.n;while(q.length){const c=q.pop(),x=c%w,y=c/w|0;t.z++;if(x<t.x0)t.x0=x;if(x>t.x1)t.x1=x;if(y<t.y0)t.y0=y;if(y>t.y1)t.y1=y;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=w||Y>=h)continue;const d=Y*w+X;if(!nr[d]&&l[d]>=T){nr[d]=t.n;q.push(d)}}}teile.push(t)}
+ const rand=t=>t.x0<=1||t.y0<=1||t.x1>=w-2||t.y1>=h-2,hoch=t=>t.y1-t.y0+1;
+ const gross=teile.filter(t=>!rand(t)&&hoch(t)>=9*F&&hoch(t)<=28*F&&t.x1-t.x0<=26*F);if(!gross.length)return null;
+ // Zeile: Mitte der meisten grossen Teile
+ const mitte=gross.map(t=>(t.y0+t.y1)/2).sort((x,y)=>x-y)[gross.length>>1],reihe=gross.filter(t=>Math.abs((t.y0+t.y1)/2-mitte)<6*F),oben=Math.min(...reihe.map(t=>t.y0))-2*F,unten=Math.max(...reihe.map(t=>t.y1))+2*F;
+ const gut=new Set(teile.filter(t=>!rand(t)&&t.y0>=oben&&t.y1<=unten&&t.z>=2*F).map(t=>t.n));const x0=Math.min(...teile.filter(t=>gut.has(t.n)).map(t=>t.x0)),x1=Math.max(...teile.filter(t=>gut.has(t.n)).map(t=>t.x1));
+ const R=30,W=x1-x0+1+2*R,H=unten-oben+1+2*R,o=Buffer.alloc(W*H*4,255);
+ for(let y=Math.max(0,oben);y<=Math.min(h-1,unten);y++)for(let x=x0;x<=x1;x++){const p=y*w+x;let nah=gut.has(nr[p]);if(!nah)for(const d of [1,-1,w,-w])if(gut.has(nr[p+d]))nah=true;if(!nah)continue;const v=Math.max(0,Math.min(255,Math.round(255-(l[p]-(T-25))*255/60))),k=((y-oben+R)*W+x-x0+R)*4;o[k]=o[k+1]=o[k+2]=v}
  return nativeImage.createFromBitmap(o,{width:W,height:H}).toPNG()}
 async function text(w,png,ziffern){await w.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:ziffern?'0123456789%()-':''});return(await w.recognize(png)).data.text.trim()}
 // hoehe: Bildhoehe, zu der das Bild gehoert (fuer den Test uebergebbar)
 function ausBild(bild,hoehe){const p=arbeit.catch(()=>{}).then(()=>lesenJetzt(bild,hoehe));arbeit=p.catch(()=>{});return p}
+// Liest dasselbe Feld mit mehreren Schwellen. Ein Wert zaehlt erst, wenn zwei Durchgaenge uebereinstimmen.
+async function sicher(w,bild,b,s,ziffern,deute){const f=feld(bild,b,s),zahl=new Map();for(const u of [62,45,80,34,100]){const png=zeile(f,u);if(!png)continue;const r=deute((await text(w,png,ziffern)).replace(/\s+/g,ziffern?'':' '));if(r===null)continue;const n=(zahl.get(r)||0)+1;if(n>=2)return r;zahl.set(r,n)}return undefined}
+const widerstand=t=>{const m=t.match(/^(-?\d{1,3})%?\(?(-?\d{1,3})%?\)?$/);if(!m)return null;const a=+m[1],b=+m[2];
+ // Plausibel nur, wenn der angezeigte Wert zum Klammerwert passt
+ return a===b||(a<b&&a>=75&&a<=90)?b:null};
 async function lesenJetzt(bild,hoehe=bild.getSize().height){const s=hoehe/1440,w=await start();
- const st=feld(bild,FELD.stufe,s,false);const m=st&&(await text(w,st,false)).match(/stufe\s*(\d{1,3})/i);if(!m||+m[1]<1||+m[1]>100)return null;
- const o={stufe:+m[1]};for(const k of ['staerke','geschick','intelligenz']){const t=(await text(w,feld(bild,FELD[k],s,false),true)).match(/^\d{1,4}$/);if(t)o[k]=+t[0]}
- for(const k of ['feuer','kaelte','blitz','chaos']){const t=(await text(w,feld(bild,FELD[k],s,true),true)).match(/^(-?\d{1,3})%?\((-?\d{1,3})%?\)$/);
-  // Plausibel nur, wenn der angezeigte Wert zum Klammerwert passt
-  if(t&&(+t[1]===+t[2]||(+t[1]<+t[2]&&+t[1]>=75&&+t[1]<=90)))o[k]=+t[2]}
+ const stufe=await sicher(w,bild,FELD.stufe,s,false,t=>{const m=t.match(/stufe\s*(\d{1,3})\b/i);return m&&+m[1]>=1&&+m[1]<=100?+m[1]:null});if(stufe===undefined)return null;
+ const o={stufe};for(const k of ['staerke','geschick','intelligenz']){const v=await sicher(w,bild,FELD[k],s,true,t=>/^\d{1,4}$/.test(t)?+t:null);if(v!==undefined)o[k]=v}
+ for(const k of ['feuer','kaelte','blitz','chaos']){const v=await sicher(w,bild,FELD[k],s,true,widerstand);if(v!==undefined)o[k]=v}
  return o}
 // Fertigkeitenleiste unten rechts, auf 1440 Pixel Hoehe gebracht. Gibt Kennungen der Fertigkeiten zurueck oder null.
 let lage=null;
