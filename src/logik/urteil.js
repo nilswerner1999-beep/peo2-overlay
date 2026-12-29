@@ -95,7 +95,7 @@ function markt(it,einst={}){
  const pl=rund(Math.min(100,lv/ideal*100));const pot=C.potenzial(it,g);const max=pot===null?p:rund(Math.min(100,(s+pot)/ideal*100));const extra={roh:s,ideal,max,level:pl};
  let status='weg',titel=`Kein Marktwert (${p} %)`;
  if(p>=sp){status='gelb';titel=`Preis prüfen (${p} %)`}
- else if(p>=sc&&it.frei&&max>=sp+10&&C.chance(it,g)>=.12){status='blau';titel=`Craften: jetzt ${p} %, bis ${max} % möglich`}
+ else if(p>=sc&&it.frei&&max>=sp+10&&(extra.sieg=C.erfolg(it,g,s,ideal,sp))>=.25){status='blau';titel=`Craften: in ${rund(extra.sieg*100)} % der Fälle verkaufbar`}
  else if(pl>=(ms==='waffe'?75:50)&&it.ilvl>=20&&!/Normal/.test(it.seltenheit)){status='gelb';titel=`Als Level-Item inserieren (${pl} % für Itemstufe ${it.ilvl})`;extra.levelItem=true}
  else if(/Normal/.test(it.seltenheit)&&it.ilvl>=80&&(it.erfordert.stufe>=65||['ring','amulett','guertel'].includes(slot))){status='blau';titel=`Craft-Basis (Stufe ${it.ilvl})`}
  return{p,status,titel,gut,schwach,...extra};

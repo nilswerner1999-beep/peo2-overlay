@@ -8,7 +8,7 @@ function ichKurz(i){const p=i.prozent===undefined?'':i.prozent>100?'mehr als dop
  if(i.status==='gruen')return[/leer|frei/.test(i.titel)?'Anziehen':i.prozent===undefined?i.titel:'Anziehen',/leer|frei/.test(i.titel)?'Platz ist frei':p];
  if(/^Nicht tragbar/.test(i.titel))return['Nicht tragbar',i.titel.replace(/^.*: /,'')];if(/^Aufheben/.test(i.titel))return['Für später',i.titel.replace(/^Aufheben: /,'')];if(/trägst/.test(i.titel))return['Angelegt','trägst du gerade'];
  if(i.prozent===undefined||i.passtNicht)return i.passtNicht?['Passt nicht',null,i.titel]:[i.titel,''];if(i.status==='rot')return['Schlechter',p];return['Gleich gut',p]}
-function marktKurz(m){if(m.levelItem)return['Inserieren','als Level-Item'];if(m.status==='gelb')return['Preis prüfen',m.p!==null&&m.p!==undefined?`${m.p} % vom Ideal`:''];if(m.status==='blau')return[m.max&&m.p?'Craften':'Craft-Basis',m.max&&m.p?`${m.p} %, bis ${m.max} % möglich`:''];if(m.unid)return['Unbekannt','erst identifizieren'];return['Kein Wert',m.p!==null&&m.p!==undefined?`${m.p} % vom Ideal`:'']}
+function marktKurz(m){if(m.levelItem)return['Inserieren','als Level-Item'];if(m.status==='gelb')return['Preis prüfen',m.p!==null&&m.p!==undefined?`${m.p} % vom Ideal`:''];if(m.status==='blau')return[m.max&&m.p?'Craften':'Craft-Basis',m.max&&m.p?`klappt in ca. ${Math.round(m.sieg*100)} % der Fälle`:''];if(m.unid)return['Unbekannt','erst identifizieren'];return['Kein Wert',m.p!==null&&m.p!==undefined?`${m.p} % vom Ideal`:'']}
 const feld=(n,st,[a,b])=>`<div class="feld ${st}"><small>${n}</small><b>${esc(a)}</b>${b?`<span>${esc(b)}</span>`:''}</div>`;
 function mal(){
  if(o.fehler){K.innerHTML=`<p class="satz" style="margin:0">${esc(o.fehler)}</p>`;return api.ruf('hoehe',K.offsetHeight+2)}
