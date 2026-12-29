@@ -56,7 +56,7 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
  let vor=null;if(k==='setze'&&/^taste/.test(a[0])){vor=true;tasten(false)}
  const r=await dienst[k](...a);if(vor)waechter();if(k==='setze'&&a[0]==='deckkraft')panel.setOpacity(a[1]/100);
- if(k==='anlegen')panel.webContents.send('neu');return r});
+ if(k==='anlegen'||k==='zurueck')panel.webContents.send('neu');return r});
 app.on('second-instance',()=>panel&&!panel.isVisible()&&panelZeigen());
 app.on('window-all-closed',()=>{});
 app.whenReady().then(async()=>{

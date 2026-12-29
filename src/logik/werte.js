@@ -58,8 +58,14 @@ const MARKT={
  guertel:{...G,staerke:1,ruestung:.5},
  amulett:{...G,wille:4,nahkampfStufe:5,zauberStufe:5,lebenProz:2.5,kritSchaden:2.5,krit:1.5,seltenheit:3,zauberSchaden:1.5,zauberTempo:2,mana:1},
  ring:{...G,flachPhys:3,flachEle:2.5,seltenheit:3.5,mana:1.5,zauberTempo:2,manaregen:1,staerke:.7,geschick:.7,intelligenz:.7},
- nebenhand:{...G,schild:3,ruestung:2,ausweichen:2,zauberStufe:4,zauberSchaden:3},
+ nebenhand:{...G,schild:2.5,ruestung:2.5,ausweichen:2.5},
+ fokus:{...G,schild:3,zauberStufe:5,zauberSchaden:3.5,zauberTempo:3,krit:1.5,mana:1.5},
+ koecher:{leben:3,angrifftempo:4,flachPhys:4,flachEle:3,krit:2.5,kritSchaden:3.5,feuer:1.5,kaelte:1.5,blitz:1.5,seltenheit:1.5},
+ zauberwaffe:{zauberStufe:7,zauberSchaden:6,zauberTempo:4,krit:2,kritSchaden:2,mana:1.5,wille:2},
 };
+const ZAUBER=new Set(['Wand','Staff','Sceptre']);
+const marktSlot=it=>it.art==='Quiver'?'koecher':it.art==='Focus'?'fokus':ZAUBER.has(it.art)?'zauberwaffe':it.slot;
+const dpsRef=it=>it.zweihand?(['Bow','Crossbow'].includes(it.art)?550:650):420;
 const RES=['feuer','kaelte','blitz','chaos'];
 const refVon=(k,slot)=>{const r=W[k][1];return ['ruestung','ausweichen','schild'].includes(k)?r*(DEFREF[slot.replace(/\d/,'')]||.1):r};
-module.exports={W,SLOTS,SLOTNAME,VORLAGEN,MARKT,RES,refVon};
+module.exports={ZAUBER,marktSlot,dpsRef,W,SLOTS,SLOTNAME,VORLAGEN,MARKT,RES,refVon};

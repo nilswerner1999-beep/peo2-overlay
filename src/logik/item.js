@@ -3,7 +3,7 @@ const T=require('../daten/texte.json');const {W}=require('./werte');
 const refZuKey={};for(const [k,v] of Object.entries(W))for(const r of v[2])refZuKey[r.toLowerCase()]=k;
 // deutsche Texte, die in den Quelldaten nur mit Karten-Zusatz stehen
 const DIREKT={'#% erhöhte seltenheit gefundener gegenstände':'seltenheit','#% erhöhter elementarschaden mit angriffsfertigkeiten':'eleAngriff','gewährt # leben pro getroffenem gegner':'lebenTreffer'};
-const zahl=s=>parseFloat(s.replace(',','.'));
+const zahl=s=>parseFloat(s.replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.'));
 const ZAHL=/([+-]?\d+(?:[.,]\d+)?)(?:\((-?\d+(?:[.,]\d+)?)-(-?\d+(?:[.,]\d+)?)\))?/g;
 
 function modZeile(roh){
@@ -21,6 +21,7 @@ function modZeile(roh){
  if(m&&m.max!==m.min)roll=Math.max(0,Math.min(1,(m.w-m.min)/(m.max-m.min)));
  return{text:klar,norm,ref,key,wert,roll};
 }
+const {ZAUBER}=require('./werte');
 const ART={Helmet:'helm','Body Armour':'koerper',Gloves:'handschuhe',Boots:'stiefel',Belt:'guertel',Amulet:'amulett',Ring:'ring',Shield:'nebenhand',CrestShield:'nebenhand',Targe:'nebenhand',Buckler:'nebenhand',Focus:'nebenhand',Quiver:'nebenhand'};
 const ZWEI=new Set(['Two Hand Sword','Two Hand Axe','Two Hand Mace','Warstaff','Bow','Crossbow','Staff','Talisman']);const WAFFEN=new Set([...ZWEI,'One Hand Sword','One Hand Axe','One Hand Mace','Spear','Flail','Dagger','Claw','Wand','Sceptre','TrapTool']);
 const namenLang=Object.keys(T.basen).sort((a,b)=>b.length-a.length);
@@ -37,12 +38,12 @@ function lies(text){
  it.name=namen[0]||'';it.basis=namen[1]||namen[0]||'';
  it.ilvl=parseInt(feld('Gegenstandsstufe: '))||0;
  it.verderbt=teile.some(t=>t.includes('Verderbt'));it.gespiegelt=teile.some(t=>t.includes('Gespiegelt'));
- it.unidentifiziert=teile.some(t=>t.some(z=>/^(Nicht identifiziert|Unidentifiziert)$/i.test(z)));
+ it.unidentifiziert=teile.some(t=>t.some(z=>/^(Nicht identifiziert|Unidentifiziert)(\s*\(.*\))?$/i.test(z)));
  it.fassungen=((feld('Fassungen: ')||'').match(/S/g)||[]).length;
  const n=p=>{const f=feld(p);return f?zahl(f.replace(/\.(?=\d{3}\b)/g,'')):0};
  it.kopf={ruestung:n('Rüstung: '),ausweichen:n('Ausweichwert: '),schild:n('Energieschild: ')};
  const aps=n('Angriffe pro Sekunde: ');it.waffe=aps>0;
- if(it.waffe){let s=0;const art={};for(const t of teile)for(const z of t){const m=z.match(/^(Physischer Schaden|Elementarschaden|Feuerschaden|Kälteschaden|Blitzschaden|Chaosschaden): (.*)/);if(m){let a=0;for(const p of m[2].matchAll(/(\d+)-(\d+)/g))a+=(+p[1]+ +p[2])/2;art[m[1]]=a*aps;s+=a*aps}}it.kopf.dps=s;it.dpsArt=art;it.aps=aps}
+ if(it.waffe){let s=0;const art={};for(const t of teile)for(const z of t){const m=z.match(/^(Physischer Schaden|Elementarschaden|Feuerschaden|Kälteschaden|Blitzschaden|Chaosschaden): (.*)/);if(m){let a=0;for(const p of m[2].replace(/[.,](?=\d{3}\b)/g,'').matchAll(/(\d+)-(\d+)/g))a+=(+p[1]+ +p[2])/2;art[m[1]]=a*aps;s+=a*aps}}it.kopf.dps=s;it.dpsArt=art;it.aps=aps}
  const erf=feld('Erfordert: ')||'';const e=r=>{const m=erf.match(r);return m?+m[1]:0};
  it.erfordert={stufe:e(/Stufe (\d+)/),staerke:e(/(\d+) (?:\(\w+\) )?(?:Str|Stärke)/),geschick:e(/(\d+) (?:\(\w+\) )?(?:Ges|Geschick)/),intelligenz:e(/(\d+) (?:\(\w+\) )?(?:Int)/)};
  it.basisRein=basisSuche(it);it.art=(it.basisRein&&T.art[it.basisRein])||null;it.qualitaet=n('Qualität: ');
@@ -69,6 +70,8 @@ function addiere(ziel,m,it){
  const plus=(k,w)=>ziel[k]=(ziel[k]||0)+w;
  if(m.key){plus(m.key,m.wert);return}
  const r=(m.ref||'').toLowerCase();
+ if(/^# to level of all (fire|cold|lightning|chaos|physical) spell skills$/.test(r)){plus('zauberStufe',m.wert);m.key='zauberStufe';return}
+ if((ZAUBER.has(it.art)||it.art==='Focus')&&/^#% increased (fire|cold|lightning|chaos|elemental|spell physical) damage$/.test(r)){plus('zauberSchaden',m.wert);m.key='zauberSchaden';return}
  if(r==='#% to all elemental resistances')['feuer','kaelte','blitz'].forEach(k=>plus(k,m.wert));
  else if(r==='# to all attributes')['staerke','geschick','intelligenz'].forEach(k=>plus(k,m.wert));
  else if(/^#% to (fire|cold|lightning) and (cold|lightning|chaos|fire) resistances?$/.test(r)){const N={fire:'feuer',cold:'kaelte',lightning:'blitz',chaos:'chaos'};r.match(/fire|cold|lightning|chaos/g).forEach(x=>plus(N[x],m.wert))}

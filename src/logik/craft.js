@@ -1,10 +1,10 @@
 // Craft-Plan fuer genau dieses Item. Haeufigkeiten der Mods veroeffentlicht GGG nicht: Chancen nehmen an, dass alle gleich oft kommen.
-const {W,MARKT,RES,refVon}=require('./werte');const P=require('./pool');const T=require('../daten/texte.json');
+const {refVon:refStart,marktSlot}=require('./werte');const P=require('./pool');const T=require('../daten/texte.json');
 const nameVon=id=>T.waehrung[id]||id;
-function modWert(w,g,slot){if(w.key==='alleres')return ['feuer','kaelte','blitz'].reduce((a,k)=>a+(g[k]||0)*w.wert/refVon(k,slot),0);if(w.key==='alleattr')return ['staerke','geschick','intelligenz'].reduce((a,k)=>a+(g[k]||0)*w.wert/refVon(k,slot),0);
- if(!w.key||!g[w.key])return 0;if(w.lokal)return g[w.key]*w.lokal*.4;return g[w.key]*Math.min(1.2,w.wert/refVon(w.key,slot))}
+function modWert(w,g,it,ich){const refVon=k=>ich?refStart(k,it.slot):P.refFuer(it,k);if(w.key==='alleres')return ['feuer','kaelte','blitz'].reduce((a,k)=>a+(g[k]||0)*w.wert/refVon(k,it.slot),0);if(w.key==='alleattr')return ['staerke','geschick','intelligenz'].reduce((a,k)=>a+(g[k]||0)*w.wert/refVon(k,it.slot),0);
+ if(!w.key||!g[w.key])return 0;if(w.lokal)return g[w.key]*w.lokal*.4;return g[w.key]*Math.min(1.2,w.wert/refVon(w.key,it.slot))}
 function vorhanden(it,p){const n=new Set();for(const m of it.mods)if(m.ref)n.add(m.ref.toLowerCase());return x=>x.w.every(w=>n.has(w.n))||(x.w.length===1&&n.has(x.w[0].n))}
-function ziele(it,g){const p=P.pool(it);if(!p)return null;const hat=vorhanden(it,p);const top=Object.values(g).sort((a,b)=>b-a).slice(0,5).reduce((a,b)=>a+b,0);const grenze=Math.max(.01,top*.04);const o={P:[],S:[]};for(const x of p.gruppen){if(hat(x))continue;const v=x.w.reduce((a,w)=>a+modWert(w,g,it.slot),0);o[x.s].push({...x,v})}
+function ziele(it,g,ich){const p=P.pool(it);if(!p)return null;const hat=vorhanden(it,p);const top=Object.values(g).sort((a,b)=>b-a).slice(0,5).reduce((a,b)=>a+b,0);const grenze=Math.max(.01,top*.04);const o={P:[],S:[]};for(const x of p.gruppen){if(hat(x))continue;const v=x.w.reduce((a,w)=>a+modWert(w,g,it,ich),0);o[x.s].push({...x,v})}
  for(const s of ['P','S']){o[s].sort((a,b)=>b.v-a.v);const b=o[s][0]?.v||0;o[s].forEach(x=>x.gut=x.v>=b*.45&&x.v>=grenze)}return{...o,typ:p.typ}}
 const art=it=>/Selten/.test(it.seltenheit)?'rare':/Magisch/.test(it.seltenheit)?'magic':/Normal/.test(it.seltenheit)?'normal':null;
 function offen(it){const r=art(it);if(it.verderbt||it.gespiegelt||!r)return{P:0,S:0};return{P:Math.max(0,3-it.prae),S:Math.max(0,3-it.suf)}}
@@ -14,12 +14,12 @@ function potenzial(it,g){const z=ziele(it,g);if(!z)return null;const f=offen(it)
 // Anteil brauchbarer Mods unter allem, was auf die freien Plaetze kommen kann
 function chance(it,g){const z=ziele(it,g);if(!z)return 0;const f=offen(it);const l=[...(f.P?z.P:[]),...(f.S?z.S:[])];return l.length?l.filter(x=>x.gut).length/l.length:0}
 function plan(it,g,zweck,m,preis){ // m = Marktergebnis {roh, ideal, schwelle}
- const z=ziele(it,g),r=art(it);if(!z||!r||!it.slot)return{fehler:'Für diese Basis habe ich keine Mod-Tabelle.'};
+ const z=ziele(it,g,zweck==='ich'),r=art(it);if(!z||!r||!it.slot)return{fehler:'Für diese Basis habe ich keine Mod-Tabelle.'};
  if(it.verderbt)return{fehler:'Verderbt: Das Item lässt sich nicht mehr verändern.'};
  const f=offen(it),S=[];const ex=id=>preis(id);const kost=id=>{const e=ex(id);return e===null?null:e};
  const add=(id,t,x={})=>S.push({n:typeof id==='string'?nameVon(id):id.map(nameVon).join(' + '),kosten:(typeof id==='string'?[id]:id).reduce((a,i)=>{const k=kost(i);return a===null||k===null?null:a+k},0),t,...x});
  const seite=s=>s==='P'?'Präfix':'Suffix';const ch=(s)=>{const l=z[s];return l.length?l.filter(x=>x.gut).length/l.length:0};
- const essenzen=stufe=>P.M.ess.filter(e=>e.n.startsWith(stufe+' ')&&e.z[z.typ]!==undefined).map(e=>{const mod=P.M.mods[e.z[z.typ]];const w=P.wirkung(mod,z.typ);return{...e,mod,s:mod.s,v:w.reduce((a,x)=>a+modWert(x,g,it.slot),0),da:z[mod.s].every(x=>x.g!==mod.g),text:mod.t.map(P.de).join(', '),k:kost(e.id)}}).filter(e=>e.v>0&&!e.da).sort((a,b)=>b.v-a.v);
+ const essenzen=stufe=>P.M.ess.filter(e=>e.n.startsWith(stufe+' ')&&e.z[z.typ]!==undefined).map(e=>{const mod=P.M.mods[e.z[z.typ]];const w=P.wirkung(mod,z.typ);return{...e,mod,s:mod.s,v:w.reduce((a,x)=>a+modWert(x,g,it,zweck==='ich'),0),da:z[mod.s].every(x=>x.g!==mod.g),text:mod.t.map(P.de).join(', '),k:kost(e.id)}}).filter(e=>e.v>0&&!e.da).sort((a,b)=>b.v-a.v);
  const greater=it.ilvl>=44;
  if(r==='normal'){add('transmute','Macht die Basis magisch (1 Mod). Danach F4: Ist der Mod unbrauchbar, nimm eine andere Basis.');}
  if(r==='normal'||(r==='magic'&&it.prae+it.suf<2))add(greater&&(ex('greater-orb-of-augmentation')??9)<2?'greater-orb-of-augmentation':'aug','Füllt den zweiten Platz des magischen Items.');
