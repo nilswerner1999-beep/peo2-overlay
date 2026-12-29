@@ -18,12 +18,15 @@ function liste(char,liga,budget){const aus=[];
   if(!soll)continue;const quote=Math.round(Math.min(100,jetzt/soll*100));
   aus.push({slot,name:SLOTNAME[slot],teil:it.name,quote,wunsch:wunsch.map(x=>x.t),link:suche(it,slot,wunsch,char,liga,budget,jetzt,soll)})}
  return aus.sort((a,b)=>a.quote-b.quote)}
-function suche(it,slot,wunsch,char,liga,budget,jetzt,soll){
- const f={type_filters:{filters:{category:{option:H.KAT[it.art]},rarity:{option:'nonunique'}}},req_filters:{filters:{lvl:{max:char.stufe},str:{max:char.attribute.staerke},dex:{max:char.attribute.geschick},int:{max:char.attribute.intelligenz}}},trade_filters:{filters:{price:{option:'exalted',max:budget}}}};
+// Welche Verteidigung traegst du? Danach richtet sich, welche Ruestung ueberhaupt in Frage kommt.
+function verteidigung(char){const s={ruestung:0,ausweichen:0,schild:0};for(const i of Object.values(char.ausruestung))for(const k in s)s[k]+=(i?.kopf?.[k]||0)*(k==='schild'?3:1);return Object.entries(s).sort((a,b)=>b[1]-a[1])[0][0]}
+function suche(it,slot,wunsch,char,liga,budget,jetzt,soll){const ohne=k=>(char.attribute[k]||0)-(it.werte[k]||0)-(it.runenWerte?.[k]||0);
+ const f={type_filters:{filters:{category:{option:H.KAT[it.art]},rarity:{option:'nonunique'}}},req_filters:{filters:{lvl:{max:char.stufe},str:{max:ohne('staerke')},dex:{max:ohne('geschick')},int:{max:ohne('intelligenz')}}},trade_filters:{filters:{price:{option:'exalted',max:budget}}}};
  const stats=[];
  if(slot==='waffe')f.equipment_filters={filters:{dps:{min:Math.round(Math.max(jetzt*1.15,soll))}}};
- else{const muss=wunsch.filter(w=>w.k==='tempo'),kann=wunsch.filter(w=>w.k!=='tempo'&&statId(w.k));if(muss.length&&statId('tempo'))stats.push({type:'and',filters:[{id:statId('tempo'),value:{min:muss[0].min},disabled:false}]});
+ else{const fest=w=>w.k==='tempo'||w.k==='leben';const muss=wunsch.filter(w=>fest(w)&&statId(w.k)),kann=wunsch.filter(w=>!fest(w)&&statId(w.k));if(muss.length)stats.push({type:'and',filters:muss.map(w=>({id:statId(w.k),value:{min:w.k==='tempo'?Math.max(w.min,it.werte.tempo||0):w.min},disabled:false}))});
+  if(['helm','koerper','handschuhe','stiefel'].includes(slot)){const d=verteidigung(char);const min=Math.round(Math.max((it.kopf[d]||0)*.75,refVon(d,slot)*Math.pow(Math.min(80,char.stufe)/80,1.3)*.35));f.equipment_filters={filters:{[{ruestung:'ar',ausweichen:'ev',schild:'es'}[d]]:{min}}}}
   if(kann.length)stats.push({type:'count',value:{min:Math.min(2,kann.length)},filters:kann.map(w=>({id:statId(w.k),value:{min:w.min},disabled:false}))})}
  if(!stats.length)stats.push({type:'and',filters:[]});
  return'https://www.pathofexile.com/trade2/search/poe2/'+encodeURIComponent(liga)+'?q='+encodeURIComponent(JSON.stringify({query:{status:{option:'securable'},stats,filters:f},sort:{price:'asc'}}))}
-module.exports={liste,statId};
+module.exports={verteidigung,liste,statId};

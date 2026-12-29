@@ -11,7 +11,7 @@ const seite=(w,n)=>w.loadFile(path.join(__dirname,'fenster',n));
 const opt={frame:false,show:false,skipTaskbar:true,alwaysOnTop:true,fullscreenable:false,maximizable:false,minimizable:false,backgroundColor:'#1b2129',webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true,contextIsolation:true}};
 function sicher(w){w.setAlwaysOnTop(true,'screen-saver');w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault())}
 // Ein Bild pro Tastendruck: Ist das Charakterfenster offen, werden Stufe, Attribute und Widerstaende uebernommen
-async function charakterLesen(bild,laut){try{await new Promise(f=>setTimeout(f,60));const ids=lesen.leiste(bild);const dazu=ids?dienst.skillsLesen(ids):[];const w=await lesen.ausBild(bild);if(!w){if(dazu.length)panel.webContents.send('gelesen',{neu:dazu,fehlt:[]});if(laut)return ids?{ok:'Fertigkeiten gelesen. Für Stufe und Widerstände das Charakterfenster öffnen.'}:{fehler:'Weder Charakterfenster noch Fertigkeitenleiste gefunden.'};return}
+async function charakterLesen(bild,laut,ohneBilder){try{await new Promise(f=>setTimeout(f,60));const ids=lesen.leiste(bild);const dazu=ids?dienst.skillsLesen(ids):[];if(!ohneBilder){const pl=lesen.plaetze(bild,dienst.platzfelder());if(pl){const an=dienst.bilderPruefen(pl);if(an.length)panel.webContents.send('gelesen',{neu:[],fehlt:[],anders:an})}}const w=await lesen.ausBild(bild);if(!w){if(dazu.length)panel.webContents.send('gelesen',{neu:dazu,fehlt:[]});if(laut)return ids?{ok:'Fertigkeiten gelesen. Für Stufe und Widerstände das Charakterfenster öffnen.'}:{fehler:'Weder Charakterfenster noch Fertigkeitenleiste gefunden.'};return}
  const r=dienst.ablesen(w);r.neu.push(...dazu);panel.webContents.send('gelesen',r);return r}catch(e){return{fehler:'Ablesen fehlgeschlagen: '+e.message}}}
 async function panelZeigen(){
  if(panel.isVisible())return panelWeg();
@@ -32,7 +32,7 @@ async function itemPruefen(){
   win.kopiere(); // genau ein Tastendruck pro Hotkey
   for(let i=0;i<30&&win.ablageNr()===nr;i++)await new Promise(f=>setTimeout(f,20));
   let o;if(win.ablageNr()===nr)o={fehler:'Nichts kopiert. Maus direkt aufs Item halten. Läuft das Spiel als Administrator, starte auch das Overlay als Administrator.'};
-  else{await new Promise(f=>setTimeout(f,30));const t=await clipboard.readText();const d=screen.getDisplayNearestPoint(maus).bounds;o=dienst.bewerte(t,{rechts:(d.x+d.width-maus.x)/d.height,oben:(maus.y-d.y)/d.height});if(o.angelegt)panel.webContents.send('neu');await clipboard.writeText(vorher)}
+  else{await new Promise(f=>setTimeout(f,30));const t=await clipboard.readText();const d=screen.getDisplayNearestPoint(maus).bounds;o=dienst.bewerte(t,{rechts:(d.x+d.width-maus.x)/d.height,oben:(maus.y-d.y)/d.height});if(o.angelegt){panel.webContents.send('neu');lesen.aufnahme().then(b=>charakterLesen(b,false,true)).catch(()=>{})}await clipboard.writeText(vorher)}
   karteZeigen(o,maus);return o;
  }finally{laeuft=false}}
 function karteZeigen(o,maus){karte._maus=maus;karte.webContents.send('item',o);globalShortcut.register('Escape',karteWeg)}
@@ -78,7 +78,7 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='preisstand')return{...prStand,zugang:fs.existsSync(zugangDatei())};
  if(k==='build'){const b=dienst.buildDatei();const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2','BuildPlanner');fs.mkdirSync(o,{recursive:true});const f=path.join(o,b.name+'.build');fs.writeFileSync(f,b.inhalt);return f}
  if(k==='mitte'){dienst.setze('panelPos',null);panel.hide();panelZeigen();return}
- if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||k==='skillsLesen'||k==='urteile'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
+ if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||k==='skillsLesen'||k==='bilderPruefen'||k==='urteile'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
  let vor=null;if(k==='setze'&&/^taste/.test(a[0])){vor=true;tasten(false)}
  const r=await dienst[k](...a);if(vor)waechter();if(k==='setze'&&a[0]==='deckkraft')panel.setOpacity(a[1]/100);
  if(k==='anlegen'||k==='zurueck')panel.webContents.send('neu');return r});
