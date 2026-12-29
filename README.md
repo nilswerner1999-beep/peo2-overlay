@@ -10,7 +10,7 @@ Ruhiges Ingame-Panel für Path of Exile 2 (deutscher Client).
 **Download:** unter [Releases](../../releases/latest) die Datei `PoE2-Overlay-Setup.exe`. Windows warnt, weil das Programm nicht signiert ist: „Weitere Informationen“, dann „Trotzdem ausführen“. PoE2 muss im randlosen Fenstermodus laufen.
 
 ## Was das Tool im Spiel tut
-Nur eines: Pro Druck auf F4 sendet es einmal Strg+Alt+C und liest danach einmal die Zwischenablage. Es liest keinen Spielspeicher, verändert keine Spieldateien und klickt nichts. Der Filter-Knopf schreibt `PoE2-Overlay.filter` in den Spielordner unter Dokumente, der dafür vorgesehen ist. Der Baum-Export schreibt auf Knopfdruck eine `.build`-Datei in den dafür vorgesehenen Ordner `BuildPlanner`. Preise kommen von GitHub, dein PC fragt weder GGG noch poe.ninja ab.
+Nur eines: Pro Druck auf F4 sendet es einmal Strg+Alt+C und liest danach einmal die Zwischenablage. Bei F3 und beim Knopf „Vom Spiel ablesen“ macht es ein einzelnes Bild vom Bildschirm und liest daraus Stufe, Attribute und Widerstände, falls das Charakterfenster offen ist. Das Bild bleibt auf dem PC und wird nicht gespeichert. Es liest keinen Spielspeicher, verändert keine Spieldateien und klickt nichts. Der Filter-Knopf schreibt `PoE2-Overlay.filter` in den Spielordner unter Dokumente, der dafür vorgesehen ist. Der Baum-Export schreibt auf Knopfdruck eine `.build`-Datei in den dafür vorgesehenen Ordner `BuildPlanner`. Preise kommen von GitHub, dein PC fragt weder GGG noch poe.ninja ab.
 
 ## Quellen
 - Passivbaum: [grindinggear/poe2-skilltree-export](https://github.com/grindinggear/poe2-skilltree-export)

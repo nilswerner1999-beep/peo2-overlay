@@ -1,5 +1,5 @@
 const {app,BrowserWindow,globalShortcut,ipcMain,clipboard,screen,shell,Tray,Menu,nativeImage}=require('electron');
-const path=require('path'),fs=require('fs');
+const path=require('path'),fs=require('fs');const lesen=require('./lesen');
 const TEST=process.argv.includes('--selbsttest');
 const SPIEL='Path of Exile 2';
 const QUELLE='https://raw.githubusercontent.com/nilswerner1999-beep/peo2-overlay/daten/daten.json';
@@ -10,8 +10,12 @@ let panel,karte,tray,dienst,spielHwnd=0,tastenAn=false,laeuft=false;
 const seite=(w,n)=>w.loadFile(path.join(__dirname,'fenster',n));
 const opt={frame:false,show:false,skipTaskbar:true,alwaysOnTop:true,fullscreenable:false,maximizable:false,minimizable:false,backgroundColor:'#1b2129',webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true,contextIsolation:true}};
 function sicher(w){w.setAlwaysOnTop(true,'screen-saver');w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault())}
-function panelZeigen(){
+// Ein Bild pro Tastendruck: Ist das Charakterfenster offen, werden Stufe, Attribute und Widerstaende uebernommen
+async function charakterLesen(bild,laut){try{const w=await lesen.ausBild(bild);if(!w){if(laut)return{fehler:'Charakterfenster nicht gefunden. Öffne es im Spiel und versuch es nochmal.'};return}
+ const r=dienst.ablesen(w);panel.webContents.send('gelesen',r);return r}catch(e){return{fehler:'Ablesen fehlgeschlagen: '+e.message}}}
+async function panelZeigen(){
  if(panel.isVisible())return panelWeg();
+ if(spielHwnd&&win.vorne()===spielHwnd){try{const b=await lesen.aufnahme();charakterLesen(b,false)}catch{}if(panel.isVisible())return}
  const p=dienst._s().panelPos;const d=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
  let g=p&&screen.getAllDisplays().some(({workArea:a})=>p.x>=a.x-50&&p.x<a.x+a.width-80&&p.y>=a.y-10&&p.y<a.y+a.height-60)?p:null;
  if(!g){const b=Math.min(940,d.width-40),h=Math.min(700,d.height-60);g={x:Math.round(d.x+(d.width-b)/2),y:d.y,width:b,height:h}}
@@ -45,6 +49,7 @@ function waechter(){const h=win.vorne();const istSpiel=h&&win.titel(h)===SPIEL;i
 ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='kopieren'){await clipboard.writeText(String(a[0]));return true}
  if(k==='zu')return e.sender===karte.webContents?karteWeg():panelWeg();
+ if(k==='lesen'){karteWeg();panel.setOpacity(0);await new Promise(f=>setTimeout(f,180));let b;try{b=await lesen.aufnahme()}finally{panel.setOpacity(dienst._s().deckkraft/100)}return charakterLesen(b,true)}
  if(k==='fest'){karte._fest=!karte._fest;return karte._fest}
  if(k==='craften'){karteWeg();if(!panel.isVisible())panelZeigen();panel.webContents.send('reiter','craft');return}
  if(k==='filter'){const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2');fs.mkdirSync(o,{recursive:true});const f=path.join(o,'PoE2-Overlay.filter');fs.writeFileSync(f,dienst.filterText());return f}
@@ -53,7 +58,7 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='aktualisieren')return preise();
  if(k==='build'){const b=dienst.buildDatei();const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2','BuildPlanner');fs.mkdirSync(o,{recursive:true});const f=path.join(o,b.name+'.build');fs.writeFileSync(f,b.inhalt);return f}
  if(k==='mitte'){dienst.setze('panelPos',null);panel.hide();panelZeigen();return}
- if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
+ if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
  let vor=null;if(k==='setze'&&/^taste/.test(a[0])){vor=true;tasten(false)}
  const r=await dienst[k](...a);if(vor)waechter();if(k==='setze'&&a[0]==='deckkraft')panel.setOpacity(a[1]/100);
  if(k==='anlegen'||k==='zurueck')panel.webContents.send('neu');return r});
@@ -68,7 +73,7 @@ app.whenReady().then(async()=>{
  app.on('before-quit',()=>app.beendet=true);
  tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'fenster','symbol.png')));tray.setToolTip('PoE2-Overlay: F3 Panel, F4 Item');
  tray.setContextMenu(Menu.buildFromTemplate([{label:'Panel öffnen',click:panelZeigen},{label:'Mit Windows starten',type:'checkbox',checked:app.getLoginItemSettings().openAtLogin,click:m=>app.setLoginItemSettings({openAtLogin:m.checked})},{type:'separator'},{label:'Beenden',click:()=>app.quit()}]));tray.on('click',panelZeigen);
- setInterval(waechter,300);await preise();setInterval(preise,30*60e3);
+ setInterval(waechter,300);lesen.start().catch(()=>{});await preise();setInterval(preise,30*60e3);
  if(TEST)require('./selbsttest')({app,panel,karte,win,dienst,screen,clipboard,SPIEL});else panelZeigen();
 });
 app.on('will-quit',()=>globalShortcut.unregisterAll());

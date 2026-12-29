@@ -20,6 +20,8 @@ module.exports=async({app,panel,karte,win,dienst,screen,clipboard,SPIEL})=>{
   const cp=screen.getCursorScreenPoint();win.tasten([0x73]);await w(1800);ok('Karte wieder offen',karte.isVisible());win.maus(5,700);await w(900);ok('Karte schließt beim Wegbewegen der Maus',!karte.isVisible());win.maus(cp.x,cp.y);
   ok('Filter erzeugt',dienst.filterText().length>5000,dienst.filterText().length+' Zeichen');fs.writeFileSync(path.join(aus,'PoE2-Overlay.filter'),dienst.filterText());
   win.tasten([0x72]);await w(1500);ok('F3 öffnet Panel',panel.isVisible());const b=panel.getBounds(),d=screen.getPrimaryDisplay().workArea;ok('Panel oben mittig',Math.abs(b.x+b.width/2-(d.x+d.width/2))<3&&b.y===d.y,JSON.stringify(b));
+  const L=require('./lesen');const tb=require('electron').nativeImage.createFromPath(path.join(__dirname,'daten','testbild.png'));const cw=await L.ausBild(tb,1440);ok('Charakterfenster lesen',JSON.stringify(cw)===JSON.stringify({stufe:53,staerke:155,geschick:85,intelligenz:37,feuer:123,kaelte:91,blitz:63,chaos:0}),JSON.stringify(cw));
+  const au=await L.aufnahme();ok('Bildschirmaufnahme',au.getSize().width>600,JSON.stringify(au.getSize()));ok('Ohne Charakterfenster keine Werte',await L.ausBild(au)===null);
   for(const r of ['kurse','truhe','craft','filter','charakter','baum','einst']){await panel.webContents.executeJavaScript(`tab('${r}')`);await w(900);await bild(panel,'panel-'+r)}
   win.tasten([0x72]);await w(900);ok('F3 schließt Panel',!panel.isVisible());ok('Fokus zurück im Spiel',win.titel(win.vorne())===SPIEL,win.titel(win.vorne()));
  }catch(e){ok('Ablauf',false,e.stack)}

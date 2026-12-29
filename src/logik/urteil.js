@@ -10,7 +10,7 @@ function summe(ausr,ohne){const s={};for(const [slot,it] of Object.entries(ausr|
 // abzug = Widerstandsabzug des Ziels (Maps 60). Chaos hat keinen.
 function bedarf(char){
  const s=summe(char.ausruestung);
- return RES.map(k=>{const ziel=75+(k==='chaos'?0:char.zielAbzug);const hat=(s[k]||0)+(char.extra?.[k]||0);return{k,name:W[k][0],hat,ziel,fehlt:Math.max(0,ziel-hat),jetzt:Math.min(75,hat-(k==='chaos'?0:char.abzug))}});
+ return RES.map(k=>{const ziel=75+(k==='chaos'?0:char.zielAbzug);const hat=(s[k]||0)+(char.extra?.[k]||0);return{k,name:W[k][0],hat,ziel,fehlt:Math.max(0,ziel-hat),roh:hat-(k==='chaos'?0:char.abzug),jetzt:Math.min(75,hat-(k==='chaos'?0:char.abzug))}});
 }
 // Wie stark dein Baum Ruestung, Ausweichen und Energieschild verstaerkt. Beispiel: 80 % mehr Ruestung nur von der Koerperruestung.
 const speicher=new WeakMap();

@@ -33,6 +33,11 @@ module.exports=function(datei){
   setze:(k,v)=>{if(!['favoriten','einheit','alarme','eigene','schwellePreis','schwelleCraft','goldKnapp','filterArt','tastePanel','tasteItem','deckkraft','panelPos'].includes(k))throw new Error('unbekannt');s[k]=v;sichern();return true},
   charSetze:(aend)=>{const c=char();for(const [k,v] of Object.entries(aend))if(['name','klasse','aszendenz','stufe','attribute','abzug','zielAbzug','extra','gewichte','schwelle','belegt','geplant'].includes(k))c[k]=v;if(aend.vorlage&&VORLAGEN[aend.vorlage]){c.vorlage=aend.vorlage;c.gewichte={...VORLAGEN[aend.vorlage]}}if(aend.klasse){c.belegt=[];c.geplant=[]}sichern();return A.zustand()},
   profil:(akt,arg)=>{if(akt==='waehle')s.aktiv=arg;if(akt==='neu'){s.profile.push({...kopie(START),name:arg||'Neuer Charakter',ausruestung:{},belegt:[],geplant:[],stufe:1,attribute:{staerke:0,geschick:0,intelligenz:0},abzug:0});s.aktiv=s.profile.length-1}if(akt==='weg'&&s.profile.length>1){s.profile.splice(s.aktiv,1);s.aktiv=0}sichern();return A.zustand()},
+  // Werte aus dem Charakterfenster. extra = alles, was nicht von der Ausruestung kommt.
+  spielwert:(k,v)=>{const c=char();const g=U.summe(c.ausruestung)[k]||0;c.extra={...c.extra,[k]:Math.round(v+(k==='chaos'?0:c.abzug)-g)};sichern();return A.zustand()},
+  ablesen:w=>{const c=char();const neu=[];if(w.stufe){if(c.stufe!==w.stufe)neu.push(`Stufe ${w.stufe}`);c.stufe=w.stufe}for(const k of ['staerke','geschick','intelligenz'])if(w[k]!==undefined){if(c.attribute[k]!==w[k])neu.push(`${W[k][0]} ${w[k]}`);c.attribute={...c.attribute,[k]:w[k]}}
+   const vor=Object.fromEntries(U.bedarf(c).map(b=>[b.k,b.hat]));for(const k of RES)if(w[k]!==undefined)A.spielwert(k,w[k]);for(const b of U.bedarf(c))if(Math.round(b.hat)!==Math.round(vor[b.k]))neu.push(`${W[b.k][0]} ${w[b.k]} %`);sichern();
+   const fehlt=['staerke','geschick','intelligenz',...RES].filter(k=>w[k]===undefined).map(k=>W[k][0]);return{neu,fehlt}},
   // ---- Kurse
   daten:d=>{if(d&&d.kurse&&d.raten)daten=d;return !!daten},
   kurse,
