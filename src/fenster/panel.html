@@ -2,14 +2,12 @@
 <link rel="stylesheet" href="stil.css"><link rel="stylesheet" href="panel.css">
 <div id="leiste"><nav id="tabs">
 <button data-t="kurse"><svg viewBox="0 0 18 18"><path d="M2 6h12M11 3l3 3-3 3M16 12H4M7 9l-3 3 3 3"/></svg><span>Kurse</span></button>
+<button data-t="verlauf"><svg viewBox="0 0 18 18"><path d="M9 2l6 2.500v4.200c0 3.600-2.500 6.200-6 7.300-3.500-1.100-6-3.700-6-7.300V4.500zM6.400 9l2 2 3.400-3.800"/></svg><span>Items</span></button>
 <button data-t="truhe"><svg viewBox="0 0 18 18"><path d="M2.5 8V6a3 3 0 0 1 3-3h7a3 3 0 0 1 3 3v2zM2.5 8h13v7h-13zM9 7.5v3.5"/></svg><span>Truhe</span></button>
-<button data-t="craft"><svg viewBox="0 0 18 18"><path d="M9.5 3.5l5 5M8 5l3.5-3 4.5 4.5L13 10zM10.5 7.5L3 15"/></svg><span>Craften</span></button>
 <button data-t="filter"><svg viewBox="0 0 18 18"><path d="M2.5 3.5h13L10.500 9.500V15l-3-1.500V9.500z"/></svg><span>Filter</span></button>
-<button data-t="verlauf"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="6.500"/><path d="M9 5.500V9l2.500 1.800"/></svg><span>Geprüft</span></button>
 <button data-t="charakter"><svg viewBox="0 0 18 18"><circle cx="9" cy="6" r="3.200"/><path d="M3 15.500c.6-3.200 3-4.800 6-4.800s5.400 1.600 6 4.800"/></svg><span>Charakter</span></button>
-<button data-t="auf"><svg viewBox="0 0 18 18"><path d="M9 15V4M4.500 8.300L9 3.700l4.500 4.600"/></svg><span>Aufwerten</span></button>
 <button data-t="baum"><svg viewBox="0 0 18 18"><circle cx="9" cy="14.500" r="1.700"/><circle cx="4" cy="8" r="1.700"/><circle cx="14" cy="8" r="1.700"/><circle cx="9" cy="3.200" r="1.700"/><path d="M8 13.100L5 9.400M10 13.100l3-3.700M5.200 6.800l2.600-2.400M12.800 6.800l-2.600-2.400"/></svg><span>Baum</span></button>
 <button data-t="einst"><svg viewBox="0 0 18 18"><path d="M2.500 5h6M12.500 5h3M2.500 13h3M9.500 13h6"/><circle cx="10.500" cy="5" r="2"/><circle cx="7.500" cy="13" r="2"/></svg><span>Einstellungen</span></button>
 </nav><button id="upd" class="haupt" hidden></button><div id="stand" class="leise"></div></div>
-<header><h1 id="titel"></h1><button id="zu" class="still" title="Schließen (Esc)" aria-label="Schließen"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></header>
+<header><h1 id="titel"></h1><div id="unter" class="wahl" hidden></div><button id="zu" class="still" title="Schließen (Esc)" aria-label="Schließen"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></header>
 <main id="inhalt"></main><div id="meldung" role="status"></div><script src="panel.js"></script></html>

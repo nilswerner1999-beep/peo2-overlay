@@ -1,5 +1,6 @@
 // Passivbaum: Wege, Punktzahl und Empfehlungen. Bewertung ist eine Faustregel nach Stichworten, keine Schadensrechnung.
 const B=require('../daten/baum.json');const K=B.knoten;
+const SK=require('./skills');
 const klasse=n=>B.klassen.find(c=>c.n===n);
 function knoten(id,kl){const e=klasse(kl)?.ersatz[id];const k=K[id];return e&&(B.ersatz[e]||K[e])?{...k,...(B.ersatz[e]||{n:K[e].n,s:K[e].s,d:K[e].d})}:k}
 // Regeln: [Muster, Punkte je 1 Einheit]. Erste passende gewinnt.
@@ -13,15 +14,16 @@ const REGELN={
   [/(\d+)% increased (?:Melee |Attack |Physical )?Damage with (?:Two Handed|Swords)/i,1.05],[/(\d+)% increased (?:Melee|Attack|Physical|Melee Physical) Damage/i,1],[/(\d+)% increased Damage/i,.9],[/(\d+)% more /i,2],
   [/(\d+)% increased (?:Attack )?Area/i,.6],[/(\d+)% increased Area of Effect/i,.8],[/(\d+)% increased (?:Fire|Cold|Lightning|Elemental) Damage/i,.4],
   [/(\d+)% increased Critical Hit Chance/i,.5],[/(\d+)% increased Critical Damage/i,.45],[/(\d+)% of (?:Physical )?(?:Attack )?Damage Leeched/i,2.5],[/(\d+)% increased amount of Life Leeched/i,.25],
-  [/(\d+)% increased Movement Speed/i,3],[/(\d+)% of Armour also applies/i,.7],[/(\d+)% increased Armour from/i,.18],[/(\d+)% increased Armour/i,.45],[/(\d+)% increased (?:Armour and )?Evasion/i,.25],
+  [/(\d+)% increased Movement Speed/i,3],[/(\d+)% of Armour also applies/i,.7],[/(\d+)% increased Armour from/i,.18],[/(\d+)% increased Armour(?! Break)/i,.45],[/(\d+)% increased (?:Armour and )?Evasion/i,.25],
   [/(\d+)% increased Stun Buildup/i,.25],[/Break (\d+)% increased Armour/i,.3],[/(\d+)% increased (?:Melee )?Accuracy/i,.35],[/(\d+)% increased Accuracy/i,.35],[/(\d+)% reduced .*(?:Penalt|Critical Damage)/i,.4],
   [/\+(\d+) to Strength and Dexterity/i,.9],[/\+(\d+) to Strength/i,.5],[/\+(\d+) to Dexterity/i,.35],[/\+(\d+) to any Attribute/i,.35],[/(\d+)% increased Strength/i,2.5],[/(\d+)% increased (?:Flask|Life) (?:Life )?Recovery/i,.3],
  ]},
 };
 const GENERISCH={aus:/$^/,r:REGELN['Zweihand-Nahkampf'].r.concat([[/(\d+)% increased (?:Spell|Projectile|Minion|Energy Shield|maximum Energy Shield)/i,1]])};
 function wert(id,kl,profil){return knoten(id,kl).s.reduce((a,z)=>a+textWert(z,profil),0)}
-function textWert(z,profil){const R=REGELN[profil]||GENERISCH;let s=0;
- for(const _ of [1]){if(R.aus.test(z))continue;let f=1;if(/low life|surrounded|fully broken|stunned/i.test(z))f=.3;else if(/\b(if|while|when|against|per|recently|during)\b/i.test(z))f=.45;for(const [m,p] of R.r){const t=z.match(m);if(t){s+=f*p*parseFloat(t[1]);break}}}
+// profil: Name der Vorlage oder {v:Vorlage,p:Schadensprofil aus den Fertigkeiten}
+function textWert(z,profil){const p2=profil?.p||null;const R=REGELN[profil?.v||profil]||GENERISCH;let s=0;
+ for(const _ of [1]){if(R.aus.test(z))continue;const so=SK.sonder(z,p2);if(so!==null){s+=so;continue}let f=SK.faktor(z,p2);if(/low life|surrounded|fully broken|stunned/i.test(z))f*=.3;else if(/\b(if|while|when|against|per|recently|during)\b/i.test(z))f*=.45;for(const [m,p] of R.r){const t=z.match(m);if(t){s+=f*p*parseFloat(t[1]);break}}}
  return s}
 function weg(von,ziel){ // Breitensuche ab der belegten Menge
  const v=new Map();const q=[];for(const a of von){v.set(a,null);q.push(a)}

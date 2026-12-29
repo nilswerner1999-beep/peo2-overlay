@@ -19,5 +19,10 @@ async function ausBild(bild,hoehe=bild.getSize().height){const s=hoehe/1440,w=aw
   // Plausibel nur, wenn der angezeigte Wert zum Klammerwert passt
   if(t&&(+t[1]===+t[2]||(+t[1]<+t[2]&&+t[1]>=75&&+t[1]<=90)))o[k]=+t[2]}
  return o}
+// Fertigkeitenleiste unten rechts, auf 1440 Pixel Hoehe gebracht. Gibt Kennungen der Fertigkeiten zurueck oder null.
+let lage=null;
+function leiste(bild){const {AUS,erkenne}=require('./logik/skills');const g=bild.getSize(),s=g.height/1440,w=Math.round(AUS.b*s),h=Math.round(AUS.h*s);if(w>g.width)return null;
+ const t=bild.crop({x:g.width-w,y:g.height-h,width:w,height:h}).resize({width:AUS.b,height:AUS.h,quality:'best'});const z=t.getSize();if(z.width!==AUS.b||z.height!==AUS.h)return null;
+ const r=erkenne(t.toBitmap(),lage);if(r)lage=r.lage;return r&&r.ids}
 async function ende(){const o=ocr;ocr=null;if(o)try{await(await o).terminate()}catch{}}
-module.exports={ende,aufnahme,ausBild,start};
+module.exports={leiste,ende,aufnahme,ausBild,start};

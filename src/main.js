@@ -12,8 +12,8 @@ const seite=(w,n)=>w.loadFile(path.join(__dirname,'fenster',n));
 const opt={frame:false,show:false,skipTaskbar:true,alwaysOnTop:true,fullscreenable:false,maximizable:false,minimizable:false,backgroundColor:'#1b2129',webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true,contextIsolation:true}};
 function sicher(w){w.setAlwaysOnTop(true,'screen-saver');w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault())}
 // Ein Bild pro Tastendruck: Ist das Charakterfenster offen, werden Stufe, Attribute und Widerstaende uebernommen
-async function charakterLesen(bild,laut){try{const w=await lesen.ausBild(bild);if(!w){if(laut)return{fehler:'Charakterfenster nicht gefunden. Öffne es im Spiel und versuch es nochmal.'};return}
- const r=dienst.ablesen(w);panel.webContents.send('gelesen',r);return r}catch(e){return{fehler:'Ablesen fehlgeschlagen: '+e.message}}}
+async function charakterLesen(bild,laut){try{await new Promise(f=>setTimeout(f,60));const ids=lesen.leiste(bild);const dazu=ids?dienst.skillsLesen(ids):[];const w=await lesen.ausBild(bild);if(!w){if(dazu.length)panel.webContents.send('gelesen',{neu:dazu,fehlt:[]});if(laut)return ids?{ok:'Fertigkeiten gelesen. Für Stufe und Widerstände das Charakterfenster öffnen.'}:{fehler:'Weder Charakterfenster noch Fertigkeitenleiste gefunden.'};return}
+ const r=dienst.ablesen(w);r.neu.push(...dazu);panel.webContents.send('gelesen',r);return r}catch(e){return{fehler:'Ablesen fehlgeschlagen: '+e.message}}}
 async function panelZeigen(){
  if(panel.isVisible())return panelWeg();
  if(spielHwnd&&win.vorne()===spielHwnd){try{const b=await lesen.aufnahme();charakterLesen(b,false)}catch{}if(panel.isVisible())return}
@@ -64,7 +64,7 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='aktualisieren')return preise();
  if(k==='build'){const b=dienst.buildDatei();const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2','BuildPlanner');fs.mkdirSync(o,{recursive:true});const f=path.join(o,b.name+'.build');fs.writeFileSync(f,b.inhalt);return f}
  if(k==='mitte'){dienst.setze('panelPos',null);panel.hide();panelZeigen();return}
- if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||k==='urteile'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
+ if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||k==='skillsLesen'||k==='urteile'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
  let vor=null;if(k==='setze'&&/^taste/.test(a[0])){vor=true;tasten(false)}
  const r=await dienst[k](...a);if(vor)waechter();if(k==='setze'&&a[0]==='deckkraft')panel.setOpacity(a[1]/100);
  if(k==='anlegen'||k==='zurueck')panel.webContents.send('neu');return r});
