@@ -53,9 +53,9 @@ function lies(text){
  let akt=null;it.prae=0;it.suf=0;
  for(const t of teile.slice(1))for(const z of t){
   const h=z.match(/^\{ (.*?)(?: "(.*?)")?(?: \((?:Level|Stufe): (\d+)\))?(?: — (.*))? \}$/);
-  if(h){const art=/Präfix/.test(h[1])?'P':/Suffix/.test(h[1])?'S':/Implizit/.test(h[1])?'I':'X';if(art==='P')it.prae++;if(art==='S')it.suf++;akt={art,name:h[2]||'',level:h[3]?+h[3]:null,teil:t};continue}
+  if(h){const art=/Präfix/.test(h[1])?'P':/Suffix/.test(h[1])?'S':/Implizit/.test(h[1])?'I':'X';if(art==='P')it.prae++;if(art==='S')it.suf++;akt={art,bruechig:/Brüchig/.test(h[1]),name:h[2]||'',level:h[3]?+h[3]:null,teil:t};continue}
   if(/^(Verderbt|Gespiegelt|Hinweis: |Stapelgröße: )/.test(z))continue;if(/\(rune\)$/i.test(z)){const m=modZeile(z);it.runen.push(m);addiere(it.runenWerte,m,it);continue}
-  if(akt&&akt.teil===t){const m=modZeile(z);m.art=akt.art;m.level=akt.level;m.gruppe=akt.name;it.mods.push(m);addiere(it.werte,m,it)}
+  if(akt&&akt.teil===t){const m=modZeile(z);m.art=akt.art;m.level=akt.level;if(akt.bruechig)m.bruechig=true;m.gruppe=akt.name;it.mods.push(m);addiere(it.werte,m,it)}
  }
  it.erweitert=it.mods.length>0;
  // Waffenschaden, Ruestung usw. kommen aus dem Kopf (dort sind lokale Mods schon drin)

@@ -97,7 +97,6 @@ function markt(it,einst={}){
  if(p>=sp){status='gelb';titel='Lohnt sich zu prüfen'}
  else if(p>=sc&&it.frei&&max>=sp+10&&(extra.sieg=C.erfolg(it,g,s,ideal,sp))>=.25){status='blau';titel='Vielleicht: erst nach dem Craften'}
  else if(pl>=(ms==='waffe'?75:50)&&it.ilvl>=20&&!/Normal/.test(it.seltenheit)){status='gelb';titel='Vielleicht: für niedrige Stufen';extra.levelItem=true}
- else if(/Normal/.test(it.seltenheit)&&it.ilvl>=80&&(it.erfordert.stufe>=65||['ring','amulett','guertel'].includes(slot))){status='blau';titel='Vielleicht: gute Craft-Basis'}
  const knapp=status==='weg'&&p>=sp-10;if(knapp)titel='Vielleicht: knapp unter der Grenze';
  // Drei Stufen: ja, vielleicht, nein. p bleibt intern, weil es kein Preis ist.
  const stufe=status==='gelb'&&!extra.levelItem?'ja':status==='weg'&&!knapp?'nein':'vielleicht';

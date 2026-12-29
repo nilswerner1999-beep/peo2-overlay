@@ -25,6 +25,6 @@ const GRUPPEN=[
  {name:'Wegsteine und Tafeln',b:[
   ['Seltenheit ab 30 %',`"gegenstandsseltenheit: \\+?${ab(30)}"`],['Gruppengröße ab 15 %',`"monstergruppengr..e: \\+?${ab(15)}"`],['Seltene Monster ab 20 %',`"seltene monster: \\+?${ab(20)}"`],
   ['Gefährliche',`"${GEFAHR}"`],['Ohne Gefährliche',`"!${GEFAHR}"`],['Tafeln','"tafel|tablet"']]},
- {name:'Basen zum Craften',b:[['Normal, Stufe 80+',`"seltenheit: normal" "gegenstandsstufe: 8\\d"`],['Normal, Stufe 65+',`"seltenheit: normal" "gegenstandsstufe: ${ab(65)}"`],['Außergewöhnlich','"au.ergew.hnlich"'],['Zweihandschwerter','"zweihandschw"']]},
+ {name:'Basen zum Craften',b:[['Normal, Stufe 80+',`"seltenheit: normal" "gegenstandsstufe: 8\\d"`],['Normal, Stufe 65+',`"seltenheit: normal" "gegenstandsstufe: ${ab(65)}"`],['Normal, Stufe 82+',`"seltenheit: normal" "gegenstandsstufe: 8[2-9]"`],['Außergewöhnlich','"au.ergew.hnlich"'],['Zweihandschwerter','"zweihandschw"']]},
 ];
 module.exports={GRUPPEN,MOD,bau,ab,u,LIMIT:250};

@@ -4,6 +4,7 @@ const EN=new Set(require('../daten/filterbasen.json'));
 const RUEST=['Helmets','Body Armours','Gloves','Boots'];const SCHMUCK=['Rings','Amulets','Belts'];
 const WAFFE={'Two Hand Sword':'Two Hand Swords','Two Hand Mace':'Two Hand Maces',Warstaff:'Quarterstaves',Bow:'Bows',Crossbow:'Crossbows',Staff:'Staves',Talisman:'Talismans','One Hand Sword':'One Hand Swords','One Hand Mace':'One Hand Maces',Spear:'Spears',TrapTool:'Traps',Dagger:'Daggers',Wand:'Wands',Sceptre:'Sceptres'};
 const ALLE=['Helmets','Body Armours','Gloves','Boots','Rings','Amulets','Belts','Two Hand Swords','Two Hand Maces','One Hand Swords','One Hand Maces','Quarterstaves','Bows','Crossbows','Staves','Talismans','Spears','Daggers','Wands','Sceptres','Quivers','Bucklers','Targes','Crest Shields','Tower Shields','Foci'];
+const BA=require('./basis');
 const q=l=>l.map(x=>`"${x}"`).join(' ');
 const STIL={
  top:['SetFontSize 45','SetTextColor 255 255 255 255','SetBorderColor 255 255 255 255','SetBackgroundColor 170 20 20 255','PlayAlertSound 6 300','PlayEffect Red','MinimapIcon 0 Red Star'],
@@ -13,6 +14,7 @@ const STIL={
  ich:['SetFontSize 42','SetTextColor 10 30 10 255','SetBorderColor 190 255 180 255','SetBackgroundColor 95 215 95 255','PlayAlertSound 2 220','PlayEffect Green Temp','MinimapIcon 1 Green Diamond'],
  selten:['SetFontSize 36','SetTextColor 255 240 110 255','SetBorderColor 130 120 40 255','SetBackgroundColor 25 24 8 225'],
  teile:['SetFontSize 35','SetTextColor 110 225 225 255','SetBorderColor 60 160 160 255','SetBackgroundColor 5 32 34 225'],
+ bastel:['SetFontSize 44','SetTextColor 255 255 255 255','SetBorderColor 255 255 255 255','SetBackgroundColor 30 90 210 255','PlayAlertSound 4 280','PlayEffect Blue','MinimapIcon 0 Blue Square'],
  basis:['SetFontSize 40','SetTextColor 255 255 255 255','SetBorderColor 120 170 255 255','SetBackgroundColor 25 55 130 245','MinimapIcon 2 Blue Square'],
  unik:['SetFontSize 42','SetTextColor 255 255 255 255','SetBorderColor 230 120 40 255','SetBackgroundColor 140 65 15 255','PlayAlertSound 3 250','PlayEffect Orange','MinimapIcon 1 Orange Star'],
  karte:['SetFontSize 41','SetTextColor 255 255 255 255','SetBorderColor 200 150 255 255','SetBackgroundColor 85 40 125 250','PlayEffect Purple Temp','MinimapIcon 1 Purple Square'],
@@ -27,12 +29,17 @@ function baue({kurse,uniques,exProDiv,char,streng,stand}){const out=[];const blo
  block('Gold, grosser Haufen',['StackSize >= 400','BaseType == "Gold"'],'normal');block('Gold',['BaseType == "Gold"'],'klein');
  const ub={};for(const u of uniques)if(EN.has(u.b)&&!u.c&&u.div>=.5&&(u.z||0)>=5)ub[u.b]=1;const ul=Object.keys(ub).sort();if(ul.length)block('Unique mit moeglichem Wert (Basis kann teuer sein)',['Rarity Unique',`BaseType == ${q(ul)}`],'top');
  block('Uniques',['Rarity Unique'],'unik');
+ // Craft-Basen, unabhaengig vom eigenen Charakter
+ const rein=['Corrupted False','Mirrored False'],top=q(BA.A.filter(x=>EN.has(x))),gross=['Body Armours','Bows','Crossbows','Quarterstaves','Staves','Talismans','Traps','Two Hand Maces','Two Hand Swords'],kleinT=ALLE.filter(c=>!gross.includes(c)&&!SCHMUCK.includes(c)&&c!=='Quivers');
+ for(const [t,b] of [['3 Fassungen',['Sockets >= 3',`Class == ${q(gross)}`]],['2 Fassungen',['Sockets >= 2',`Class == ${q(kleinT)}`]],['Qualitaet ueber 20',['Quality >= 21']]]){block(`Aussergewoehnlich, gefragte Basis: ${t}`,[...rein,...b,'Rarity Normal Magic',`BaseType == ${top}`],'bastel');block(`Aussergewoehnlich: ${t}`,[...rein,...b,'Rarity Normal Magic',...(b.some(x=>/^Class/.test(x))?[]:[`Class == ${q(ALLE)}`])],'basis')}
+ block('Gefragte Basis mit allen Spitzenstufen',[...rein,'ItemLevel >= 82','Rarity Normal Magic',`BaseType == ${top}`],'basis');block('Zauberwaffen: Spitzenstufen ab 80',[...rein,'ItemLevel >= 80','Rarity Normal Magic','Class == "Wands" "Staves"',`BaseType == ${top}`],'basis');
+ {const c=[...new Set(uniques.filter(u=>BA.CHANCE.includes(u.b)&&EN.has(u.b)&&!u.c&&u.div>=1&&(u.z||0)>=5).map(u=>u.b))].sort();if(c.length)block('Sphaere der Moeglichkeiten: Basis eines teuren Uniques',[...rein,'Rarity Normal',`BaseType == ${q(c)}`],'basis')}
  const we=WAFFE[char.ausruestung.waffe?.art]||null;const sum={r:0,a:0,s:0};for(const i of Object.values(char.ausruestung)){sum.r+=i?.kopf?.ruestung||0;sum.a+=i?.kopf?.ausweichen||0;sum.s+=i?.kopf?.schild||0}
  const def=sum.r>=sum.a&&sum.r>=sum.s*3?'BaseArmour > 0':sum.a>=sum.s*3?'BaseEvasion > 0':'BaseEnergyShield > 0';
  if(we)block('FUER MICH: deine Waffenart',['Rarity Rare',`Class == "${we}"`],'ich');block('FUER MICH: Ringe, Amulette, Guertel',['Rarity Rare',`Class == ${q(SCHMUCK)}`],'ich');block('FUER MICH: passende Ruestung',['Rarity Rare',`Class == ${q(RUEST)}`,def],'ich');
  block('Juwelen',['Class == "Jewels"'],'karte');block('Wegsteine',['Class == "Waystones"'],'karte');block('Tafeln',['BaseType "Tablet"'],'karte');
  block('Zerlegen: Fassungen',['Sockets >= 1','Rarity Normal Magic Rare',`Class == ${q(ALLE)}`],'teile');block('Zerlegen: Qualitaet',['Quality >= 1','Rarity Normal Magic Rare',`Class == ${q(ALLE)}`],'teile');
- block('Craft-Basis: hohe Itemstufe, deine Slots',['ItemLevel >= 80','Rarity Normal',`Class == ${q([...SCHMUCK,...(we?[we]:[])])}`],'basis');
+ block('Craft-Basis: Schmuck und deine Waffe',['ItemLevel >= 82','Rarity Normal',`Class == ${q([...SCHMUCK,...(we?[we]:[])])}`],'basis');
  block('Andere seltene Items: Gold, Splitter oder Verkauf',['Rarity Rare',`Class == ${q(ALLE)}`],'selten');
  const jung=['AreaLevel <= 15','Rarity Normal Magic',`Class == ${q(ALLE)}`];block('Am Anfang noch alles zeigen',jung,'selten');
  if(streng==='maps')block('Schrott in Maps ausblenden',['AreaLevel >= 65','Rarity Normal Magic',`Class == ${q(ALLE)}`],null,'Hide');

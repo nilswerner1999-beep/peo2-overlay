@@ -20,6 +20,7 @@ Nur eines: Pro Druck auf F4 sendet es einmal Strg+Alt+C und liest danach einmal 
 - Deutsche Texte: [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), MIT-Lizenz (siehe `LICENSE-EE2-Textdaten.txt`)
 
 - Mod-Tabellen: [Path of Building 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), MIT-Lizenz
+- Gefragte Craft-Basen: [NeverSink-Filter](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), MIT-Lizenz
 - Fertigkeiten und Kennwerte ihrer Symbole: Path of Building 2, deutsche Namen aus Exiled Exchange 2 (beide MIT-Lizenz), Symbole © Grinding Gear Games
 - Gültige Filternamen: [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), MIT-Lizenz
 

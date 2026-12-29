@@ -15,4 +15,8 @@ function link(it,liga){const L=encodeURIComponent(liga);const auf=q=>'https://ww
  f.sort((a,b)=>b.w-a.w);q.query.stats[0].filters=f.map((x,i)=>({id:x.id,value:x.min>0?{min:x.min}:{},disabled:!(x.w>0&&i<3)}));
  const def=[['ruestung','ar'],['ausweichen','ev'],['schild','es']].map(([k,t])=>[t,it.kopf[k]]).filter(x=>x[1]);if(it.slot==='koerper'&&def.length){const [t,v]=def.sort((a,b)=>b[1]-a[1])[0];eq[t]={min:Math.floor(v*.85)}}
  if(Object.keys(eq).length)q.query.filters.equipment_filters={filters:eq};return auf(q)}
-module.exports={KAT,link};
+// Dieselbe unberuehrte Basis: Itemstufe, Fassungen, Qualitaet
+function basisLink(it,liga){const en=T.basen[it.basisRein||it.basis];const f={type_filters:{filters:{rarity:{option:/Normal/.test(it.seltenheit)?'normal':'nonunique'},ilvl:{min:Math.min(82,it.ilvl)}}},misc_filters:{filters:{corrupted:{option:'false'}}}};if(it.qualitaet>20)f.type_filters.filters.quality={min:it.qualitaet};if(it.fassungen)f.equipment_filters={filters:{rune_sockets:{min:it.fassungen}}};
+ const b=it.mods.filter(m=>m.bruechig).map(m=>T.ids[m.norm.replace(/[+-]#/g,'#')]).filter(Boolean).map(i=>({id:i.replace('explicit.','fractured.'),disabled:false}));
+ return'https://www.pathofexile.com/trade2/search/poe2/'+encodeURIComponent(liga)+'?q='+encodeURIComponent(JSON.stringify({query:{status:{option:'securable'},type:en,stats:[{type:'and',filters:b}],filters:f},sort:{price:'asc'}}))}
+module.exports={KAT,link,basisLink};
