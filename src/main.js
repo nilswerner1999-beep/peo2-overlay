@@ -1,9 +1,8 @@
-const {app,BrowserWindow,globalShortcut,ipcMain,clipboard,screen,shell,Tray,Menu,nativeImage}=require('electron');
+const {app,BrowserWindow,globalShortcut,ipcMain,clipboard,screen,shell,Tray,Menu,nativeImage,safeStorage}=require('electron');
 const path=require('path'),fs=require('fs');const lesen=require('./lesen');
 const {autoUpdater}=require('electron-updater');
 const TEST=process.argv.includes('--selbsttest');
 const SPIEL='Path of Exile 2';
-const QUELLE='https://raw.githubusercontent.com/nilswerner1999-beep/peo2-overlay/daten/daten.json';
 if(TEST)app.setPath('userData',path.join(app.getPath('temp'),'poe2-overlay-test-'+Date.now()));
 if(!TEST&&!app.requestSingleInstanceLock())app.quit();
 const win=process.platform==='win32'?require('./win'):{vorne:()=>0,titel:()=>'',nachVorne(){},ablageNr:()=>0,kopiere:()=>false,tasten:()=>false};
@@ -20,7 +19,7 @@ async function panelZeigen(){
  const p=dienst._s().panelPos;const d=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
  let g=p&&screen.getAllDisplays().some(({workArea:a})=>p.x>=a.x-50&&p.x<a.x+a.width-80&&p.y>=a.y-10&&p.y<a.y+a.height-60)?p:null;
  if(!g){const b=Math.min(940,d.width-40),h=Math.min(700,d.height-60);g={x:Math.round(d.x+(d.width-b)/2),y:d.y,width:b,height:h}}
- panel.setBounds(g);panel.setOpacity(dienst._s().deckkraft/100);panel.show();panel.focus();panel.webContents.send('zeigen');updateSuchen()}
+ panel.setBounds(g);panel.setOpacity(dienst._s().deckkraft/100);panel.show();panel.focus();panel.webContents.send('zeigen');updateSuchen();P.beiBedarf()}
 function panelWeg(){panel.hide();if(spielHwnd)win.nachVorne(spielHwnd)}
 // Karte schliesst sich von selbst, sobald die Maus Item und Karte verlaesst
 let folge=null;function verfolge(){clearInterval(folge);let weg=0;folge=setInterval(()=>{if(!karte.isVisible()||karte._fest)return;const p=screen.getCursorScreenPoint(),m=karte._maus,b=karte.getBounds(),r=45;const nah=Math.abs(p.x-m.x)<r&&Math.abs(p.y-m.y)<r||p.x>b.x-r&&p.x<b.x+b.width+20&&p.y>b.y-20&&p.y<b.y+b.height+20;weg=nah?0:weg+1;if(weg>=3)karteWeg()},80)}
@@ -51,10 +50,14 @@ function updateSuchen(klick){if(TEST||update)return Promise.resolve(upStand);if(
 function updates(){autoUpdater.logger=null;autoUpdater.autoInstallOnAppQuit=false;autoUpdater.on('error',e=>{if(!update)upMelde('fehler','Update fehlgeschlagen: '+String(e?.message||e).split('\n')[0].slice(0,140))});
  autoUpdater.on('download-progress',p=>upMelde('laedt',`Update wird geladen: ${Math.round(p.percent)} %`));
  autoUpdater.on('update-downloaded',i=>{update=i.version;upMelde('bereit',`Version ${update} ist bereit.`);panel.webContents.send('update',update)});updateSuchen();setInterval(()=>updateSuchen(),30*60e3)}
-async function preise(){const cache=path.join(app.getPath('userData'),'daten.json');
- try{const r=await fetch(QUELLE,{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw new Error(r.status);const d=await r.json();if(dienst.daten(d)){fs.writeFileSync(cache,JSON.stringify(d));if(dienst._s().filterAuto)filterSchreiben()}}
- catch(e){try{dienst.daten(JSON.parse(fs.readFileSync(cache,'utf8')))}catch{}}
- panel.webContents.send('neu')}
+// Preise. Der Zugang fuer GitHub liegt verschluesselt auf diesem PC und verlaesst main.js nur in Richtung GitHub.
+let prStand={art:'',text:''};const zugangDatei=()=>path.join(app.getPath('userData'),'zugang.bin'),cacheDatei=()=>path.join(app.getPath('userData'),'daten.json');
+const zugang=()=>{try{return safeStorage.decryptString(fs.readFileSync(zugangDatei()))}catch{return null}};
+function zugangSetzen(t){t=String(t||'').trim();if(!t){fs.rmSync(zugangDatei(),{force:true});return{ok:true}}if(!/^github_pat_\w{20,}$/.test(t))return{fehler:'Das sieht nicht nach einem Zugang aus. Er beginnt mit „github_pat_“.'};if(!safeStorage.isEncryptionAvailable())return{fehler:'Windows kann hier nichts verschlüsselt speichern.'};fs.writeFileSync(zugangDatei(),safeStorage.encryptString(t));return{ok:true}}
+const P=require('./preise')({hole:(...a)=>fetch(...a),warte:ms=>new Promise(f=>setTimeout(f,ms)),jetzt:()=>Date.now(),zugang,
+ neu:d=>{dienst.daten(d);fs.writeFileSync(cacheDatei(),JSON.stringify(d));if(dienst._s().filterAuto)filterSchreiben();panel.webContents.send('neu')},melde:m=>{prStand=m;panel.webContents.send('preisstand',m)}});
+async function preiseStart(){try{const d=JSON.parse(fs.readFileSync(cacheDatei(),'utf8'));if(P.gueltig(d)){dienst.daten(d);P.merke(d);panel.webContents.send('neu')}}catch{}
+ const p=P.aktualisieren(false);if(TEST)await p;setInterval(()=>P.beiBedarf(),30*60e3)}
 function tasten(an){if(an===tastenAn)return;tastenAn=an;const s=dienst._s();for(const [t,f] of [[s.tastePanel,panelZeigen],[s.tasteItem,itemPruefen]])try{an?globalShortcut.register(t,f):globalShortcut.unregister(t)}catch{}
  if(!an)karteWeg()}
 function waechter(){const h=win.vorne();const istSpiel=h&&win.titel(h)===SPIEL;if(istSpiel)spielHwnd=h;tasten(!!istSpiel||!!BrowserWindow.getFocusedWindow())}
@@ -70,7 +73,9 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='updaten'){if(!update)return false;await lesen.ende();app.beendet=true;autoUpdater.quitAndInstall(true,true);return true}
  if(k==='hoehe')return karteLegen(a[0]);
  if(k==='oeffnen'){const u=new URL(a[0]);if(u.protocol==='https:'&&['poe2db.tw','www.poe2wiki.net','www.pathofexile.com','duckduckgo.com','poe2.re','github.com'].includes(u.host))shell.openExternal(u.href);return}
- if(k==='aktualisieren')return preise();
+ if(k==='aktualisieren')return P.aktualisieren(true);
+ if(k==='zugang')return zugangSetzen(a[0]);
+ if(k==='preisstand')return{...prStand,zugang:fs.existsSync(zugangDatei())};
  if(k==='build'){const b=dienst.buildDatei();const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2','BuildPlanner');fs.mkdirSync(o,{recursive:true});const f=path.join(o,b.name+'.build');fs.writeFileSync(f,b.inhalt);return f}
  if(k==='mitte'){dienst.setze('panelPos',null);panel.hide();panelZeigen();return}
  if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||k==='skillsLesen'||k==='urteile'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
@@ -88,7 +93,7 @@ app.whenReady().then(async()=>{
  app.on('before-quit',e=>{if(app.beendet)return;app.beendet=true;e.preventDefault();setTimeout(()=>process.kill(process.pid),6000);lesen.ende().finally(()=>app.quit())});
  tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'fenster','symbol.png')));tray.setToolTip('PoE2-Overlay: F3 Panel, F4 Item');
  tray.setContextMenu(Menu.buildFromTemplate([{label:'Panel öffnen',click:panelZeigen},{label:'Mit Windows starten',type:'checkbox',checked:app.getLoginItemSettings().openAtLogin,click:m=>app.setLoginItemSettings({openAtLogin:m.checked})},{type:'separator'},{label:'Beenden',click:()=>app.quit()}]));tray.on('click',panelZeigen);
- setInterval(waechter,300);lesen.start().catch(()=>{});await preise();setInterval(preise,30*60e3);
+ setInterval(waechter,300);lesen.start().catch(()=>{});await preiseStart();
  if(TEST)require('./selbsttest')({app,panel,karte,win,dienst,screen,clipboard,SPIEL});else{updates();panelZeigen()}
 });
 app.on('will-quit',()=>globalShortcut.unregisterAll());
