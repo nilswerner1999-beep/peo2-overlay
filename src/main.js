@@ -20,7 +20,7 @@ async function panelZeigen(){
  const p=dienst._s().panelPos;const d=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
  let g=p&&screen.getAllDisplays().some(({workArea:a})=>p.x>=a.x-50&&p.x<a.x+a.width-80&&p.y>=a.y-10&&p.y<a.y+a.height-60)?p:null;
  if(!g){const b=Math.min(940,d.width-40),h=Math.min(700,d.height-60);g={x:Math.round(d.x+(d.width-b)/2),y:d.y,width:b,height:h}}
- panel.setBounds(g);panel.setOpacity(dienst._s().deckkraft/100);panel.show();panel.focus();panel.webContents.send('zeigen')}
+ panel.setBounds(g);panel.setOpacity(dienst._s().deckkraft/100);panel.show();panel.focus();panel.webContents.send('zeigen');updateSuchen()}
 function panelWeg(){panel.hide();if(spielHwnd)win.nachVorne(spielHwnd)}
 // Karte schliesst sich von selbst, sobald die Maus Item und Karte verlaesst
 let folge=null;function verfolge(){clearInterval(folge);let weg=0;folge=setInterval(()=>{if(!karte.isVisible()||karte._fest)return;const p=screen.getCursorScreenPoint(),m=karte._maus,b=karte.getBounds(),r=45;const nah=Math.abs(p.x-m.x)<r&&Math.abs(p.y-m.y)<r||p.x>b.x-r&&p.x<b.x+b.width+20&&p.y>b.y-20&&p.y<b.y+b.height+20;weg=nah?0:weg+1;if(weg>=3)karteWeg()},80)}
@@ -42,7 +42,15 @@ function karteLegen(h){const m=karte._maus||{x:0,y:0};const d=screen.getDisplayN
  karte.setBounds({x:Math.max(d.x,Math.round(x)),y:Math.round(y),width:b,height:h});if(!karte.isVisible()){karte.showInactive();verfolge()}}
 function filterSchreiben(){const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2');fs.mkdirSync(o,{recursive:true});const f=path.join(o,'PoE2-Overlay.filter');fs.writeFileSync(f,dienst.filterText());return f}
 // Neue Versionen laden im Hintergrund, installiert wird erst auf Klick
-let update=null;function updates(){autoUpdater.logger=null;autoUpdater.autoInstallOnAppQuit=false;autoUpdater.on('error',()=>{});autoUpdater.on('update-downloaded',i=>{update=i.version;panel.webContents.send('update',update)});const p=()=>autoUpdater.checkForUpdates().catch(()=>{});p();setInterval(p,2*3600e3)}
+// Gesucht wird beim Start, beim Oeffnen des Panels (hoechstens alle 10 Minuten) und auf Klick in den Einstellungen
+let update=null,upStand={art:'',text:''},upZuletzt=0,upLaeuft=null;
+const upMelde=(art,text)=>{upStand={art,text};panel.webContents.send('updatestand',upStand)};
+function updateSuchen(klick){if(TEST||update)return Promise.resolve(upStand);if(upLaeuft)return upLaeuft;if(!klick&&Date.now()-upZuletzt<10*60e3)return Promise.resolve(upStand);
+ upZuletzt=Date.now();upMelde('sucht','Suche nach Updates …');
+ return upLaeuft=autoUpdater.checkForUpdates().then(r=>{if(r?.isUpdateAvailable){r.downloadPromise?.catch(()=>{});if(!update&&upStand.art==='sucht')upMelde('laedt',`Version ${r.updateInfo.version} wird geladen …`)}else upMelde('aktuell','Du hast die neueste Version.');return upStand}).catch(e=>{upMelde('fehler','Update-Suche fehlgeschlagen: '+String(e.message||e).split('\n')[0].slice(0,140));return upStand}).finally(()=>{upLaeuft=null})}
+function updates(){autoUpdater.logger=null;autoUpdater.autoInstallOnAppQuit=false;autoUpdater.on('error',e=>{if(!update)upMelde('fehler','Update fehlgeschlagen: '+String(e?.message||e).split('\n')[0].slice(0,140))});
+ autoUpdater.on('download-progress',p=>upMelde('laedt',`Update wird geladen: ${Math.round(p.percent)} %`));
+ autoUpdater.on('update-downloaded',i=>{update=i.version;upMelde('bereit',`Version ${update} ist bereit.`);panel.webContents.send('update',update)});updateSuchen();setInterval(()=>updateSuchen(),30*60e3)}
 async function preise(){const cache=path.join(app.getPath('userData'),'daten.json');
  try{const r=await fetch(QUELLE,{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw new Error(r.status);const d=await r.json();if(dienst.daten(d)){fs.writeFileSync(cache,JSON.stringify(d));if(dienst._s().filterAuto)filterSchreiben()}}
  catch(e){try{dienst.daten(JSON.parse(fs.readFileSync(cache,'utf8')))}catch{}}
@@ -57,7 +65,8 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='fest'){karte._fest=!karte._fest;return karte._fest}
  if(k==='craften'){karteWeg();if(!panel.isVisible())panelZeigen();panel.webContents.send('reiter','craft');return}
  if(k==='filter'){const f=filterSchreiben();dienst.setze('filterAuto',true);return f}
- if(k==='version')return{version:app.getVersion(),update};
+ if(k==='version')return{version:app.getVersion(),update,stand:upStand};
+ if(k==='updatesuchen')return updateSuchen(true);
  if(k==='updaten'){if(!update)return false;await lesen.ende();app.beendet=true;autoUpdater.quitAndInstall(true,true);return true}
  if(k==='hoehe')return karteLegen(a[0]);
  if(k==='oeffnen'){const u=new URL(a[0]);if(u.protocol==='https:'&&['poe2db.tw','www.poe2wiki.net','www.pathofexile.com','duckduckgo.com','poe2.re','github.com'].includes(u.host))shell.openExternal(u.href);return}
