@@ -13,11 +13,11 @@ function potenzial(it,g){const z=ziele(it,g);if(!z)return null;const f=offen(it)
 
 // Anteil brauchbarer Mods unter allem, was auf die freien Plaetze kommen kann
 function chance(it,g){const z=ziele(it,g);if(!z)return 0;const f=offen(it);const l=[...(f.P?z.P:[]),...(f.S?z.S:[])];return l.length?l.filter(x=>x.gut).length/l.length:0}
-function plan(it,g,zweck,m,preis){ // m = Marktergebnis {roh, ideal, schwelle}
+function plan(it,g,zweck,m,preis,tausch){ // m = Marktergebnis {roh, ideal, schwelle}
  const z=ziele(it,g,zweck==='ich'),r=art(it);if(!z||!r||!it.slot)return{fehler:'Für diese Basis habe ich keine Mod-Tabelle.'};
  if(it.verderbt)return{fehler:'Verderbt: Das Item lässt sich nicht mehr verändern.'};
  const f=offen(it),S=[];const ex=id=>preis(id);const kost=id=>{const e=ex(id);return e===null?null:e};
- const add=(id,t,x={})=>S.push({n:typeof id==='string'?nameVon(id):id.map(nameVon).join(' + '),kosten:(typeof id==='string'?[id]:id).reduce((a,i)=>{const k=kost(i);return a===null||k===null?null:a+k},0),t,...x});
+ const add=(id,t,x={})=>S.push({n:typeof id==='string'?nameVon(id):id.map(nameVon).join(' + '),kosten:(typeof id==='string'?[id]:id).reduce((a,i)=>{const k=kost(i);return a===null||k===null?null:a+k},0),tausch:(typeof id==='string'?[id]:id).map(i=>tausch?.(i)).filter(Boolean),t,...x});
  const seite=s=>s==='P'?'Präfix':'Suffix';const ch=(s)=>{const l=z[s];return l.length?l.filter(x=>x.gut).length/l.length:0};
  const essenzen=stufe=>P.M.ess.filter(e=>e.n.startsWith(stufe+' ')&&e.z[z.typ]!==undefined).map(e=>{const mod=P.M.mods[e.z[z.typ]];const w=P.wirkung(mod,z.typ);return{...e,mod,s:mod.s,v:w.reduce((a,x)=>a+modWert(x,g,it,zweck==='ich'),0),da:z[mod.s].every(x=>x.g!==mod.g),text:mod.t.map(P.de).join(', '),k:kost(e.id)}}).filter(e=>e.v>0&&!e.da).sort((a,b)=>b.v-a.v);
  const greater=it.ilvl>=44;
@@ -41,10 +41,10 @@ function plan(it,g,zweck,m,preis){ // m = Marktergebnis {roh, ideal, schwelle}
   else if(unnuetz.length>2)return{fehler:`Alle Plätze sind belegt und ${unnuetz.length} Mods sind schwach. Hier lohnt kein Orb mehr.`}}
  if(it.kopf.ruestung||it.kopf.ausweichen||it.kopf.schild||it.waffe){if((it.qualitaet||0)<20)add(it.waffe?'whetstone':'scrap',`Qualität auf 20 % (jetzt ${it.qualitaet||0} %). Nur, wenn du das Item behältst oder teuer verkaufst.`,{alt:true});if(!it.fassungen)add('artificers','Runenfassung einbauen, dann passende Rune. Nur, wenn du es behältst.',{alt:true})}
  const plus=['P','S'].reduce((a,s)=>a+z[s].slice(0,s==='P'?f.P:f.S).reduce((b,x)=>b+x.v,0),0);
- const jetzt=Math.round(Math.min(100,m.roh/m.ideal*100)),max=Math.round(Math.min(100,(m.roh+plus)/m.ideal*100));const wurf=S.find(x=>!x.alt&&x.chance!==undefined&&x.chance<1);const mies=wurf&&wurf.chance<.12;const lohnt=max>=m.schwelle&&!mies;
+ const jetzt=Math.round(Math.min(100,m.roh/m.ideal*100)),max=Math.round(Math.min(100,(m.roh+plus)/m.ideal*100));const wurf=S.find(x=>!x.alt&&x.chance!==undefined&&x.chance<1);const mies=wurf&&wurf.chance<.12;const knapp=max<m.schwelle+10;const lohnt=!knapp&&!mies;
  const haupt=S.filter(x=>!x.alt&&x.kosten!==null).reduce((a,x)=>a+x.kosten,0);
  return{name:it.name,basis:it.basis,ilvl:it.ilvl,zweck,jetzt,max,lohnt,frei:{P:f.P,S:f.S},schritte:S,kosten:haupt,
   ziele:['P','S'].filter(s=>(s==='P'?f.P:f.S)>0).map(s=>({seite:seite(s),chance:ch(s),l:z[s].filter(x=>x.gut).slice(0,5).map(x=>x.best.t.map(P.de).join(' + '))})),
-  rat:mies?`Trefferchance nur etwa ${Math.round(wurf.chance*100)} %: im Schnitt ${Math.round(1/wurf.chance)} Versuche für einen guten Mod${wurf.kosten?`, rund ${Math.round(wurf.kosten/wurf.chance)} Exalted`:''}. Das lohnt nicht.`:zweck==='markt'?(lohnt?`Im besten Fall ${max} %. Setz dir vorher ein Limit und schau im Market, was so ein Item bringt.`:`Selbst im besten Fall nur ${max} %. Bei Itemstufe ${it.ilvl} sind die Spitzenstufen gesperrt. Zum Verkaufen nicht craften.`):`Beim Leveln ersetzt du Teile schnell. Für ein eigenes Item reichen 1 bis 3 einfache Orbs, teures Craften lohnt erst in Maps.`,
+  rat:mies?`Trefferchance nur etwa ${Math.round(wurf.chance*100)} %: im Schnitt ${Math.round(1/wurf.chance)} Versuche für einen guten Mod${wurf.kosten?`, rund ${Math.round(wurf.kosten/wurf.chance)} Exalted`:''}. Das lohnt nicht.`:zweck==='markt'?(lohnt?`Im besten Fall ${max} %. Setz dir vorher ein Limit und schau im Market, was so ein Item bringt.`:`Lohnt nicht: Selbst wenn jeder Orb trifft, kommst du nur auf ${max} %.${it.ilvl<75?` Bei Itemstufe ${it.ilvl} sind die Spitzenstufen gesperrt.`:''} Spar dir die Sphären.`):`Beim Leveln ersetzt du Teile schnell. Für ein eigenes Item reichen 1 bis 3 einfache Orbs, teures Craften lohnt erst in Maps.`,
   stopp:'Aufhören, sobald ein Orb danebengeht und kein Platz mehr frei ist. Chaos-Orbs und Vaal-Orbs hier nicht benutzen: Chaos kann den besten Mod entfernen, Vaal verderbt das Item endgültig.'}}
 module.exports={chance,plan,potenzial,ziele,offen,modWert,art};

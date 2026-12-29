@@ -29,3 +29,4 @@ code{display:block;background:var(--tief);border-radius:7px;padding:9px 12px;fon
 @media(max-width:760px){body{grid-template-columns:58px 1fr}#tabs span,#stand{display:none}.zwei{grid-template-columns:1fr}#baumtab{grid-template-columns:1fr 210px}#meldung{left:calc(50% + 29px)}}
 body{border:1px solid var(--fuge)}.reihe+p{margin-top:10px}.reihe label{display:inline-flex;align-items:center;gap:7px}.gew{grid-template-columns:1fr 96px 30px}.gew span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #st,[data-at]{width:58px!important}
+.tau{font-size:14px;color:var(--kobalt);margin-top:2px}.tau b{font-weight:600}
