@@ -1,0 +1,36 @@
+name: Windows bauen und testen
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: windows
+jobs:
+  bauen:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - run: npm ci
+      - run: npm test
+      - run: npm run bauen
+      - name: Fertiges Programm mit nachgestelltem Spielfenster testen
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist\win-unpacked\PoE2-Overlay.exe" -ArgumentList "--selbsttest" -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); Write-Output "Zeit abgelaufen" }
+          if (Test-Path selbsttest\ergebnis.txt) { Get-Content selbsttest\ergebnis.txt -Encoding utf8 } else { exit 1 }
+          if ($p.ExitCode -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: selbsttest, path: selbsttest}
+      - name: Als Download veroeffentlichen
+        shell: bash
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          V=v$(node -p "require('./package.json').version")
+          gh release view $V >/dev/null 2>&1 && gh release upload $V dist/PoE2-Overlay-Setup.exe --clobber || gh release create $V dist/PoE2-Overlay-Setup.exe --target ${{ github.sha }} --title "PoE2-Overlay $V" --notes "PoE2-Overlay-Setup.exe herunterladen und starten. This product isn't affiliated with or endorsed by Grinding Gear Games in any way."

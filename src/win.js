@@ -1,0 +1,15 @@
+// Windows-Anbindung: nur aktives Fenster abfragen und EINEN Tastendruck (Strg+Alt+C) senden.
+// Kein Zugriff auf Speicher oder Dateien des Spiels.
+const koffi=require('koffi');const u=koffi.load('user32.dll');
+const GetForegroundWindow=u.func('intptr_t __stdcall GetForegroundWindow()');
+const SetForegroundWindow=u.func('bool __stdcall SetForegroundWindow(intptr_t h)');
+const GetWindowTextW=u.func('int __stdcall GetWindowTextW(intptr_t h, void* p, int n)');
+const SendInput=u.func('uint32_t __stdcall SendInput(uint32_t n, void* p, int size)');
+const Seq=u.func('uint32_t __stdcall GetClipboardSequenceNumber()');
+const SC={0x11:0x1D,0x12:0x38,0x43:0x2E,0x72:0x3D,0x73:0x3E};
+exports.vorne=()=>GetForegroundWindow();
+exports.titel=h=>{const b=Buffer.alloc(512);const n=GetWindowTextW(h,b,256);return b.toString('utf16le',0,n*2)};
+exports.nachVorne=h=>SetForegroundWindow(h);
+exports.ablageNr=()=>Seq();
+exports.tasten=vks=>{const n=vks.length*2,b=Buffer.alloc(40*n);[...vks.map(v=>[v,0]),...[...vks].reverse().map(v=>[v,2])].forEach(([v,f],i)=>{const o=i*40;b.writeUInt32LE(1,o);b.writeUInt16LE(v,o+8);b.writeUInt16LE(SC[v]||0,o+10);b.writeUInt32LE(f,o+12)});return SendInput(n,b,40)===n};
+exports.kopiere=()=>exports.tasten([0x11,0x12,0x43]);

@@ -1,0 +1,26 @@
+name: Preise holen
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['werkzeug/holen.mjs', '.github/workflows/daten.yml']
+permissions:
+  contents: write
+concurrency: daten
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node werkzeug/holen.mjs
+      - name: In den Zweig "daten" schreiben
+        run: |
+          cd aus
+          git init -q -b daten
+          git config user.name preis-bot
+          git config user.email actions@users.noreply.github.com
+          git add daten.json
+          git commit -qm "Preise $(date -u +%FT%H:%M)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" daten

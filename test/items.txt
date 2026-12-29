@@ -1,0 +1,334 @@
+Gegenstandsklasse: Zweihandschwerter
+Seltenheit: Selten
+Animus-Schneide
+Geschärftes Langschwert
+--------
+Qualität: +2% (augmented)
+Physischer Schaden: 90-170 (augmented)
+Kälteschaden: 6-10 (cold)
+Kritische Trefferchance: 5.00%
+Angriffe pro Sekunde: 1.29 (augmented)
+--------
+Erfordert: Stufe 45, 52 Str, 37 Ges 
+--------
+Fassungen: S S 
+--------
+Gegenstandsstufe: 45
+--------
+Fügt 6 bis 10 Kälteschaden hinzu (rune)
+--------
+{ Präfix-Modifikator "Schwere" (Level: 8) — Schaden, Physisch, Angriff }
+45(40-49)% erhöhter physischer Schaden
+{ Präfix-Modifikator "Feingeschliffene" (Level: 6) — Schaden, Physisch, Angriff }
+Fügt 15(10-16) bis 19(18-28) physischen Schaden hinzu
+{ Präfix-Modifikator "Durchdringende" (Level: 5) — Schaden, Elementar, Feuer, Kälte, Blitz }
+64(48-71)% erhöhter Elementarschaden mit Angriffsfertigkeiten
+{ Suffix-Modifikator "des Glanzes" (Level: 1) — Angriff }
++49(41-60) zu Treffgenauigkeit
+15% vergrößerter Lichtradius
+{ Suffix-Modifikator "der Verjüngung" (Level: 4) — Leben, Angriff }
+Gewährt 2 Leben pro getroffenem Gegner
+{ Suffix-Modifikator "der Fertigkeit" (Level: 8) — Angriff, Geschwindigkeit }
+7(5-7)% erhöhte Angriffsgeschwindigkeit
+
+Gegenstandsklasse: Helme
+Seltenheit: Selten
+Morbide Haube
+Krieger-Großhelm
+--------
+Qualität: +4% (augmented)
+Rüstung: 410 (augmented)
+--------
+Erfordert: Stufe 36, 52 Str
+--------
+Fassungen: S 
+--------
+Gegenstandsstufe: 40
+--------
+16% erhöhte Rüstung, Ausweichen und Energieschild (rune)
+--------
+{ Präfix-Modifikator "Wehrhafter" (Level: 5) — Rüstung }
++97(78-98) zu Rüstung
+{ Präfix-Modifikator "Himmelblauer" (Level: 6) — Mana }
++57(55-64) zu maximalem Mana
+{ Präfix-Modifikator "Hoheitlicher" (Level: 4) — Mana, Rüstung }
+21(21-26)% erhöhte Rüstung
++20(17-20) zu maximalem Mana
+{ Suffix-Modifikator "des Löwen" (Level: 5) — Attribut }
++19(17-20) zu Stärke
+{ Suffix-Modifikator "der Echse" (Level: 7) — Leben }
+Regeneriert 2.4(2.1-3) Leben pro Sekunde
+{ Suffix-Modifikator "der Verirrten" (Level: 6) — Chaos, Widerstand }
++4(4-7)% zu Chaoswiderstand
+
+Gegenstandsklasse: Körperrüstungen
+Seltenheit: Selten
+Entsetzliches Verlies
+Vaal-Kürass
+--------
+Qualität: +3% (augmented)
+Rüstung: 669 (augmented)
+--------
+Erfordert: Stufe 37, 60 Str
+--------
+Fassungen: S S 
+--------
+Gegenstandsstufe: 37
+--------
+16% erhöhte Rüstung, Ausweichen und Energieschild (rune)
++13% zu Chaoswiderstand (rune)
+--------
+{ Präfix-Modifikator "Der Schnecke" (Level: 5) — Rüstung }
++10(10-29) zu Rüstung
+18(14-20)% erhöhte Rüstung
+{ Präfix-Modifikator "Armierter" (Level: 8) — Rüstung }
+23(15-26)% erhöhte Rüstung
+{ Präfix-Modifikator "Plattierter" (Level: 7) — Rüstung }
++106(99-127) zu Rüstung
+{ Suffix-Modifikator "des Deckens" (Level: 6) — Rüstung, Elementar }
++14(14-19)% der Rüstung werden auch auf Elementarschaden angewendet
+{ Suffix-Modifikator "der Milderung" (Level: 4) — Physisch, Beeinträchtigung }
+42(45-41)% verkürzte Dauer von Bluten auf Euch
+{ Suffix-Modifikator "des Sturms" (Level: 6) — Elementar, Blitz, Widerstand }
++16(16-20)% zu Blitzwiderstand
+--------
+Verderbt
+
+Gegenstandsklasse: Handschuhe
+Seltenheit: Selten
+Ungeheuerliche Klaue
+Geformte Stulpenhandschuhe
+--------
+Rüstung: 115 (augmented)
+--------
+Erfordert: Stufe 33, 42 Str
+--------
+Fassungen: S 
+--------
+Gegenstandsstufe: 34
+--------
++14% zu Blitzwiderstand (rune)
+--------
+{ Präfix-Modifikator "Blaugrüne" (Level: 6) — Mana }
++47(35-54) zu maximalem Mana
+{ Präfix-Modifikator "Lackierte" (Level: 7) — Rüstung }
++26(16-27) zu Rüstung
+{ Suffix-Modifikator "des Bären" (Level: 6) — Attribut }
++14(13-16) zu Stärke
+{ Suffix-Modifikator "des Drachens" (Level: 6) — Elementar, Feuer, Widerstand }
++16(16-20)% zu Feuerwiderstand
+{ Suffix-Modifikator "des Fuchses" (Level: 7) — Attribut }
++16(13-16) zu Geschick
+
+Gegenstandsklasse: Stiefel
+Seltenheit: Selten
+Chimären-Spur
+Lamellen-Eisenschuhe
+--------
+Rüstung: 131 (augmented)
+Ausweichwert: 116 (augmented)
+--------
+Erfordert: Stufe 33, 26 Str, 26 Ges 
+--------
+Fassungen: S 
+--------
+Gegenstandsstufe: 44
+--------
++14% zu Feuerwiderstand (rune)
+--------
+{ Präfix-Modifikator "Des Magnaten" (Level: 4) }
+26(21-26)% erhöhte Rüstung und Ausweichen
++29(25-40) zur Betäubungsschwelle
+{ Präfix-Modifikator "Blassblauer" (Level: 9) — Mana }
++13(10-14) zu maximalem Mana
+{ Präfix-Modifikator "Fechtbewährter" (Level: 5) — Rüstung, Ausweichen }
+53(43-55)% erhöhte Rüstung und Ausweichen
+{ Suffix-Modifikator "der Beute" (Level: 3) — Beute }
+10(6-10)% erhöhte Seltenheit gefundener Gegenstände
+{ Suffix-Modifikator "des Luchses" (Level: 7) — Attribut }
++10(9-12) zu Geschick
+{ Suffix-Modifikator "der Erhitzung" (Level: 5) — Elementar, Kälte, Beeinträchtigung }
+37(36-40)% verkürzte Einfrierungsdauer bei Euch
+
+Gegenstandsklasse: Ringe
+Seltenheit: Selten
+Sol-Schnörkel
+Rubinring
+--------
+Erfordert: Stufe 35
+--------
+Gegenstandsstufe: 44
+--------
+{ Impliziter Modifikator — Elementar, Feuer, Widerstand }
++30(20-30)% zu Feuerwiderstand
+--------
+{ Präfix-Modifikator "Stämmiger" (Level: 4) — Leben }
++69(60-79) zu maximalem Leben
+{ Suffix-Modifikator "des Seesterns" (Level: 4) — Leben }
+Regeneriert 4.8(4.1-6) Leben pro Sekunde
+{ Suffix-Modifikator "der Gewandtheit" (Level: 4) — Zauberer, Geschwindigkeit }
+14(13-14)% erhöhte Zaubergeschwindigkeit
+{ Suffix-Modifikator "des Gorillas" (Level: 4) — Attribut }
++24(21-24) zu Stärke
+
+Gegenstandsklasse: Ringe
+Seltenheit: Selten
+Geist-Knöchel
+Saphirring
+--------
+Erfordert: Stufe 23
+--------
+Gegenstandsstufe: 35
+--------
+{ Impliziter Modifikator — Elementar, Kälte, Widerstand }
++29(20-30)% zu Kältewiderstand
+--------
+{ Präfix-Modifikator "Erhitzter" (Level: 9) — Schaden, Elementar, Feuer, Angriff }
+Fügt Angriffen 2(1-2) bis 3 Feuerschaden hinzu
+{ Präfix-Modifikator "Akrobatischer" (Level: 7) — Ausweichen }
++49(39-51) zu Ausweichwert
+{ Suffix-Modifikator "des Drachens" (Level: 6) — Elementar, Feuer, Widerstand }
++20(16-20)% zu Feuerwiderstand
+{ Suffix-Modifikator "des Hochgefühls" (Level: 4) — Mana }
+31(30-39)% erhöhte Manaregenerations-Rate
+{ Suffix-Modifikator "der Manguste" (Level: 8) — Attribut }
++8(5-8) zu Geschick
+
+Gegenstandsklasse: Amulette
+Seltenheit: Selten
+Morbide Perlen
+Blutrotes Amulett
+--------
+Erfordert: Stufe 12
+--------
+Gegenstandsstufe: 27
+--------
+{ Impliziter Modifikator — Leben }
+Regeneriert 3.9(2-4) Leben pro Sekunde
+--------
+{ Präfix-Modifikator "Azurblaues" (Level: 11) — Mana }
++26(25-34) zu maximalem Mana
+{ Präfix-Modifikator "Des Eingeweihten" (Level: 5) — Schaden, Zauberer }
+17(19-23)% erhöhter Zauberschaden
+{ Suffix-Modifikator "des Kristalls" (Level: 6) — Elementar, Feuer, Kälte, Blitz, Widerstand }
++4(3-5)% zu allen Elementarwiderständen
+
+Gegenstandsklasse: Gürtel
+Seltenheit: Selten
+Golem-Schloss
+Rohleder-Gürtel
+--------
+Erfordert: Stufe 30
+--------
+Gegenstandsstufe: 39
+--------
+{ Impliziter Modifikator — Leben }
+30(30-40)% erhöhte Lebenswiederherstellung von Fläschchen
+{ Impliziter Modifikator — Phiole }
+Hat 2(1-2) Phiolen-Plätze
+--------
+{ Präfix-Modifikator "Gerippter" (Level: 8) — Rüstung }
++68(52-68) zu Rüstung
+{ Präfix-Modifikator "Azurblauer" (Level: 7) — Mana }
++31(25-34) zu maximalem Mana
+{ Präfix-Modifikator "Transformativer" (Level: 4) — Phiole }
+15(10-15)% verlängerte Phiolen-Wirkdauer
+{ Suffix-Modifikator "des Yetis" (Level: 5) — Elementar, Kälte, Widerstand }
++23(21-25)% zu Kältewiderstand
+{ Suffix-Modifikator "der Auskostung" (Level: 4) }
+15(16-14)% verringerte verbrauchte Fläschchenfüllungen
+{ Suffix-Modifikator "des Seesterns" (Level: 6) — Leben }
+Regeneriert 5.8(4.1-6) Leben pro Sekunde
+
+Gegenstandsklasse: Lebensfläschchen
+Seltenheit: Magisch
+Simmerndes Gigantisches Lebensfläschchen des Doktors
+--------
+Qualität: +6% (augmented)
+Regeneriert 753 (augmented) Leben über 5 Sekunden
+Verbraucht 10 von 75 Füllungen bei Nutzung
+Hat derzeit 75 Füllungen
+--------
+Erfordert: Stufe 40
+--------
+Gegenstandsstufe: 41
+--------
+{ Präfix-Modifikator "Simmerndes" (Level: 3) }
+22(20-23)% der Wiederherstellung wird sofort angewendet
+{ Suffix-Modifikator "des Doktors" (Level: 2) }
+29(26-30)% Chance, eine Füllung zu erhalten, wenn Ihr einen Gegner tötet
+--------
+Trinke mit Rechtsklick. Kann nur Füllungen haben, während es sich im Gürtel befindet. Füllt sich auf, wenn du Monster tötest oder Brunnen benutzt.
+
+Gegenstandsklasse: Manafläschchen
+Seltenheit: Magisch
+Kompaktes Gigantisches Manafläschchen des Weiten
+--------
+Qualität: +11% (augmented)
+Regeneriert 308 (augmented) Mana über 2 Sekunden
+Verbraucht 10 von 96 (augmented) Füllungen bei Nutzung
+Hat derzeit 96 Füllungen
+--------
+Erfordert: Stufe 40
+--------
+Gegenstandsstufe: 41
+--------
+{ Präfix-Modifikator "Kompaktes" (Level: 7) }
+50(46-50)% erhöhte Wiederherstellungsmenge
+{ Suffix-Modifikator "des Weiten" (Level: 6) }
+28(23-30)% erhöhte maximale Füllungen
+--------
+Trinke mit Rechtsklick. Kann nur Füllungen haben, während es sich im Gürtel befindet. Füllt sich auf, wenn du Monster tötest oder Brunnen benutzt.
+
+Gegenstandsklasse: Manafläschchen
+Seltenheit: Magisch
+Kompaktes Gigantisches Manafläschchen des Weiten
+--------
+Qualität: +11% (augmented)
+Regeneriert 308 (augmented) Mana über 2 Sekunden
+Verbraucht 10 von 96 (augmented) Füllungen bei Nutzung
+Hat derzeit 96 Füllungen
+--------
+Erfordert: Stufe 40
+--------
+Gegenstandsstufe: 41
+--------
+{ Präfix-Modifikator "Kompaktes" (Level: 7) }
+50(46-50)% erhöhte Wiederherstellungsmenge
+{ Suffix-Modifikator "des Weiten" (Level: 6) }
+28(23-30)% erhöhte maximale Füllungen
+--------
+Trinke mit Rechtsklick. Kann nur Füllungen haben, während es sich im Gürtel befindet. Füllt sich auf, wenn du Monster tötest oder Brunnen benutzt.
+
+Gegenstandsklasse: Zweihandschwerter
+Seltenheit: Selten
+Animus-Schneide
+Geschärftes Langschwert
+--------
+Qualität: +2% (augmented)
+Physischer Schaden: 90-170 (augmented)
+Kälteschaden: 6-10 (cold)
+Kritische Trefferchance: 5.00%
+Angriffe pro Sekunde: 1.29 (augmented)
+--------
+Erfordert: Stufe 45, 52 Str, 37 Ges 
+--------
+Fassungen: S S 
+--------
+Gegenstandsstufe: 45
+--------
+Fügt 6 bis 10 Kälteschaden hinzu (rune)
+--------
+{ Präfix-Modifikator "Schwere" (Level: 8) — Schaden, Physisch, Angriff }
+45(40-49)% erhöhter physischer Schaden
+{ Präfix-Modifikator "Feingeschliffene" (Level: 6) — Schaden, Physisch, Angriff }
+Fügt 15(10-16) bis 19(18-28) physischen Schaden hinzu
+{ Präfix-Modifikator "Durchdringende" (Level: 5) — Schaden, Elementar, Feuer, Kälte, Blitz }
+64(48-71)% erhöhter Elementarschaden mit Angriffsfertigkeiten
+{ Suffix-Modifikator "des Glanzes" (Level: 1) — Angriff }
++49(41-60) zu Treffgenauigkeit
+15% vergrößerter Lichtradius
+{ Suffix-Modifikator "der Verjüngung" (Level: 4) — Leben, Angriff }
+Gewährt 2 Leben pro getroffenem Gegner
+{ Suffix-Modifikator "der Fertigkeit" (Level: 8) — Angriff, Geschwindigkeit }
+7(5-7)% erhöhte Angriffsgeschwindigkeit

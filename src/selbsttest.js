@@ -1,0 +1,24 @@
+// Laeuft auf dem Windows-Rechner von GitHub: ein Testfenster spielt das Spiel nach.
+const {BrowserWindow,ipcMain}=require('electron');const fs=require('fs'),path=require('path');
+module.exports=async({app,panel,karte,win,dienst,screen,clipboard,SPIEL})=>{
+ const aus=path.resolve('selbsttest');fs.mkdirSync(aus,{recursive:true});const log=[];const ok=(n,b,x='')=>{log.push(`${b?'OK    ':'FEHLER'} ${n} ${x}`);console.log(log.at(-1))};const w=ms=>new Promise(f=>setTimeout(f,ms));
+ const bild=async(f,n)=>fs.writeFileSync(path.join(aus,n+'.png'),(await f.webContents.capturePage()).toPNG());
+ try{
+  const proben=JSON.parse(fs.readFileSync(path.join(__dirname,'daten','proben.json'),'utf8'));
+  const g=new BrowserWindow({width:900,height:600,title:SPIEL,webPreferences:{nodeIntegration:true,contextIsolation:false}});g.on('page-title-updated',e=>e.preventDefault());
+  ipcMain.on('test-kopie',()=>clipboard.writeText(proben[0]));await g.loadURL('data:text/html,<body style="background:black">');
+  await g.webContents.executeJavaScript(`const {ipcRenderer}=require('electron');window.n=0;window.taste=[];addEventListener('keydown',e=>{taste.push(e.code);if(e.code==='KeyC'&&e.ctrlKey&&e.altKey){n++;ipcRenderer.send('test-kopie')}});0`);
+  g.show();g.focus();win.nachVorne(g.getNativeWindowHandle().readInt32LE());await w(1500);
+  ok('Spielfenster erkannt',win.titel(win.vorne())===SPIEL,JSON.stringify(win.titel(win.vorne())));
+  ok('Preise geladen',dienst.kurse().length>50,dienst.kurse().length+' Kurse, Stand '+dienst.zustand().stand);
+  clipboard.writeText('vorher');win.tasten([0x73]);await w(2500);
+  ok('F4 öffnet Karte',karte.isVisible());ok('Genau eine Kopier-Eingabe',await g.webContents.executeJavaScript('n')===1,JSON.stringify(await g.webContents.executeJavaScript('taste')));
+  ok('Zwischenablage wiederhergestellt',clipboard.readText()==='vorher',clipboard.readText().slice(0,30));
+  const t=await karte.webContents.executeJavaScript('document.body.innerText');ok('Karte zeigt Item',/Animus|Test/.test(t));fs.writeFileSync(path.join(aus,'karte.txt'),t);await bild(karte,'karte');
+  ok('Spiel behält Fokus',win.titel(win.vorne())===SPIEL);
+  win.tasten([0x73]);await w(700);ok('F4 schließt Karte',!karte.isVisible());
+  win.tasten([0x72]);await w(1500);ok('F3 öffnet Panel',panel.isVisible());const b=panel.getBounds(),d=screen.getPrimaryDisplay().workArea;ok('Panel oben mittig',Math.abs(b.x+b.width/2-(d.x+d.width/2))<3&&b.y===d.y,JSON.stringify(b));
+  for(const r of ['kurse','truhe','charakter','baum','einst']){await panel.webContents.executeJavaScript(`tab('${r}')`);await w(900);await bild(panel,'panel-'+r)}
+  win.tasten([0x72]);await w(900);ok('F3 schließt Panel',!panel.isVisible());ok('Fokus zurück im Spiel',win.titel(win.vorne())===SPIEL,win.titel(win.vorne()));
+ }catch(e){ok('Ablauf',false,e.stack)}
+ fs.writeFileSync(path.join(aus,'ergebnis.txt'),log.join('\n'));app.beendet=true;app.exit(log.some(l=>l.startsWith('FEHLER'))?1:0)};

@@ -1,0 +1,11 @@
+const test=require('node:test'),a=require('node:assert/strict');const {lies}=require('../src/logik/item');const U=require('../src/logik/urteil');const S=require('../src/logik/suche');const B=require('../src/logik/baum');const c=require('../src/daten/startprofil.json');const P=require('../src/daten/proben.json');
+test('Widerstände wie im Charakterfenster',()=>a.deepEqual(U.bedarf(c).map(b=>b.jetzt),[64,36,14,17]));
+test('Alle echten Items lesbar',()=>{for(const p of P)a.ok(lies(p).name)});
+test('Schwert: Schaden und Voraussetzungen',()=>{const i=lies(P.find(p=>p.includes('Animus')));a.equal(Math.round(i.werte.dps),178);a.equal(i.zweihand,true);a.equal(i.frei,0);a.deepEqual([i.erfordert.stufe,i.erfordert.staerke,i.erfordert.geschick],[45,52,37])});
+test('Angelegtes Teil gegen sich selbst ist gleich',()=>{for(const [s,i] of Object.entries(c.ausruestung))a.equal(U.vergleiche(i,i,s,c).prozent,0)});
+test('Bessere Stiefel werden empfohlen, mit Runen-Warnung',()=>{const r=U.fuerMich(lies(P[0]),c);a.equal(r.status,'gruen');a.match(r.besser[0].t,/Lauftempo/);a.ok(r.warn.some(w=>/Rune/.test(w)))});
+test('Zu hohe Voraussetzung wird gemeldet',()=>{const r=U.fuerMich(lies(P[0].replace('Stufe 46, 26 Str','Stufe 60, 200 Str')),c);a.equal(r.status,'gelb');a.ok(r.warn.some(w=>/Braucht 200/.test(w)))});
+test('Schrott wird nicht zum Verkauf empfohlen, Spitzen-Stiefel schon',()=>{a.equal(U.markt(lies(P.find(p=>p.includes('Ungeheuerliche')))).status,'grau');a.equal(U.markt(lies(P[0])).status,'gelb')});
+test('Zahlenmuster für die Truhe',()=>{for(let n=2;n<200;n++){const r=new RegExp('^'+S.ab(n)+'$');for(let x=0;x<1000;x++)a.equal(r.test(String(x)),x>=n,`${n}/${x}`)}});
+test('Suchtexte passen ins Suchfeld und treffen',()=>{for(const g of S.GRUPPEN)for(const [n,t] of g.b)a.ok(t.length<=250,n);const r=new RegExp(S.bau([['tempo',20]]).slice(1,-1),'i');a.ok(r.test('25% erhöhte Bewegungsgeschwindigkeit'));a.ok(!r.test('15% erhöhte Bewegungsgeschwindigkeit'))});
+test('Baum: verteilte Knoten hängen zusammen, Wege stimmen',()=>{const s=new Set([...c.belegt,B.klasse('Duelist').start]);a.equal(c.belegt.length,61);for(const e of B.empfehlungen(c.belegt,'Duelist',c.vorlage)){const v=new Set(s);for(const k of e.weg){a.ok(B.K[k].a.some(n=>v.has(n)));v.add(k)}}});

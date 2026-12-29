@@ -1,0 +1,69 @@
+const {app,BrowserWindow,globalShortcut,ipcMain,clipboard,screen,shell,Tray,Menu,nativeImage}=require('electron');
+const path=require('path'),fs=require('fs');
+const TEST=process.argv.includes('--selbsttest');
+const SPIEL='Path of Exile 2';
+const QUELLE='https://raw.githubusercontent.com/nilswerner1999-beep/peo2-overlay/daten/daten.json';
+if(TEST)app.setPath('userData',path.join(app.getPath('temp'),'poe2-overlay-test-'+Date.now()));
+if(!TEST&&!app.requestSingleInstanceLock())app.quit();
+const win=process.platform==='win32'?require('./win'):{vorne:()=>0,titel:()=>'',nachVorne(){},ablageNr:()=>0,kopiere:()=>false,tasten:()=>false};
+let panel,karte,tray,dienst,spielHwnd=0,tastenAn=false,laeuft=false;
+const seite=(w,n)=>w.loadFile(path.join(__dirname,'fenster',n));
+const opt={frame:false,show:false,skipTaskbar:true,alwaysOnTop:true,fullscreenable:false,maximizable:false,minimizable:false,backgroundColor:'#14110d',webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true,contextIsolation:true}};
+function sicher(w){w.setAlwaysOnTop(true,'screen-saver');w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault())}
+function panelZeigen(){
+ if(panel.isVisible())return panelWeg();
+ const p=dienst._s().panelPos;const d=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+ let g=p&&screen.getAllDisplays().some(({workArea:a})=>p.x>=a.x-50&&p.x<a.x+a.width-80&&p.y>=a.y-10&&p.y<a.y+a.height-60)?p:null;
+ if(!g){const b=Math.min(860,d.width-40),h=Math.min(680,d.height-60);g={x:Math.round(d.x+(d.width-b)/2),y:d.y,width:b,height:h}}
+ panel.setBounds(g);panel.setOpacity(dienst._s().deckkraft/100);panel.show();panel.focus();panel.webContents.send('zeigen')}
+function panelWeg(){panel.hide();if(spielHwnd)win.nachVorne(spielHwnd)}
+function karteWeg(){if(karte.isVisible())karte.hide();globalShortcut.unregister('Escape')}
+async function itemPruefen(){
+ if(karte.isVisible()){karteWeg();return}
+ if(laeuft)return;laeuft=true;
+ try{
+  const vorher=clipboard.readText(),nr=win.ablageNr();const maus=screen.getCursorScreenPoint();
+  win.kopiere(); // genau ein Tastendruck pro Hotkey
+  for(let i=0;i<30&&win.ablageNr()===nr;i++)await new Promise(f=>setTimeout(f,20));
+  let o;if(win.ablageNr()===nr)o={fehler:'Nichts kopiert. Maus direkt aufs Item halten. Läuft das Spiel als Administrator, starte auch das Overlay als Administrator.'};
+  else{await new Promise(f=>setTimeout(f,30));const t=clipboard.readText();o=dienst.bewerte(t);clipboard.writeText(vorher)}
+  karteZeigen(o,maus);return o;
+ }finally{laeuft=false}}
+function karteZeigen(o,maus){karte._maus=maus;karte.webContents.send('item',o);globalShortcut.register('Escape',karteWeg)}
+function karteLegen(h){const m=karte._maus||{x:0,y:0};const d=screen.getDisplayNearestPoint(m).workArea;const b=400;h=Math.min(Math.ceil(h),d.height-20);
+ let x=m.x+28;if(x+b>d.x+d.width)x=m.x-b-28;const y=Math.max(d.y+8,Math.min(m.y-60,d.y+d.height-h-8));
+ karte.setBounds({x:Math.max(d.x,Math.round(x)),y:Math.round(y),width:b,height:h});if(!karte.isVisible())karte.showInactive()}
+async function preise(){const cache=path.join(app.getPath('userData'),'daten.json');
+ try{const r=await fetch(QUELLE,{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw new Error(r.status);const d=await r.json();if(dienst.daten(d))fs.writeFileSync(cache,JSON.stringify(d))}
+ catch(e){try{dienst.daten(JSON.parse(fs.readFileSync(cache,'utf8')))}catch{}}
+ panel.webContents.send('neu')}
+function tasten(an){if(an===tastenAn)return;tastenAn=an;const s=dienst._s();for(const [t,f] of [[s.tastePanel,panelZeigen],[s.tasteItem,itemPruefen]])try{an?globalShortcut.register(t,f):globalShortcut.unregister(t)}catch{}
+ if(!an)karteWeg()}
+function waechter(){const h=win.vorne();const istSpiel=h&&win.titel(h)===SPIEL;if(istSpiel)spielHwnd=h;tasten(!!istSpiel||!!BrowserWindow.getFocusedWindow())}
+ipcMain.handle('ruf',async(e,k,...a)=>{
+ if(k==='kopieren'){clipboard.writeText(String(a[0]));return true}
+ if(k==='zu')return e.sender===karte.webContents?karteWeg():panelWeg();
+ if(k==='hoehe')return karteLegen(a[0]);
+ if(k==='oeffnen'){const u=new URL(a[0]);if(u.protocol==='https:'&&['poe2db.tw','www.poe2wiki.net','www.pathofexile.com','duckduckgo.com','poe2.re'].includes(u.host))shell.openExternal(u.href);return}
+ if(k==='aktualisieren')return preise();
+ if(k==='build'){const b=dienst.buildDatei();const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2','BuildPlanner');fs.mkdirSync(o,{recursive:true});const f=path.join(o,b.name+'.build');fs.writeFileSync(f,b.inhalt);return f}
+ if(k==='mitte'){dienst.setze('panelPos',null);panel.hide();panelZeigen();return}
+ if(k.startsWith('_')||k==='daten'||k==='bewerte'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
+ let vor=null;if(k==='setze'&&/^taste/.test(a[0])){vor=true;tasten(false)}
+ const r=await dienst[k](...a);if(vor)waechter();if(k==='setze'&&a[0]==='deckkraft')panel.setOpacity(a[1]/100);
+ if(k==='anlegen')panel.webContents.send('neu');return r});
+app.on('second-instance',()=>panel&&!panel.isVisible()&&panelZeigen());
+app.on('window-all-closed',()=>{});
+app.whenReady().then(async()=>{
+ dienst=require('./dienst')(path.join(app.getPath('userData'),'speicher.json'));
+ panel=new BrowserWindow({...opt,width:860,height:680,minWidth:640,minHeight:420,title:'PoE2-Overlay'});karte=new BrowserWindow({...opt,width:400,height:300,resizable:false,title:'PoE2-Overlay Karte'});
+ sicher(panel);sicher(karte);await seite(panel,'panel.html');await seite(karte,'karte.html');
+ const merk=()=>{if(panel.isVisible()&&!TEST)dienst.setze('panelPos',panel.getBounds())};panel.on('moved',merk);panel.on('resized',merk);
+ panel.on('close',e=>{if(!app.beendet){e.preventDefault();panelWeg()}});karte.on('close',e=>{if(!app.beendet){e.preventDefault();karteWeg()}});
+ app.on('before-quit',()=>app.beendet=true);
+ tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'fenster','symbol.png')));tray.setToolTip('PoE2-Overlay: F3 Panel, F4 Item');
+ tray.setContextMenu(Menu.buildFromTemplate([{label:'Panel öffnen',click:panelZeigen},{label:'Mit Windows starten',type:'checkbox',checked:app.getLoginItemSettings().openAtLogin,click:m=>app.setLoginItemSettings({openAtLogin:m.checked})},{type:'separator'},{label:'Beenden',click:()=>app.quit()}]));tray.on('click',panelZeigen);
+ setInterval(waechter,300);await preise();setInterval(preise,30*60e3);
+ if(TEST)require('./selbsttest')({app,panel,karte,win,dienst,screen,clipboard,SPIEL});else panelZeigen();
+});
+app.on('will-quit',()=>globalShortcut.unregisterAll());
