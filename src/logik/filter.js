@@ -15,6 +15,7 @@ const STIL={
  selten:['SetFontSize 36','SetTextColor 255 240 110 255','SetBorderColor 130 120 40 255','SetBackgroundColor 25 24 8 225'],
  teile:['SetFontSize 35','SetTextColor 110 225 225 255','SetBorderColor 60 160 160 255','SetBackgroundColor 5 32 34 225'],
  bastel:['SetFontSize 44','SetTextColor 255 255 255 255','SetBorderColor 255 255 255 255','SetBackgroundColor 30 90 210 255','PlayAlertSound 4 280','PlayEffect Blue','MinimapIcon 0 Blue Square'],
+ zerlegen:['SetFontSize 41','SetTextColor 5 32 34 255','SetBorderColor 190 255 255 255','SetBackgroundColor 90 215 215 250','PlayEffect Cyan Temp','MinimapIcon 1 Cyan Circle'],
  basis:['SetFontSize 40','SetTextColor 255 255 255 255','SetBorderColor 120 170 255 255','SetBackgroundColor 25 55 130 245','MinimapIcon 2 Blue Square'],
  unik:['SetFontSize 42','SetTextColor 255 255 255 255','SetBorderColor 230 120 40 255','SetBackgroundColor 140 65 15 255','PlayAlertSound 3 250','PlayEffect Orange','MinimapIcon 1 Orange Star'],
  karte:['SetFontSize 41','SetTextColor 255 255 255 255','SetBorderColor 200 150 255 255','SetBackgroundColor 85 40 125 250','PlayEffect Purple Temp','MinimapIcon 1 Purple Square'],
@@ -38,6 +39,8 @@ function baue({kurse,uniques,exProDiv,char,streng,stand}){const out=[];const blo
  const def=sum.r>=sum.a&&sum.r>=sum.s*3?'BaseArmour > 0':sum.a>=sum.s*3?'BaseEvasion > 0':'BaseEnergyShield > 0';
  if(we)block('FUER MICH: deine Waffenart',['Rarity Rare',`Class == "${we}"`],'ich');block('FUER MICH: Ringe, Amulette, Guertel',['Rarity Rare',`Class == ${q(SCHMUCK)}`],'ich');block('FUER MICH: passende Ruestung',['Rarity Rare',`Class == ${q(RUEST)}`,def],'ich');
  block('Juwelen',['Class == "Jewels"'],'karte');block('Wegsteine',['Class == "Waystones"'],'karte');block('Tafeln',['BaseType "Tablet"'],'karte');
+ // Nach echtem Zerlege-Wert: 1 Stueck je 5 % Qualitaet
+ {const pr=n=>{const k=kurse.find(k=>k.id===n);return k?k.div*exProDiv:0};const zw=['Wands','Staves','Sceptres'],rk=ALLE.filter(c=>[...RUEST,'Bucklers','Targes','Crest Shields','Tower Shields','Foci'].includes(c)),wk=ALLE.filter(c=>!rk.includes(c)&&!zw.includes(c)&&!SCHMUCK.includes(c)&&c!=='Quivers');for(const [n,kl,p] of [['Ruestung',rk,pr('scrap')],['Waffen',wk,pr('whetstone')],['Zauberwaffen',zw,pr('etcher')]])for(const qu of [20,15,10,5]){const v=qu/5*p;if(v>=.5)block(`Zerlegen lohnt: ${n} ab ${qu} % Qualitaet, ca. ${v.toFixed(1)} Erhabene`,[`Quality >= ${qu}`,'Rarity Normal Magic Rare',`Class == ${q(kl)}`],v>=4?'zerlegen':'teile')}}
  block('Zerlegen: Fassungen',['Sockets >= 1','Rarity Normal Magic Rare',`Class == ${q(ALLE)}`],'teile');block('Zerlegen: Qualitaet',['Quality >= 1','Rarity Normal Magic Rare',`Class == ${q(ALLE)}`],'teile');
  block('Craft-Basis: Schmuck und deine Waffe',['ItemLevel >= 82','Rarity Normal',`Class == ${q([...SCHMUCK,...(we?[we]:[])])}`],'basis');
  block('Andere seltene Items: Gold, Splitter oder Verkauf',['Rarity Rare',`Class == ${q(ALLE)}`],'selten');

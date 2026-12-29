@@ -1,14 +1,22 @@
 // Urteile fuer alles ausser Ausruestung, und: was tun mit Items, die keiner braucht?
 const T=require('../daten/texte.json');const B=require('./baum');
 const GEFAHR=/durchdringt|schadens als extra|zu allen widerst|weniger wiederh|sind verflucht|stehlen bei/i;
-function verwerte(it,ex,gold){const r=/Selten/.test(it.seltenheit)?'rare':/Magisch/.test(it.seltenheit)?'magic':/Einzig/.test(it.seltenheit)?'unique':'normal';const w=[];
- const sch=(orb,s)=>{const a=ex(orb),b=ex(s);return Math.min(a===null?Infinity:a/10,b===null?Infinity:b)};const z=x=>Number.isFinite(x)?x:0;
- if(it.slot){const q=it.qualitaet||0;if(it.fassungen||q)w.push({t:'Zerlegen an der Werkbank',e:[it.fassungen?`${it.fassungen}× ${T.waehrung['artificers-shard']}`:'',q?T.waehrung[it.waffe?'whetstone':'scrap']:''].filter(Boolean).join(' + '),v:it.fassungen*z(sch('artificers','artificers-shard'))+(q?z(ex(it.waffe?'whetstone':'scrap'))*.5:0)});
-  if(r==='rare'){const n=it.prae+it.suf>=6?2:1;w.push({t:'Entzaubern beim Händler',e:`${n}× ${T.waehrung['regal-shard']}`,v:n*z(sch('regal','regal-shard'))})}
-  if(r==='unique')w.push({t:'Entzaubern beim Händler',e:`1× ${T.waehrung['chance-shard']}`,v:z(sch('chance','chance-shard'))});
-  if(r==='magic')w.push({t:'Entzaubern beim Händler',e:`1× ${T.waehrung['transmutation-shard']}`,v:z(sch('transmute','transmutation-shard'))})}
- w.sort((a,b)=>b.v-a.v);const v={t:'Beim Händler verkaufen',e:'Gold',v:0};if(gold&&!(it.fassungen&&it.slot))w.unshift(v);else w.push(v);
- return{haupt:w[0],sonst:w.slice(1)}}
+// Was bringt das Zerlegen oder Entzaubern wirklich? 1 Stueck je 5 % Qualitaet, 1 Handwerkerscherbe je Fassung, Splitter je nach Seltenheit.
+const {ZAUBER}=require('./werte');const qualOrb=it=>it.waffe||it.slot==='waffe'?(ZAUBER.has(it.art)?'etcher':'whetstone'):'scrap';
+const splitter=(ex,orb,s)=>{const a=ex(orb),b=ex(s);const v=Math.min(a===null?Infinity:a/10,b===null?Infinity:b);return Number.isFinite(v)?v:0};
+function verwerte(it,ex,gold){const w=[];if(!it.slot)return{haupt:{t:'Beim Händler verkaufen',e:'Gold',v:0},sonst:[],wert:0};const N=T.waehrung,q=['ring','amulett','guertel'].includes(it.slot)?0:it.qualitaet||0,st=q/5,f=it.fassungen||0;const zahl=x=>x.toLocaleString('de-DE',{maximumFractionDigits:0});
+ if(f||q){const n=Math.floor(st),rest=q%5;w.push({t:'Zerlegen an der Werkbank',e:[q?(n?`${zahl(n)}${rest?` bis ${n+1}`:''}× ${N[qualOrb(it)]}`:`vielleicht 1× ${N[qualOrb(it)]}`):'',f?`${f}× ${N['artificers-shard']}`:''].filter(Boolean).join(' + '),v:st*(ex(qualOrb(it))||0)+f*splitter(ex,'artificers','artificers-shard')})}
+ if(/Selten/.test(it.seltenheit)){const n=it.prae+it.suf>=6?2:1;w.push({t:'Entzaubern beim Händler',e:`${n}× ${N['regal-shard']}`,v:n*splitter(ex,'regal','regal-shard')})}
+ if(/Einzig/.test(it.seltenheit))w.push({t:'Entzaubern beim Händler',e:`1× ${N['chance-shard']}`,v:splitter(ex,'chance','chance-shard')});
+ if(/Magisch/.test(it.seltenheit))w.push({t:'Entzaubern beim Händler',e:`1× ${N['transmutation-shard']}`,v:splitter(ex,'transmute','transmutation-shard')});
+ w.sort((a,b)=>b.v-a.v);const h={t:'Beim Händler verkaufen',e:'Gold',v:0};const wert=w[0]?.v||0;
+ // Gold nur, wenn sonst fast nichts herauskommt
+ if(!w.length||wert<(gold?.15:.03))w.unshift(h);else w.push(h);return{haupt:w[0],sonst:w.slice(1),wert}}
+// Uebersicht mit aktuellen Preisen
+function uebersicht(ex){const N=T.waehrung,l=[];const z=(was,gibt,v,wo)=>l.push({was,gibt,v,wo});const W='Werkbank',H='Händler';
+ for(const [n,o] of [['Rüstungsteil','scrap'],['Waffe','whetstone'],['Zauberwaffe','etcher']])if(ex(o)!==null)for(const q of [20,10,5])z(`${n} mit ${q} % Qualität`,`${q/5}× ${N[o]}`,q/5*ex(o),W);
+ z('Einzigartiges Item',`1× ${N['chance-shard']}`,splitter(ex,'chance','chance-shard'),H);z('Seltenes Item mit 6 Modifikatoren',`2× ${N['regal-shard']}`,2*splitter(ex,'regal','regal-shard'),H);z('Anderes seltenes Item',`1× ${N['regal-shard']}`,splitter(ex,'regal','regal-shard'),H);z('Je Fassung',`1× ${N['artificers-shard']}`,splitter(ex,'artificers','artificers-shard'),W);z('Magisches Item',`1× ${N['transmutation-shard']}`,splitter(ex,'transmute','transmutation-shard'),H);
+ return l.sort((a,b)=>b.v-a.v)}
 function sonstiges(it,char){const a=it.art,mods=it.mods;const roll=mods.filter(m=>m.roll!==null);const r=roll.length?roll.reduce((x,m)=>x+m.roll,0)/roll.length:null;
  if(a==='Jewel'){const p=mods.map(m=>({m,w:B.textWert((m.ref||'').replace(/#/g,()=>Math.abs(m.wert)),require('./skills').sicht(char))}));const s=p.reduce((x,y)=>x+y.w,0);const gut=p.filter(x=>x.w>4);
   return{ich:{status:s>=25?'gruen':s>=12?'gelb':'grau',titel:s>=25?'Für dich gut, einsetzen':s>=12?'Für dich brauchbar':'Bringt dir wenig',warn:[],besser:gut.map(x=>({t:x.m.text})),schlechter:p.filter(x=>x.w<=4).map(x=>({t:x.m.text+' (nützt dir kaum)'}))},markt:/Selten/.test(it.seltenheit)&&mods.length>=3?{p:null,status:'gelb',titel:'Preis prüfen: seltene Juwelen sind gefragt',gut:[],schwach:[]}:{p:null,status:'grau',titel:'Meist wenig wert',gut:[],schwach:[]}}}
@@ -16,4 +24,4 @@ function sonstiges(it,char){const a=it.art,mods=it.mods;const roll=mods.filter(m
  if(a==='Map'){const g=mods.filter(m=>GEFAHR.test(m.text));return{ich:{status:g.length>1?'rot':g.length?'gelb':'gruen',titel:g.length>1?'Vorsicht, gefährliche Modifikatoren':g.length?'Machbar, ein gefährlicher Modifikator':'Gut spielbar',warn:g.map(m=>m.text),besser:[],schlechter:mods.filter(m=>!g.includes(m)).map(m=>({t:m.text}))}}}
  if(a==='TowerAugment')return{markt:{p:null,status:'gelb',titel:'Preis prüfen: Tafeln sind handelbar',gut:mods.map(m=>({t:m.text})),schwach:[]}};
  return{grund:/Gemme/.test(it.seltenheit)?'Gemmen lassen sich nicht nach Modifikatoren bewerten. Für diese gibt es gerade keinen Kurs im Währungsmarkt.':/Quest/.test(it.seltenheit+it.klasse)?'Quest-Item: behalten.':`„${it.klasse}“ kenne ich noch nicht. Schick mir den Itemtext, dann ergänze ich es.`}}
-module.exports={verwerte,sonstiges};
+module.exports={uebersicht,verwerte,sonstiges};
