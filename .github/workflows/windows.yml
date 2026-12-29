@@ -2,7 +2,7 @@ name: Windows bauen und testen
 on:
   push:
     branches: [main]
-    paths-ignore: ['README.md']
+    paths-ignore: ['README.md', '.github/workflows/daten.yml']
   workflow_dispatch:
 permissions:
   contents: write
