@@ -25,4 +25,4 @@ module.exports=async({app,panel,karte,win,dienst,screen,clipboard,SPIEL})=>{
   for(const r of ['kurse','truhe','craft','filter','charakter','baum','einst']){await panel.webContents.executeJavaScript(`tab('${r}')`);await w(900);await bild(panel,'panel-'+r)}
   win.tasten([0x72]);await w(900);ok('F3 schließt Panel',!panel.isVisible());ok('Fokus zurück im Spiel',win.titel(win.vorne())===SPIEL,win.titel(win.vorne()));
  }catch(e){ok('Ablauf',false,e.stack)}
- fs.writeFileSync(path.join(aus,'ergebnis.txt'),log.join('\n'));app.beendet=true;app.exit(log.some(l=>l.startsWith('FEHLER'))?1:0)};
+ fs.writeFileSync(path.join(aus,'ergebnis.txt'),log.join('\n'));app.beendet=true;await require('./lesen').ende();await w(500);app.exit(log.some(l=>l.startsWith('FEHLER'))?1:0)};

@@ -19,4 +19,5 @@ async function ausBild(bild,hoehe=bild.getSize().height){const s=hoehe/1440,w=aw
   // Plausibel nur, wenn der angezeigte Wert zum Klammerwert passt
   if(t&&(+t[1]===+t[2]||(+t[1]<+t[2]&&+t[1]>=75&&+t[1]<=90)))o[k]=+t[2]}
  return o}
-module.exports={aufnahme,ausBild,start};
+async function ende(){const o=ocr;ocr=null;if(o)try{await(await o).terminate()}catch{}}
+module.exports={ende,aufnahme,ausBild,start};
