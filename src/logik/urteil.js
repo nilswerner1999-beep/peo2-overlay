@@ -1,3 +1,4 @@
+const C=require('./craft');const P=require('./pool');
 const {W,SLOTNAME,MARKT,RES,refVon}=require('./werte');
 const rund=(x,n=0)=>{const f=10**n;return Math.round(x*f)/f};
 const vz=x=>(x>0?'+':'−')+Math.abs(rund(x,Math.abs(x)<10?1:0)).toLocaleString('de-DE');
@@ -42,7 +43,7 @@ function vergleiche(neu,alt,slot,char){
 }
 function fuerMich(it,char){
  if(!it.slot)return null;
- if(it.slot==='waffe'){const w=char.ausruestung.waffe;if(w&&w.zweihand!==it.zweihand)return{status:'grau',titel:'Andere Waffenart, nicht direkt vergleichbar',besser:[],schlechter:[],warn:[]};}
+ if(it.slot==='waffe'){const w=char.ausruestung.waffe;if(w&&w.zweihand!==it.zweihand){const d=it.kopf.dps||0,e=w.kopf?.dps||0;return{status:'grau',titel:`${it.klasse} passen nicht zu deiner Waffenart (${w.klasse})`,besser:d>e?[{t:`+${rund(d-e)} Waffenschaden pro Sekunde`}]:[],schlechter:d<e?[{t:`−${rund(e-d)} Waffenschaden pro Sekunde`}]:[],warn:[]}}}
  const slots=it.slot==='ring'?['ring1','ring2']:[it.slot];
  const v=slots.map(s=>vergleiche(it,char.ausruestung[s],s,char)).sort((a,b)=>b.prozent-a.prozent)[0];
  if(it.slot==='waffe'&&char.ausruestung.waffe&&char.ausruestung.waffe.klasse!==it.klasse)v.warn.unshift(`Andere Waffenart (${it.klasse}): deine Fertigkeiten müssen dazu passen`);
@@ -64,10 +65,14 @@ function markt(it,einst={}){
  const sp=einst.schwellePreis??45,sc=einst.schwelleCraft??30;
  if(it.unidentifiziert)return{p:null,status:'grau',titel:'Erst identifizieren',gut:[],schwach:[]};
  if(!it.erweitert&&!/Normal/.test(it.seltenheit))return{p:null,status:'grau',titel:'Keine Mod-Details im Itemtext',gut:[],schwach:[]};
- let status='grau',titel=`Weg damit (${p} %)`;
+ // Vergleich mit dem, was auf dieser Itemstufe hoechstens moeglich ist: interessant fuer Leute, die gerade leveln
+ let lv=0;if(it.ilvl<75){for(const [k,v] of Object.entries(it.werte)){if(!W[k]||!g[k])continue;const b=k==='dps'?refVon(k,slot)*Math.pow(it.ilvl/80,1.6):['ruestung','ausweichen','schild'].includes(k)?refVon(k,slot)*Math.pow(it.ilvl/80,1.3):P.besterWert(it,k)||refVon(k,slot);lv+=g[k]*Math.min(1.1,v/b)}}
+ const pl=rund(Math.min(100,lv/ideal*100));const pot=C.potenzial(it,g);const max=pot===null?p:rund(Math.min(100,(s+pot)/ideal*100));const extra={roh:s,ideal,max,level:pl};
+ let status='weg',titel=`Kein Marktwert (${p} %)`;
  if(p>=sp){status='gelb';titel=`Preis prüfen (${p} %)`}
- else if(p>=sc&&it.frei){status='blau';titel=`Craften (${p} %, frei: ${it.freiText})`}
+ else if(p>=sc&&it.frei&&max>=sp+10&&C.chance(it,g)>=.12){status='blau';titel=`Craften: jetzt ${p} %, bis ${max} % möglich`}
+ else if(pl>=(slot==='waffe'?75:50)&&it.ilvl>=20&&!/Normal/.test(it.seltenheit)){status='gelb';titel=`Als Level-Item inserieren (${pl} % für Itemstufe ${it.ilvl})`;extra.levelItem=true}
  else if(/Normal/.test(it.seltenheit)&&it.ilvl>=80){status='blau';titel=`Craft-Basis (Stufe ${it.ilvl})`}
- return{p,status,titel,gut,schwach};
+ return{p,status,titel,gut,schwach,...extra};
 }
 module.exports={summe,bedarf,fuerMich,markt,punkte,vergleiche};

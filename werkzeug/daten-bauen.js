@@ -5,9 +5,10 @@ const norm=s=>s.replace(/[+-]?#/g,'#').replace(/\s+/g,' ').trim().toLowerCase();
 const mods={},refDe={};
 const stat=s=>{for(const m of s.matchers||[]){const k=norm(m.string);(mods[k]??=[s.ref,m.negate?-1:1,m.value??null]);if(!m.negate&&m.value==null)(refDe[norm(s.ref)]??=m.string);if(m.negate)refDe['-'+norm(s.ref)]??=m.string}};
 for(const z of zeilen('de/stats.ndjson'))z.stats?z.stats.forEach(stat):stat(z);
-const waehrung={},uniques={},basen={};
-for(const i of zeilen('de/items.ndjson')){if(i.tradeTag)waehrung[i.tradeTag]=i.name;if(i.namespace==='UNIQUE')uniques[i.name]??=i.refName;if(i.namespace==='ITEM')basen[i.name]??=i.refName}
-fs.writeFileSync(aus+'texte.json',JSON.stringify({mods,waehrung,uniques,basen}));
+const waehrung={},uniques={},basen={},art={},ids={};
+const handel=st=>{for(const m of st.matchers||[]){const i=st.trade?.ids||{};const e=i.explicit?.[0]||i.implicit?.[0];if(e)ids[norm(m.string)]??=e}};for(const z of zeilen('de/stats.ndjson'))z.stats?z.stats.forEach(handel):handel(z);
+for(const i of zeilen('de/items.ndjson')){if(i.tradeTag)waehrung[i.tradeTag]=i.name;if(i.namespace==='UNIQUE')uniques[i.name]??=i.refName;if(i.namespace==='ITEM'){basen[i.name]??=i.refName;art[i.name]??=i.craftable?.category||''}}
+fs.writeFileSync(aus+'texte.json',JSON.stringify({mods,waehrung,uniques,basen,art,ids}));
 const d=JSON.parse(fs.readFileSync(TREE+'/data.json'));
 const ohneTag=s=>s.replace(/\[([^\]|]*\|)?([^\]]*)\]/g,'$2').replace(/<[^>]*>/g,'').replace(/[{}]/g,'');
 let ja=0,nein=0;const fehl={};

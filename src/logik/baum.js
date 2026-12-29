@@ -19,8 +19,9 @@ const REGELN={
  ]},
 };
 const GENERISCH={aus:/$^/,r:REGELN['Zweihand-Nahkampf'].r.concat([[/(\d+)% increased (?:Spell|Projectile|Minion|Energy Shield|maximum Energy Shield)/i,1]])};
-function wert(id,kl,profil){const n=knoten(id,kl);const R=REGELN[profil]||GENERISCH;let s=0;
- for(const z of n.s){if(R.aus.test(z))continue;let f=1;if(/low life|surrounded|fully broken|stunned/i.test(z))f=.3;else if(/\b(if|while|when|against|per|recently|during)\b/i.test(z))f=.45;for(const [m,p] of R.r){const t=z.match(m);if(t){s+=f*p*parseFloat(t[1]);break}}}
+function wert(id,kl,profil){return knoten(id,kl).s.reduce((a,z)=>a+textWert(z,profil),0)}
+function textWert(z,profil){const R=REGELN[profil]||GENERISCH;let s=0;
+ for(const _ of [1]){if(R.aus.test(z))continue;let f=1;if(/low life|surrounded|fully broken|stunned/i.test(z))f=.3;else if(/\b(if|while|when|against|per|recently|during)\b/i.test(z))f=.45;for(const [m,p] of R.r){const t=z.match(m);if(t){s+=f*p*parseFloat(t[1]);break}}}
  return s}
 function weg(von,ziel){ // Breitensuche ab der belegten Menge
  const v=new Map();const q=[];for(const a of von){v.set(a,null);q.push(a)}
@@ -40,4 +41,4 @@ function schwach(belegt,kl,profil,anzahl=4){const S=new Set(belegt),start=klasse
   if(v.size-1===rest.size)l.push({id,wert:wert(id,kl,profil),n:knoten(id,kl)})}
  return l.sort((a,b)=>a.wert-b.wert).slice(0,anzahl)}
 function buildDatei(name,belegt,geplant,aszendenz){return JSON.stringify({name,author:'PoE2-Overlay',description:'Aus dem PoE2-Overlay exportiert',ascendancy:aszendenz||undefined,passives:[...belegt.map(id=>K[id]?.i),...geplant.map((id,i)=>K[id]&&({id:K[id].i,additional_text:`Schritt ${i+1}`}))].filter(Boolean)},null,1)}
-module.exports={K,knoten,klasse,wert,weg,empfehlungen,schwach,buildDatei,klassen:B.klassen};
+module.exports={textWert,K,knoten,klasse,wert,weg,empfehlungen,schwach,buildDatei,klassen:B.klassen};

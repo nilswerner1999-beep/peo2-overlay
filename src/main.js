@@ -17,22 +17,24 @@ function panelZeigen(){
  if(!g){const b=Math.min(860,d.width-40),h=Math.min(680,d.height-60);g={x:Math.round(d.x+(d.width-b)/2),y:d.y,width:b,height:h}}
  panel.setBounds(g);panel.setOpacity(dienst._s().deckkraft/100);panel.show();panel.focus();panel.webContents.send('zeigen')}
 function panelWeg(){panel.hide();if(spielHwnd)win.nachVorne(spielHwnd)}
-function karteWeg(){if(karte.isVisible())karte.hide();globalShortcut.unregister('Escape')}
+// Karte schliesst sich von selbst, sobald die Maus Item und Karte verlaesst
+let folge=null;function verfolge(){clearInterval(folge);let weg=0;folge=setInterval(()=>{if(!karte.isVisible()||karte._fest)return;const p=screen.getCursorScreenPoint(),m=karte._maus,b=karte.getBounds(),r=45;const nah=Math.abs(p.x-m.x)<r&&Math.abs(p.y-m.y)<r||p.x>b.x-r&&p.x<b.x+b.width+20&&p.y>b.y-20&&p.y<b.y+b.height+20;weg=nah?0:weg+1;if(weg>=3)karteWeg()},80)}
+function karteWeg(){clearInterval(folge);karte._fest=false;if(karte.isVisible())karte.hide();globalShortcut.unregister('Escape')}
 async function itemPruefen(){
- if(karte.isVisible()){karteWeg();return}
- if(laeuft)return;laeuft=true;
+ if(laeuft)return;if(karte.isVisible()){const p=screen.getCursorScreenPoint(),m=karte._maus;const gleich=Math.hypot(p.x-m.x,p.y-m.y)<12;karteWeg();if(gleich)return}
+ laeuft=true;
  try{
   const vorher=await clipboard.readText(),nr=win.ablageNr();const maus=screen.getCursorScreenPoint();
   win.kopiere(); // genau ein Tastendruck pro Hotkey
   for(let i=0;i<30&&win.ablageNr()===nr;i++)await new Promise(f=>setTimeout(f,20));
   let o;if(win.ablageNr()===nr)o={fehler:'Nichts kopiert. Maus direkt aufs Item halten. Läuft das Spiel als Administrator, starte auch das Overlay als Administrator.'};
-  else{await new Promise(f=>setTimeout(f,30));const t=await clipboard.readText();o=dienst.bewerte(t);await clipboard.writeText(vorher)}
+  else{await new Promise(f=>setTimeout(f,30));const t=await clipboard.readText();const d=screen.getDisplayNearestPoint(maus).bounds;o=dienst.bewerte(t,{rechts:(d.x+d.width-maus.x)/d.height,oben:(maus.y-d.y)/d.height});if(o.angelegt)panel.webContents.send('neu');await clipboard.writeText(vorher)}
   karteZeigen(o,maus);return o;
  }finally{laeuft=false}}
 function karteZeigen(o,maus){karte._maus=maus;karte.webContents.send('item',o);globalShortcut.register('Escape',karteWeg)}
 function karteLegen(h){const m=karte._maus||{x:0,y:0};const d=screen.getDisplayNearestPoint(m).workArea;const b=400;h=Math.min(Math.ceil(h),d.height-20);
  let x=m.x+28;if(x+b>d.x+d.width)x=m.x-b-28;const y=Math.max(d.y+8,Math.min(m.y-60,d.y+d.height-h-8));
- karte.setBounds({x:Math.max(d.x,Math.round(x)),y:Math.round(y),width:b,height:h});if(!karte.isVisible())karte.showInactive()}
+ karte.setBounds({x:Math.max(d.x,Math.round(x)),y:Math.round(y),width:b,height:h});if(!karte.isVisible()){karte.showInactive();verfolge()}}
 async function preise(){const cache=path.join(app.getPath('userData'),'daten.json');
  try{const r=await fetch(QUELLE,{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw new Error(r.status);const d=await r.json();if(dienst.daten(d))fs.writeFileSync(cache,JSON.stringify(d))}
  catch(e){try{dienst.daten(JSON.parse(fs.readFileSync(cache,'utf8')))}catch{}}
@@ -43,12 +45,15 @@ function waechter(){const h=win.vorne();const istSpiel=h&&win.titel(h)===SPIEL;i
 ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='kopieren'){await clipboard.writeText(String(a[0]));return true}
  if(k==='zu')return e.sender===karte.webContents?karteWeg():panelWeg();
+ if(k==='fest'){karte._fest=!karte._fest;return karte._fest}
+ if(k==='craften'){karteWeg();if(!panel.isVisible())panelZeigen();panel.webContents.send('reiter','craft');return}
+ if(k==='filter'){const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2');fs.mkdirSync(o,{recursive:true});const f=path.join(o,'PoE2-Overlay.filter');fs.writeFileSync(f,dienst.filterText());return f}
  if(k==='hoehe')return karteLegen(a[0]);
  if(k==='oeffnen'){const u=new URL(a[0]);if(u.protocol==='https:'&&['poe2db.tw','www.poe2wiki.net','www.pathofexile.com','duckduckgo.com','poe2.re'].includes(u.host))shell.openExternal(u.href);return}
  if(k==='aktualisieren')return preise();
  if(k==='build'){const b=dienst.buildDatei();const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2','BuildPlanner');fs.mkdirSync(o,{recursive:true});const f=path.join(o,b.name+'.build');fs.writeFileSync(f,b.inhalt);return f}
  if(k==='mitte'){dienst.setze('panelPos',null);panel.hide();panelZeigen();return}
- if(k.startsWith('_')||k==='daten'||k==='bewerte'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
+ if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
  let vor=null;if(k==='setze'&&/^taste/.test(a[0])){vor=true;tasten(false)}
  const r=await dienst[k](...a);if(vor)waechter();if(k==='setze'&&a[0]==='deckkraft')panel.setOpacity(a[1]/100);
  if(k==='anlegen')panel.webContents.send('neu');return r});

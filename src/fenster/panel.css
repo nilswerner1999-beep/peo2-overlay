@@ -15,3 +15,6 @@ code{display:block;background:#0f0c09;border:1px solid var(--linie);border-radiu
 #baumtab{display:grid;grid-template-columns:1fr 270px;gap:12px;height:100%}#baumtab canvas{width:100%;height:100%;display:block;background:#0c0a08;border:1px solid var(--linie);border-radius:6px;cursor:grab}#bw{position:relative;min-height:0;min-width:0}
 #tipp{position:absolute;pointer-events:none;background:var(--flaeche);border:1px solid var(--gold);border-radius:6px;padding:7px 10px;max-width:270px;display:none;font-size:13px}#seite{overflow:auto;min-height:0;padding-right:4px}
 .rat{border-top:1px solid var(--linie);padding:8px 0}.rat b{font-weight:600}.rat p{margin:3px 0 6px;font-size:13px}
+.schr{margin:0;padding-left:20px}.schr li{padding:6px 0}.schr p{margin:3px 0 0;font-size:13.5px}
+.fz{display:grid;grid-template-columns:230px 1fr;gap:12px;align-items:center;padding:4px 0}.fz span:first-child{justify-self:start;padding:2px 12px;white-space:nowrap}
+#tabs button{padding:5px 9px}

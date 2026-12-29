@@ -3,18 +3,23 @@
 Ruhiges Ingame-Panel für Path of Exile 2 (deutscher Client).
 
 - **F3** Panel: Kurse, Truhensuche, Charakter, Baum, Einstellungen
-- **F4** Item unter der Maus bewerten: für mich und für den Markt
+- **F4** Item unter der Maus bewerten: für mich, für den Markt und was man sonst damit tut. Auf ein angelegtes Teil im Inventar gedrückt, aktualisiert es deine Ausrüstung
+- **Craften**: Schritt-für-Schritt-Plan mit Kosten und Trefferchance
+- **Filter**: erzeugt einen Itemfilter aus aktuellen Preisen und deinem Charakter
 
 **Download:** unter [Releases](../../releases/latest) die Datei `PoE2-Overlay-Setup.exe`. Windows warnt, weil das Programm nicht signiert ist: „Weitere Informationen“, dann „Trotzdem ausführen“. PoE2 muss im randlosen Fenstermodus laufen.
 
 ## Was das Tool im Spiel tut
-Nur eines: Pro Druck auf F4 sendet es einmal Strg+Alt+C und liest danach einmal die Zwischenablage. Es liest keinen Spielspeicher, verändert keine Spieldateien und klickt nichts. Der Baum-Export schreibt auf Knopfdruck eine `.build`-Datei in den dafür vorgesehenen Ordner `BuildPlanner`. Preise kommen von GitHub, dein PC fragt weder GGG noch poe.ninja ab.
+Nur eines: Pro Druck auf F4 sendet es einmal Strg+Alt+C und liest danach einmal die Zwischenablage. Es liest keinen Spielspeicher, verändert keine Spieldateien und klickt nichts. Der Filter-Knopf schreibt `PoE2-Overlay.filter` in den Spielordner unter Dokumente, der dafür vorgesehen ist. Der Baum-Export schreibt auf Knopfdruck eine `.build`-Datei in den dafür vorgesehenen Ordner `BuildPlanner`. Preise kommen von GitHub, dein PC fragt weder GGG noch poe.ninja ab.
 
 ## Quellen
 - Passivbaum: [grindinggear/poe2-skilltree-export](https://github.com/grindinggear/poe2-skilltree-export)
 - Preise: poe.ninja, Gegenprobe über GGGs Währungsbörsen-API
 - Deutsche Texte: [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), MIT-Lizenz (siehe `LICENSE-EE2-Textdaten.txt`)
 
-Nach einem Patch: beide Quell-Repos klonen, `node werkzeug/daten-bauen.js <baum> <ee2>` ausführen.
+- Mod-Tabellen: [Path of Building 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), MIT-Lizenz
+- Gültige Filternamen: [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), MIT-Lizenz
+
+Nach einem Patch: Quell-Repos klonen, dann `node werkzeug/daten-bauen.js <baum> <ee2>` und `node werkzeug/mods-bauen.js <pob> <ee2>`.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

@@ -21,6 +21,11 @@ function modZeile(roh){
  if(m&&m.max!==m.min)roll=Math.max(0,Math.min(1,(m.w-m.min)/(m.max-m.min)));
  return{text:klar,norm,ref,key,wert,roll};
 }
+const ART={Helmet:'helm','Body Armour':'koerper',Gloves:'handschuhe',Boots:'stiefel',Belt:'guertel',Amulet:'amulett',Ring:'ring',Shield:'nebenhand',CrestShield:'nebenhand',Targe:'nebenhand',Buckler:'nebenhand',Focus:'nebenhand',Quiver:'nebenhand'};
+const ZWEI=new Set(['Two Hand Sword','Two Hand Axe','Two Hand Mace','Warstaff','Bow','Crossbow','Staff','Talisman']);const WAFFEN=new Set([...ZWEI,'One Hand Sword','One Hand Axe','One Hand Mace','Spear','Flail','Dagger','Claw','Wand','Sceptre','TrapTool']);
+const namenLang=Object.keys(T.basen).sort((a,b)=>b.length-a.length);
+// Magische Items tragen Zusaetze im Namen: laengste bekannte Basis suchen
+function basisSuche(it){for(const n of [it.basis,it.basis.replace(/ \(hochwertig\)$/,''),it.basis.replace(/^Außergewöhnliche[rs]? /,'')])if(T.basen[n])return n;const l=it.basis.toLowerCase();return namenLang.find(n=>n.length>4&&l.includes(n.toLowerCase()))||null}
 const KL=[[/^helme?$/i,'helm'],[/^körperrüst/i,'koerper'],[/^handschuhe/i,'handschuhe'],[/^stiefel/i,'stiefel'],[/^gürtel/i,'guertel'],[/^amulett/i,'amulett'],[/^ringe?$/i,'ring'],[/^(schilde?|buckler|fokus|foki|köcher|tartsche)/i,'nebenhand']];
 
 function lies(text){
@@ -40,14 +45,15 @@ function lies(text){
  if(it.waffe){let s=0;const art={};for(const t of teile)for(const z of t){const m=z.match(/^(Physischer Schaden|Elementarschaden|Feuerschaden|Kälteschaden|Blitzschaden|Chaosschaden): (.*)/);if(m){let a=0;for(const p of m[2].matchAll(/(\d+)-(\d+)/g))a+=(+p[1]+ +p[2])/2;art[m[1]]=a*aps;s+=a*aps}}it.kopf.dps=s;it.dpsArt=art;it.aps=aps}
  const erf=feld('Erfordert: ')||'';const e=r=>{const m=erf.match(r);return m?+m[1]:0};
  it.erfordert={stufe:e(/Stufe (\d+)/),staerke:e(/(\d+) (?:\(\w+\) )?(?:Str|Stärke)/),geschick:e(/(\d+) (?:\(\w+\) )?(?:Ges|Geschick)/),intelligenz:e(/(\d+) (?:\(\w+\) )?(?:Int)/)};
- it.slot=it.waffe?'waffe':(KL.find(([r])=>r.test(it.klasse))||[])[1]||null;
- it.zweihand=/^(zweihand|bögen|kampfstäbe|armbrüste|kriegsstäbe|stäbe|talismane)/i.test(it.klasse);
+ it.basisRein=basisSuche(it);it.art=(it.basisRein&&T.art[it.basisRein])||null;it.qualitaet=n('Qualität: ');
+ it.slot=ART[it.art]||(it.waffe||WAFFEN.has(it.art)?'waffe':null)||(it.art?null:(KL.find(([r])=>r.test(it.klasse))||[])[1]||null);
+ it.zweihand=it.art?ZWEI.has(it.art):/^(zweihand|bögen|kampfstäbe|armbrüste|kriegsstäbe|stäbe|talismane)/i.test(it.klasse);
  // Mods
  let akt=null;it.prae=0;it.suf=0;
  for(const t of teile.slice(1))for(const z of t){
   const h=z.match(/^\{ (.*?)(?: "(.*?)")?(?: \((?:Level|Stufe): (\d+)\))?(?: — (.*))? \}$/);
   if(h){const art=/Präfix/.test(h[1])?'P':/Suffix/.test(h[1])?'S':/Implizit/.test(h[1])?'I':'X';if(art==='P')it.prae++;if(art==='S')it.suf++;akt={art,name:h[2]||'',level:h[3]?+h[3]:null,teil:t};continue}
-  if(/\(rune\)$/i.test(z)){const m=modZeile(z);it.runen.push(m);addiere(it.runenWerte,m,it);continue}
+  if(/^(Verderbt|Gespiegelt|Hinweis: |Stapelgröße: )/.test(z))continue;if(/\(rune\)$/i.test(z)){const m=modZeile(z);it.runen.push(m);addiere(it.runenWerte,m,it);continue}
   if(akt&&akt.teil===t){const m=modZeile(z);m.art=akt.art;m.level=akt.level;m.gruppe=akt.name;it.mods.push(m);addiere(it.werte,m,it)}
  }
  it.erweitert=it.mods.length>0;

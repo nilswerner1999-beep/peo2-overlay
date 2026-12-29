@@ -12,4 +12,6 @@ exports.titel=h=>{const b=Buffer.alloc(512);const n=GetWindowTextW(h,b,256);retu
 exports.nachVorne=h=>SetForegroundWindow(h);
 exports.ablageNr=()=>Seq();
 exports.tasten=vks=>{const n=vks.length*2,b=Buffer.alloc(40*n);[...vks.map(v=>[v,0]),...[...vks].reverse().map(v=>[v,2])].forEach(([v,f],i)=>{const o=i*40;b.writeUInt32LE(1,o);b.writeUInt16LE(v,o+8);b.writeUInt16LE(SC[v]||0,o+10);b.writeUInt32LE(f,o+12)});return SendInput(n,b,40)===n};
+const SetCursorPos=u.func('bool __stdcall SetCursorPos(int x, int y)');
+exports.maus=(x,y)=>SetCursorPos(x,y); // nur fuer den Selbsttest
 exports.kopiere=()=>exports.tasten([0x11,0x12,0x43]);

@@ -1,0 +1,40 @@
+// Baut einen Itemfilter aus aktuellen Preisen und dem Charakter. Zeile fuer Zeile offizielle Filter-Syntax.
+// Nur Namen, die ein erprobter 1.0-Filter (NeverSink, MIT) auch nutzt: ein unbekannter Name wuerde den ganzen Filter blockieren.
+const EN=new Set(require('../daten/filterbasen.json'));
+const RUEST=['Helmets','Body Armours','Gloves','Boots'];const SCHMUCK=['Rings','Amulets','Belts'];
+const WAFFE={'Two Hand Sword':'Two Hand Swords','Two Hand Mace':'Two Hand Maces',Warstaff:'Quarterstaves',Bow:'Bows',Crossbow:'Crossbows',Staff:'Staves',Talisman:'Talismans','One Hand Sword':'One Hand Swords','One Hand Mace':'One Hand Maces',Spear:'Spears',TrapTool:'Traps',Dagger:'Daggers',Wand:'Wands',Sceptre:'Sceptres'};
+const ALLE=['Helmets','Body Armours','Gloves','Boots','Rings','Amulets','Belts','Two Hand Swords','Two Hand Maces','One Hand Swords','One Hand Maces','Quarterstaves','Bows','Crossbows','Staves','Talismans','Spears','Daggers','Wands','Sceptres','Quivers','Bucklers','Targes','Crest Shields','Tower Shields','Foci'];
+const q=l=>l.map(x=>`"${x}"`).join(' ');
+const STIL={
+ top:['SetFontSize 45','SetTextColor 255 255 255 255','SetBorderColor 255 255 255 255','SetBackgroundColor 170 20 20 255','PlayAlertSound 6 300','PlayEffect Red','MinimapIcon 0 Red Star'],
+ gut:['SetFontSize 43','SetTextColor 30 20 0 255','SetBorderColor 255 230 140 255','SetBackgroundColor 235 175 50 255','PlayAlertSound 1 250','PlayEffect Yellow','MinimapIcon 1 Yellow Circle'],
+ normal:['SetFontSize 38','SetTextColor 245 200 100 255','SetBorderColor 150 115 40 255','SetBackgroundColor 40 28 5 235','MinimapIcon 2 Yellow Circle'],
+ klein:['SetFontSize 32','SetTextColor 190 165 110 255','SetBackgroundColor 20 15 5 190'],
+ ich:['SetFontSize 42','SetTextColor 10 30 10 255','SetBorderColor 190 255 180 255','SetBackgroundColor 95 215 95 255','PlayAlertSound 2 220','PlayEffect Green Temp','MinimapIcon 1 Green Diamond'],
+ selten:['SetFontSize 36','SetTextColor 255 240 110 255','SetBorderColor 130 120 40 255','SetBackgroundColor 25 24 8 225'],
+ teile:['SetFontSize 35','SetTextColor 110 225 225 255','SetBorderColor 60 160 160 255','SetBackgroundColor 5 32 34 225'],
+ basis:['SetFontSize 40','SetTextColor 255 255 255 255','SetBorderColor 120 170 255 255','SetBackgroundColor 25 55 130 245','MinimapIcon 2 Blue Square'],
+ unik:['SetFontSize 42','SetTextColor 255 255 255 255','SetBorderColor 230 120 40 255','SetBackgroundColor 140 65 15 255','PlayAlertSound 3 250','PlayEffect Orange','MinimapIcon 1 Orange Star'],
+ karte:['SetFontSize 41','SetTextColor 255 255 255 255','SetBorderColor 200 150 255 255','SetBackgroundColor 85 40 125 250','PlayEffect Purple Temp','MinimapIcon 1 Purple Square'],
+ schrott:['SetFontSize 26','SetTextColor 150 150 150 170','SetBorderColor 0 0 0 0','SetBackgroundColor 0 0 0 110'],
+};
+function baue({kurse,uniques,exProDiv,char,streng,stand}){const out=[];const block=(titel,bed,stil,art='Show')=>out.push(`${art} # ${titel}`,...bed.map(b=>'\t'+b),...(art==='Hide'?[]:STIL[stil].map(z=>'\t'+z)),'');
+ const w=c=>kurse.filter(k=>EN.has(k.n)&&!/^(Uncut|Waystone)/.test(k.n)&&c(k.div*exProDiv,k)).map(k=>k.n).sort();
+ const stufe=(titel,c,stil)=>{const l=[...new Set(w(c))];for(let i=0;i<l.length;i+=60)block(titel,[`BaseType == ${q(l.slice(i,i+60))}`],stil)};
+ stufe('SOFORT AUFHEBEN: ab halbem Divine wert',e=>e>=exProDiv/2,'top');stufe('Gut: ab 5 Exalted',e=>e>=5&&e<exProDiv/2,'gut');stufe('Mitnehmen: ab 0,5 Exalted',e=>e>=.5&&e<5,'normal');stufe('Kleinkram',e=>e<.5,'klein');
+ block('Gold, grosser Haufen',['StackSize >= 400','BaseType == "Gold"'],'normal');block('Gold',['BaseType == "Gold"'],'klein');
+ const ub={};for(const u of uniques)if(EN.has(u.b)&&!u.c&&u.div>=.5&&(u.z||0)>=5)ub[u.b]=1;const ul=Object.keys(ub).sort();if(ul.length)block('Unique mit moeglichem Wert (Basis kann teuer sein)',['Rarity Unique',`BaseType == ${q(ul)}`],'top');
+ block('Uniques',['Rarity Unique'],'unik');
+ const we=WAFFE[char.ausruestung.waffe?.art]||null;const sum={r:0,a:0,s:0};for(const i of Object.values(char.ausruestung)){sum.r+=i?.kopf?.ruestung||0;sum.a+=i?.kopf?.ausweichen||0;sum.s+=i?.kopf?.schild||0}
+ const def=sum.r>=sum.a&&sum.r>=sum.s*3?'BaseArmour > 0':sum.a>=sum.s*3?'BaseEvasion > 0':'BaseEnergyShield > 0';
+ if(we)block('FUER MICH: deine Waffenart',['Rarity Rare',`Class == "${we}"`],'ich');block('FUER MICH: Ringe, Amulette, Guertel',['Rarity Rare',`Class == ${q(SCHMUCK)}`],'ich');block('FUER MICH: passende Ruestung',['Rarity Rare',`Class == ${q(RUEST)}`,def],'ich');
+ block('Juwelen',['Class == "Jewels"'],'karte');block('Wegsteine',['Class == "Waystones"'],'karte');block('Tafeln',['BaseType "Tablet"'],'karte');
+ block('Zerlegen: Fassungen',['Sockets >= 1','Rarity Normal Magic Rare',`Class == ${q(ALLE)}`],'teile');block('Zerlegen: Qualitaet',['Quality >= 1','Rarity Normal Magic Rare',`Class == ${q(ALLE)}`],'teile');
+ block('Craft-Basis: hohe Itemstufe, deine Slots',['ItemLevel >= 80','Rarity Normal',`Class == ${q([...SCHMUCK,...(we?[we]:[])])}`],'basis');
+ block('Andere seltene Items: Gold, Splitter oder Verkauf',['Rarity Rare',`Class == ${q(ALLE)}`],'selten');
+ const jung=['AreaLevel <= 15','Rarity Normal Magic',`Class == ${q(ALLE)}`];block('Am Anfang noch alles zeigen',jung,'selten');
+ if(streng==='maps')block('Schrott in Maps ausblenden',['AreaLevel >= 65','Rarity Normal Magic',`Class == ${q(ALLE)}`],null,'Hide');
+ block('Schrott: nur fuer Gold',['Rarity Normal Magic',`Class == ${q(ALLE)}`],'schrott');
+ out.push('Show # Alles, was hier nicht vorkommt, bleibt immer sichtbar','\tSetFontSize 38','');
+ return [`# PoE2-Overlay Itemfilter`,`# Preise vom ${stand}. Neu erzeugen: Panel, Reiter Filter.`,`# This product isn't affiliated with or endorsed by Grinding Gear Games in any way.`,'',...out].join('\r\n')}
+module.exports={baue,STIL};
