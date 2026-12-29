@@ -15,4 +15,4 @@ function link(it,liga){const L=encodeURIComponent(liga);const auf=q=>'https://ww
  f.sort((a,b)=>b.w-a.w);q.query.stats[0].filters=f.map((x,i)=>({id:x.id,value:x.min>0?{min:x.min}:{},disabled:!(x.w>0&&i<3)}));
  const def=[['ruestung','ar'],['ausweichen','ev'],['schild','es']].map(([k,t])=>[t,it.kopf[k]]).filter(x=>x[1]);if(it.slot==='koerper'&&def.length){const [t,v]=def.sort((a,b)=>b[1]-a[1])[0];eq[t]={min:Math.floor(v*.85)}}
  if(Object.keys(eq).length)q.query.filters.equipment_filters={filters:eq};return auf(q)}
-module.exports={link};
+module.exports={KAT,link};

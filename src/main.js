@@ -1,5 +1,6 @@
 const {app,BrowserWindow,globalShortcut,ipcMain,clipboard,screen,shell,Tray,Menu,nativeImage}=require('electron');
 const path=require('path'),fs=require('fs');const lesen=require('./lesen');
+const {autoUpdater}=require('electron-updater');
 const TEST=process.argv.includes('--selbsttest');
 const SPIEL='Path of Exile 2';
 const QUELLE='https://raw.githubusercontent.com/nilswerner1999-beep/peo2-overlay/daten/daten.json';
@@ -39,8 +40,11 @@ function karteZeigen(o,maus){karte._maus=maus;karte.webContents.send('item',o);g
 function karteLegen(h){const m=karte._maus||{x:0,y:0};const d=screen.getDisplayNearestPoint(m).workArea;const b=400;h=Math.min(Math.ceil(h),d.height-20);
  let x=m.x+28;if(x+b>d.x+d.width)x=m.x-b-28;const y=Math.max(d.y+8,Math.min(m.y-60,d.y+d.height-h-8));
  karte.setBounds({x:Math.max(d.x,Math.round(x)),y:Math.round(y),width:b,height:h});if(!karte.isVisible()){karte.showInactive();verfolge()}}
+function filterSchreiben(){const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2');fs.mkdirSync(o,{recursive:true});const f=path.join(o,'PoE2-Overlay.filter');fs.writeFileSync(f,dienst.filterText());return f}
+// Neue Versionen laden im Hintergrund, installiert wird erst auf Klick
+let update=null;function updates(){autoUpdater.logger=null;autoUpdater.autoInstallOnAppQuit=false;autoUpdater.on('error',()=>{});autoUpdater.on('update-downloaded',i=>{update=i.version;panel.webContents.send('update',update)});const p=()=>autoUpdater.checkForUpdates().catch(()=>{});p();setInterval(p,2*3600e3)}
 async function preise(){const cache=path.join(app.getPath('userData'),'daten.json');
- try{const r=await fetch(QUELLE,{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw new Error(r.status);const d=await r.json();if(dienst.daten(d))fs.writeFileSync(cache,JSON.stringify(d))}
+ try{const r=await fetch(QUELLE,{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw new Error(r.status);const d=await r.json();if(dienst.daten(d)){fs.writeFileSync(cache,JSON.stringify(d));if(dienst._s().filterAuto)filterSchreiben()}}
  catch(e){try{dienst.daten(JSON.parse(fs.readFileSync(cache,'utf8')))}catch{}}
  panel.webContents.send('neu')}
 function tasten(an){if(an===tastenAn)return;tastenAn=an;const s=dienst._s();for(const [t,f] of [[s.tastePanel,panelZeigen],[s.tasteItem,itemPruefen]])try{an?globalShortcut.register(t,f):globalShortcut.unregister(t)}catch{}
@@ -52,13 +56,15 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='lesen'){karteWeg();panel.setOpacity(0);await new Promise(f=>setTimeout(f,180));let b;try{b=await lesen.aufnahme()}finally{panel.setOpacity(dienst._s().deckkraft/100)}return charakterLesen(b,true)}
  if(k==='fest'){karte._fest=!karte._fest;return karte._fest}
  if(k==='craften'){karteWeg();if(!panel.isVisible())panelZeigen();panel.webContents.send('reiter','craft');return}
- if(k==='filter'){const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2');fs.mkdirSync(o,{recursive:true});const f=path.join(o,'PoE2-Overlay.filter');fs.writeFileSync(f,dienst.filterText());return f}
+ if(k==='filter'){const f=filterSchreiben();dienst.setze('filterAuto',true);return f}
+ if(k==='version')return{version:app.getVersion(),update};
+ if(k==='updaten'){if(!update)return false;await lesen.ende();app.beendet=true;autoUpdater.quitAndInstall(true,true);return true}
  if(k==='hoehe')return karteLegen(a[0]);
- if(k==='oeffnen'){const u=new URL(a[0]);if(u.protocol==='https:'&&['poe2db.tw','www.poe2wiki.net','www.pathofexile.com','duckduckgo.com','poe2.re'].includes(u.host))shell.openExternal(u.href);return}
+ if(k==='oeffnen'){const u=new URL(a[0]);if(u.protocol==='https:'&&['poe2db.tw','www.poe2wiki.net','www.pathofexile.com','duckduckgo.com','poe2.re','github.com'].includes(u.host))shell.openExternal(u.href);return}
  if(k==='aktualisieren')return preise();
  if(k==='build'){const b=dienst.buildDatei();const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2','BuildPlanner');fs.mkdirSync(o,{recursive:true});const f=path.join(o,b.name+'.build');fs.writeFileSync(f,b.inhalt);return f}
  if(k==='mitte'){dienst.setze('panelPos',null);panel.hide();panelZeigen();return}
- if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
+ if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||k==='urteile'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
  let vor=null;if(k==='setze'&&/^taste/.test(a[0])){vor=true;tasten(false)}
  const r=await dienst[k](...a);if(vor)waechter();if(k==='setze'&&a[0]==='deckkraft')panel.setOpacity(a[1]/100);
  if(k==='anlegen'||k==='zurueck')panel.webContents.send('neu');return r});
@@ -74,6 +80,6 @@ app.whenReady().then(async()=>{
  tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'fenster','symbol.png')));tray.setToolTip('PoE2-Overlay: F3 Panel, F4 Item');
  tray.setContextMenu(Menu.buildFromTemplate([{label:'Panel öffnen',click:panelZeigen},{label:'Mit Windows starten',type:'checkbox',checked:app.getLoginItemSettings().openAtLogin,click:m=>app.setLoginItemSettings({openAtLogin:m.checked})},{type:'separator'},{label:'Beenden',click:()=>app.quit()}]));tray.on('click',panelZeigen);
  setInterval(waechter,300);lesen.start().catch(()=>{});await preise();setInterval(preise,30*60e3);
- if(TEST)require('./selbsttest')({app,panel,karte,win,dienst,screen,clipboard,SPIEL});else panelZeigen();
+ if(TEST)require('./selbsttest')({app,panel,karte,win,dienst,screen,clipboard,SPIEL});else{updates();panelZeigen()}
 });
 app.on('will-quit',()=>globalShortcut.unregisterAll());

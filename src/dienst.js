@@ -6,13 +6,14 @@ const C=require('./logik/craft');const V=require('./logik/weiter');const H=requi
 // Lage der Ausruestungsplaetze im Inventar: Abstand vom rechten Rand und von oben, geteilt durch die Bildhoehe
 const PLATZ={waffe:[1770,160,1915,447],nebenhand:[2318,160,2465,447],helm:[2043,145,2190,290],koerper:[2043,302,2190,517],amulett:[2215,285,2293,360],ring1:[1940,370,2018,447],ring2:[2215,370,2293,447],handschuhe:[1872,460,2018,605],stiefel:[2215,460,2363,605],guertel:[2043,530,2190,605]};
 const platzVon=(l,it)=>{if(!l||!it.slot)return null;const x=2551-l.rechts*1432,y=l.oben*1432;const t=Object.entries(PLATZ).find(([,[a,b,c,d]])=>x>=a&&x<=c&&y>=b&&y<=d)?.[0];if(!t)return null;const s=t.replace(/\d/,'');if(it.slot==='waffe'&&it.zweihand&&t==='nebenhand')return'waffe';return s===it.slot?t:null};
+const Auf=require('./logik/aufwerten');
 const START=require('./daten/startprofil.json');
 const KAT={Currency:'Währung',Fragments:'Fragmente',Abyss:'Abgrund',UncutGems:'Rohe Gemmen',LineageSupportGems:'Lineage-Gemmen',Essences:'Essenzen',SoulCores:'Seelenkerne',Idols:'Idole',Runes:'Runen',Ritual:'Omen und Ritual',Expedition:'Expedition',Delirium:'Delirium',Breach:'Riss',Verisium:'Verisium',Forgemarks:'Schmiedezeichen'};
 const kopie=x=>JSON.parse(JSON.stringify(x));
-const VORGABE=()=>({profile:[kopie(START)],aktiv:0,favoriten:['divine','exalted','chaos','annul','vaal','regal','alch'],einheit:'exalted',alarme:[],eigene:[],rueck:[],marktFaktor:{},schwellePreis:45,schwelleCraft:30,goldKnapp:true,filterArt:'kampagne',tastePanel:'F3',tasteItem:'F4',deckkraft:95});
+const VORGABE=()=>({profile:[kopie(START)],aktiv:0,favoriten:['divine','exalted','chaos','annul','vaal','regal','alch'],einheit:'exalted',alarme:[],eigene:[],rueck:[],marktFaktor:{},schwellePreis:45,schwelleCraft:30,goldKnapp:true,filterArt:'kampagne',tastePanel:'F3',tasteItem:'F4',deckkraft:95,budget:5,filterAuto:false});
 
 module.exports=function(datei){
- let s=VORGABE(),daten=null,letztes=null,letzterPlan=null,davor=null;const tauschInfo=id=>{const m=Object.fromEntries((daten?.kurse||[]).map(k=>[k.id,k]));const k=m[id],g=m[k?.m];if(!k||!g||id==='exalted')return null;const n=g.div/k.div;return{was:T.waehrung[id]||k.n,gegen:T.waehrung[k.m]||g.n,n:n>=1?n:null,kostet:n<1?1/n:null}};const exWert=id=>{const k=daten?.kurse.find(k=>k.id===id);return k?k.div*daten.raten.exalted:null};
+ let s=VORGABE(),daten=null,letztes=null,letzterPlan=null,davor=null;const geprueft=[];const tauschInfo=id=>{const m=Object.fromEntries((daten?.kurse||[]).map(k=>[k.id,k]));const k=m[id],g=m[k?.m];if(!k||!g||id==='exalted')return null;const n=g.div/k.div;return{was:T.waehrung[id]||k.n,gegen:T.waehrung[k.m]||g.n,n:n>=1?n:null,kostet:n<1?1/n:null}};const exWert=id=>{const k=daten?.kurse.find(k=>k.id===id);return k?k.div*daten.raten.exalted:null};
  try{const g=JSON.parse(fs.readFileSync(datei,'utf8'));s={...VORGABE(),...g}}catch(e){if(e.code!=='ENOENT'){try{fs.copyFileSync(datei,datei+'.defekt')}catch{}}}
  // Gespeicherte Teile mit dem aktuellen Leser neu einlesen, damit Updates greifen
  for(const p of s.profile)for(const [k,i] of Object.entries(p.ausruestung||{}))if(i?.roh){const n=lies(i.roh);if(n)p.ausruestung[k]=n}
@@ -20,14 +21,13 @@ module.exports=function(datei){
  const sichern=()=>{const t=datei+'.neu';fs.writeFileSync(t,JSON.stringify(s));fs.renameSync(t,datei)};
  const char=()=>s.profile[s.aktiv]||s.profile[0];
  const marktG=()=>{const o={};for(const [slot,g] of Object.entries(MARKT)){o[slot]={};for(const [k,v] of Object.entries(g))o[slot][k]=v*(s.marktFaktor[k]||1)}return o};
- const EN2ID={};
  const preis=div=>{if(!daten||!div)return null;const r=daten.raten;const ex=div*r.exalted;const z=(x,n=2)=>x.toLocaleString('de-DE',{maximumSignificantDigits:x>=100?Math.max(3,String(Math.round(x)).length):3});return div>=1?`${z(div)} Divine (${z(ex)} Exalted)`:ex>=1?`${z(ex)} Exalted${div*r.chaos>=1?` (${z(div*r.chaos)} Chaos)`:''}`:`${z(ex)} Exalted`};
- // Verlauf jeder Waehrung kommt gegen ihr meistgehandeltes Paar. Hier wird alles auf die Anzeige-Einheit umgerechnet.
  // Handelbares (Waehrung, Gemmen, Runen ...) auf dem Item erkennen. Gemmen tragen ihre Stufe mal im Namen, mal in einer eigenen Zeile.
  const boersenId=it=>{const nach=n=>Object.entries(T.waehrung).find(([,x])=>x===n)?.[0];const n=it.name.replace(/\s+/g,' ');if(nach(n))return nach(n);if(!/^Ungeschnittene/.test(n))return null;const st=(it.roh.match(/^(?:Stufe|Level|Gemmenstufe|Gegenstandsstufe): (\d+)/m)||[])[1];const art=n.replace(/ \(.*$/,'');return st?nach(`${art} (Stufe ${st})`)||null:null};
  // Wo und wie verkaufen: Verhaeltnis in ganzen Zahlen, leicht unter dem Kurs
  const verkauf=(k,stapel)=>{const p=daten.kurse.find(x=>x.id===k.m);if(!p)return null;const gegen=T.waehrung[p.id]||p.n,preis=k.div/p.div;let gib=1,nimm;if(preis>=3)nimm=Math.floor(preis*.97);else{let b=null;for(let g=1;g<=20;g++){const n=Math.floor(g*preis*1.05);if(n<1)continue;const v=Math.abs(1-n/(g*preis));if(!b||v<b.v-.16)b={g,n,v}}if(!b)return{ort:'Währungsmarkt',gegen,zuBillig:true};gib=b.g;nimm=b.n}
   return{ort:'Währungsmarkt',gegen,gib,nimm,reicht:stapel>=gib,duenn:k.vol<5}};
+ // Verlauf jeder Waehrung kommt gegen ihr meistgehandeltes Paar. Hier wird alles auf die Anzeige-Einheit umgerechnet.
  const verlauf=(id,m,tiefe=0)=>{if(id==='divine')return[1,1,1];const k=m[id];const w=k?.w;if(!w||w.length<3||tiefe>3)return null;const i=x=>x===null||x===undefined?NaN:1+x/100;const e=[1,i(w.at(-2)),i(w.at(-1))];if(k.m==='divine'||!k.m)return e;const p=verlauf(k.m,m,tiefe+1);return p&&e.map((x,j)=>x*p[j])};
  const reiheDiv=(id,m,tiefe=0)=>{if(id==='divine')return Array(8).fill(1);const k=m[id];if(!k?.w||tiefe>3)return null;const e=[1,...k.w.map(x=>x===null?NaN:1+x/100)];if(k.m==='divine'||!k.m)return e;const p=reiheDiv(k.m,m,tiefe+1);return p&&e.map((x,j)=>x*p[j])};
  const kurse=()=>{if(!daten)return[];const dr=(id,m)=>reiheDiv(id,m);const m=Object.fromEntries(daten.kurse.map(k=>[k.id,k]));const eh=verlauf(s.einheit,m);return daten.kurse.map(k=>{const v=k.id===s.einheit?null:verlauf(k.id,m);const r=v&&eh?v.map((x,j)=>x/eh[j]):null;const t=(a,b)=>r&&Number.isFinite(r[a]/r[b])?(r[a]/r[b]-1)*100:null;const ra=k.id===s.einheit?null:dr(k.id,m),rb=dr(s.einheit,m);return{...k,reihe:ra&&rb?ra.map((x,j)=>x/rb[j]):[],gegen:T.waehrung[k.m]||null,name:T.waehrung[k.id]||k.n,kat:KAT[k.k]||k.k,ex:k.div*daten.raten.exalted,ch:k.div*daten.raten.chaos,t7:t(2,0),t1:t(2,1),fav:s.favoriten.includes(k.id)}})};
@@ -35,8 +35,8 @@ module.exports=function(datei){
  const A={
   // ---- Zustand
   zustand:()=>({s:{...s,profile:s.profile.map(p=>p.name),rueck:s.rueck.length},char:char(),bedarf:U.bedarf(char()),W,SLOTS,SLOTNAME,vorlagen:Object.keys(VORLAGEN),RES,klassen:B.klassen.map(k=>({n:k.n,asz:k.asz})),stand:daten?.stand,liga:daten?.liga,ggg:daten?.ggg,raten:daten?.raten,alarme:alarme(),vorschlaege:A.vorschlaege()}),
-  setze:(k,v)=>{if(!['favoriten','einheit','alarme','eigene','schwellePreis','schwelleCraft','goldKnapp','filterArt','tastePanel','tasteItem','deckkraft','panelPos'].includes(k))throw new Error('unbekannt');s[k]=v;sichern();return true},
-  charSetze:(aend)=>{const c=char();for(const [k,v] of Object.entries(aend))if(['name','klasse','aszendenz','stufe','attribute','abzug','zielAbzug','extra','gewichte','schwelle','belegt','geplant'].includes(k))c[k]=v;if(aend.vorlage&&VORLAGEN[aend.vorlage]){c.vorlage=aend.vorlage;c.gewichte={...VORLAGEN[aend.vorlage]}}if(aend.klasse){c.belegt=[];c.geplant=[]}sichern();return A.zustand()},
+  setze:(k,v)=>{if(!['favoriten','einheit','alarme','eigene','schwellePreis','schwelleCraft','goldKnapp','filterArt','tastePanel','tasteItem','deckkraft','budget','filterAuto','panelPos'].includes(k))throw new Error('unbekannt');s[k]=v;sichern();return true},
+  charSetze:(aend)=>{const c=char();for(const [k,v] of Object.entries(aend))if(['name','klasse','aszendenz','stufe','attribute','abzug','zielAbzug','extra','gewichte','schwelle','belegt','geplant'].includes(k))c[k]=v;if(aend.vorlage&&VORLAGEN[aend.vorlage]){c.vorlage=aend.vorlage;c.gewichte={...VORLAGEN[aend.vorlage]}}if(aend.belegt||aend.klasse)c.baumStufe=c.stufe;if(aend.klasse){c.belegt=[];c.geplant=[]}sichern();return A.zustand()},
   profil:(akt,arg)=>{if(akt==='waehle')s.aktiv=arg;if(akt==='neu'){s.profile.push({...kopie(START),name:arg||'Neuer Charakter',ausruestung:{},belegt:[],geplant:[],stufe:1,attribute:{staerke:0,geschick:0,intelligenz:0},abzug:0});s.aktiv=s.profile.length-1}if(akt==='weg'&&s.profile.length>1){s.profile.splice(s.aktiv,1);s.aktiv=0}sichern();return A.zustand()},
   // Werte aus dem Charakterfenster. extra = alles, was nicht von der Ausruestung kommt.
   spielwert:(k,v)=>{const c=char();const g=U.summe(c.ausruestung)[k]||0;c.extra={...c.extra,[k]:Math.round(v+(k==='chaos'?0:c.abzug)-g)};sichern();return A.zustand()},
@@ -50,7 +50,13 @@ module.exports=function(datei){
   suchen:()=>({gruppen:S.GRUPPEN,mod:S.MOD,eigene:s.eigene,limit:S.LIMIT}),
   bauSuche:(liste,und)=>S.bau(liste,und),
   // ---- Item
-  bewerte:(text,lage)=>{const it=lies(text);if(!it)return{fehler:'Kein Item erkannt. Maus direkt aufs Item halten und nochmal drücken.'};letztes=it;if(!it.slot)it.boerse=boersenId(it);const platz=platzVon(lage,it);
+  // Merkt sich die letzten 40 geprueften Items (nur bis zum Beenden)
+  bewerte:(text,lage)=>{const o=A.urteile(text,lage);if(!o.fehler&&!o.angelegt){const i=geprueft.findIndex(x=>x.text===text);if(i>=0)geprueft.splice(i,1);geprueft.unshift({text,zeit:Date.now(),o});if(geprueft.length>40)geprueft.pop()}return o},
+  gepruefte:()=>geprueft.map((x,i)=>({i,zeit:x.zeit,...x.o})),
+  nochmal:i=>{if(geprueft[i]){letztes=lies(geprueft[i].text)}return !!geprueft[i]},
+  leeren:()=>{geprueft.length=0;return true},
+  aufwerten:()=>Auf.liste(char(),daten?.liga||'Conquerors of Wraeclast',s.budget),
+  urteile:(text,lage)=>{const it=lies(text);if(!it)return{fehler:'Kein Item erkannt. Maus direkt aufs Item halten und nochmal drücken.'};letztes=it;if(!it.slot)it.boerse=boersenId(it);const platz=platzVon(lage,it);
    const o={name:it.name,basis:it.basis,klasse:it.klasse,seltenheit:it.seltenheit,ilvl:it.ilvl,links:A.links(it)};
    if(/Einzigartig/.test(it.seltenheit)){const en=T.uniques[it.name]||it.name;const bEn=T.basen[it.basis];const alle=(daten?.uniques||[]).filter(u=>u.n===en);const gl=alle.filter(u=>!!u.c===it.verderbt);const l=gl.length?gl:alle;const treff=l.filter(u=>u.b===bEn);const li=(treff.length?treff:l).sort((a,b)=>a.div-b.div);
     if(!li.length)o.preis={text:'Unbekannt',hinweis:daten?'Kein Preis bekannt. Im Spiel prüfen: Shift + Alt + Klick.':'Noch keine Preisdaten geladen.',wert:null};
@@ -75,7 +81,7 @@ module.exports=function(datei){
   annehmen:(k,f)=>{if(k==='_schwelle')s.schwellePreis=Math.max(20,s.schwellePreis+f);else if(W[k])s.marktFaktor[k]=Math.min(3,Math.max(.3,(s.marktFaktor[k]||1)*f));s.rueck=[];sichern();return A.zustand()},
   // ---- Baum
   baum:()=>{const c=char();const kl=B.klasse(c.klasse);const o={};for(const id of Object.keys(B.K)){const k=B.knoten(id,c.klasse);if(!k.g)o[id]={x:k.x,y:k.y,n:k.n,d:k.d,a:k.a,t:k.t}}return{knoten:o,start:kl.start}},
-  rat:()=>{const c=char();const S2=[...new Set([...c.belegt,...c.geplant])];return{ist:c.belegt.length,plan:c.geplant,liste:B.empfehlungen(S2,c.klasse,c.vorlage).map(e=>({id:e.id,weg:e.weg,punkte:e.punkte,pp:Math.round(e.proPunkt*10)/10,n:e.n.n,d:e.n.d,schritte:e.weg.map(i=>B.knoten(i,c.klasse).n)})),schwach:B.schwach(c.belegt,c.klasse,c.vorlage).map(e=>({id:e.id,n:e.n.n,d:e.n.d})),planText:c.geplant.map(i=>{const k=B.knoten(i,c.klasse);return{id:i,n:k.n,d:k.d}}),genau:c.vorlage==='Zweihand-Nahkampf'}},
+  rat:()=>{const c=char();const S2=[...new Set([...c.belegt,...c.geplant])];return{seit:c.belegt.length?Math.max(0,c.stufe-(c.baumStufe??49)):0,ist:c.belegt.length,plan:c.geplant,liste:B.empfehlungen(S2,c.klasse,c.vorlage).map(e=>({id:e.id,weg:e.weg,punkte:e.punkte,pp:Math.round(e.proPunkt*10)/10,n:e.n.n,d:e.n.d,schritte:e.weg.map(i=>B.knoten(i,c.klasse).n)})),schwach:B.schwach(c.belegt,c.klasse,c.vorlage).map(e=>({id:e.id,n:e.n.n,d:e.n.d})),planText:c.geplant.map(i=>{const k=B.knoten(i,c.klasse);return{id:i,n:k.n,d:k.d}}),genau:c.vorlage==='Zweihand-Nahkampf'}},
   wegZu:id=>{const c=char();return B.weg(new Set([...c.belegt,...c.geplant,B.klasse(c.klasse).start]),id)},
   buildDatei:()=>{const c=char();return{name:(c.name||'Charakter').replace(/[^\wäöüÄÖÜß -]/g,'')+' Plan',inhalt:B.buildDatei(c.name+' Plan',c.belegt,c.geplant,c.aszendenz)}},
  };

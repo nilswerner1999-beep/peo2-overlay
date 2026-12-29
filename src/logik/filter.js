@@ -22,6 +22,8 @@ function baue({kurse,uniques,exProDiv,char,streng,stand}){const out=[];const blo
  const w=c=>kurse.filter(k=>EN.has(k.n)&&!/^(Uncut|Waystone)/.test(k.n)&&c(k.div*exProDiv,k)).map(k=>k.n).sort();
  const stufe=(titel,c,stil)=>{const l=[...new Set(w(c))];for(let i=0;i<l.length;i+=60)block(titel,[`BaseType == ${q(l.slice(i,i+60))}`],stil)};
  stufe('SOFORT AUFHEBEN: ab halbem Divine wert',e=>e>=exProDiv/2,'top');stufe('Gut: ab 5 Exalted',e=>e>=5&&e<exProDiv/2,'gut');stufe('Mitnehmen: ab 0,5 Exalted',e=>e>=.5&&e<5,'normal');stufe('Kleinkram',e=>e<.5,'klein');
+ // Ungeschnittene Gemmen nach Stufe und aktuellem Preis
+ for(const k of [...kurse].filter(k=>/^Uncut (Skill|Spirit|Support) Gem \(Level \d+\)$/.test(k.n)).sort((a,b)=>b.div-a.div)){const [,b,l]=k.n.match(/^(Uncut \w+ Gem) \(Level (\d+)\)$/);const e=k.div*exProDiv;block(`${b} Stufe ${l}: ca. ${e<10?e.toFixed(1):Math.round(e)} Exalted`,[`GemLevel ${l}`,`BaseType "${b}"`],e>=exProDiv/2?'top':e>=5?'gut':e>=.5?'normal':'klein')}
  block('Gold, grosser Haufen',['StackSize >= 400','BaseType == "Gold"'],'normal');block('Gold',['BaseType == "Gold"'],'klein');
  const ub={};for(const u of uniques)if(EN.has(u.b)&&!u.c&&u.div>=.5&&(u.z||0)>=5)ub[u.b]=1;const ul=Object.keys(ub).sort();if(ul.length)block('Unique mit moeglichem Wert (Basis kann teuer sein)',['Rarity Unique',`BaseType == ${q(ul)}`],'top');
  block('Uniques',['Rarity Unique'],'unik');

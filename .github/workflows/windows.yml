@@ -37,4 +37,4 @@ jobs:
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
           V=v$(node -p "require('./package.json').version")
-          gh release view $V >/dev/null 2>&1 && gh release upload $V dist/PoE2-Overlay-Setup.exe --clobber || gh release create $V dist/PoE2-Overlay-Setup.exe --target ${{ github.sha }} --title "PoE2-Overlay $V" --notes "PoE2-Overlay-Setup.exe herunterladen und starten. This product isn't affiliated with or endorsed by Grinding Gear Games in any way."
+          gh release view $V >/dev/null 2>&1 && gh release upload $V dist/PoE2-Overlay-Setup.exe dist/PoE2-Overlay-Setup.exe.blockmap dist/latest.yml --clobber || gh release create $V dist/PoE2-Overlay-Setup.exe dist/PoE2-Overlay-Setup.exe.blockmap dist/latest.yml --target ${{ github.sha }} --title "PoE2-Overlay $V" --notes "PoE2-Overlay-Setup.exe herunterladen und starten. This product isn't affiliated with or endorsed by Grinding Gear Games in any way."
