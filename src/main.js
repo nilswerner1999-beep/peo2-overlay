@@ -12,7 +12,7 @@ const opt={frame:false,show:false,skipTaskbar:true,alwaysOnTop:true,fullscreenab
 function sicher(w){w.setAlwaysOnTop(true,'screen-saver');w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault())}
 // Ein Bild pro Tastendruck: Ist das Charakterfenster offen, werden Stufe, Attribute und Widerstaende uebernommen
 async function charakterLesen(bild,laut,ohneBilder){try{await new Promise(f=>setTimeout(f,60));const ids=lesen.leiste(bild);const dazu=ids?dienst.skillsLesen(ids):[];if(!ohneBilder){const pl=lesen.plaetze(bild,dienst.platzfelder());if(pl){const an=dienst.bilderPruefen(pl);if(an.length)panel.webContents.send('gelesen',{neu:[],fehlt:[],anders:an})}}const w=await lesen.ausBild(bild);if(!w){if(dazu.length)panel.webContents.send('gelesen',{neu:dazu,fehlt:[]});if(laut)return ids?{ok:'Fertigkeiten gelesen. Für Stufe und Widerstände das Charakterfenster öffnen.'}:{fehler:'Weder Charakterfenster noch Fertigkeitenleiste gefunden.'};return}
- const r=dienst.ablesen(w);r.neu.push(...dazu);panel.webContents.send('gelesen',r);return r}catch(e){return{fehler:'Ablesen fehlgeschlagen: '+e.message}}}
+ const r=dienst.ablesen(w);r.verdeckt=!!w.verdeckt;r.neu.push(...dazu);panel.webContents.send('gelesen',r);return r}catch(e){return{fehler:'Ablesen fehlgeschlagen: '+e.message}}}
 async function panelZeigen(){
  if(panel.isVisible())return panelWeg();
  if(spielHwnd&&win.vorne()===spielHwnd){try{const b=await lesen.aufnahme();charakterLesen(b,false)}catch{}if(panel.isVisible())return}

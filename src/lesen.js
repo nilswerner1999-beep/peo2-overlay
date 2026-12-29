@@ -24,6 +24,15 @@ function zeile(f,ueber){if(!f)return null;const{l,w,h,grund}=f,T=Math.min(200,gr
 async function text(w,png,ziffern){await w.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:ziffern?'0123456789%()-':''});return(await w.recognize(png)).data.text.trim()}
 // hoehe: Bildhoehe, zu der das Bild gehoert (fuer den Test uebergebbar)
 function ausBild(bild,hoehe){const p=arbeit.catch(()=>{}).then(()=>lesenJetzt(bild,hoehe));arbeit=p.catch(()=>{});return p}
+// Das Charakterfenster laesst sich scrollen: Die Widerstandszeilen werden an ihren vier Symbolen gesucht. Ergebnis {dx,dy} oder null.
+const SYM=require('./daten/symbole.json');let symMuster=null;const V=4,SG=14;
+function normiert(v){for(let c=0;c<3;c++){let m=0;for(let i=c;i<v.length;i+=3)m+=v[i];m/=v.length/3;for(let i=c;i<v.length;i+=3)v[i]-=m}let q=0;for(const x of v)q+=x*x;q=Math.sqrt(q)||1;for(let i=0;i<v.length;i++)v[i]/=q;return v}
+function zeilen(bild,s){symMuster??=Object.values(SYM).map(o=>({x:o.x,y:o.y,m:normiert(Float32Array.from(Buffer.from(o.b,'base64')))}));
+ const X0=60,Y0=284,B=492,H=856,g=bild.getSize(),r={x:Math.round(X0*s),y:Math.round(Y0*s),width:Math.round(B*s),height:Math.round(H*s)};if(r.x+r.width>g.width||r.y+r.height>g.height)r.height=Math.min(r.height,g.height-r.y);if(r.x+r.width>g.width||r.height<200*s)return null;
+ const w=B/V,h=Math.floor(r.height/s/V),t=bild.crop(r).resize({width:w,height:h,quality:'best'}).toBitmap();const p=new Float32Array(SG*SG*3);
+ const wert=(o,dx,dy)=>{const x=Math.round((o.x-28-X0)/V)+dx,y=Math.round((o.y-28-Y0)/V)+dy;if(x<0||y<0||x+SG>w||y+SG>h)return-1;for(let j=0;j<SG;j++)for(let i=0;i<SG;i++)for(let c=0;c<3;c++)p[(j*SG+i)*3+c]=t[((y+j)*w+x+i)*4+2-c];normiert(p);let q=0;for(let i=0;i<p.length;i++)q+=p[i]*o.m[i];return q};
+ let b=null;for(let dy=-92;dy<=6;dy++)for(let dx=-3;dx<=3;dx++){let sum=0,min=1;for(const o of symMuster){const q=wert(o,dx,dy);if(q<.3){min=-1;break}sum+=q;min=Math.min(min,q)}if(min<.6)continue;if(!b||sum>b.sum)b={dx:dx*V,dy:dy*V,sum}}
+ return b&&b.sum/4>=.75?b:null}
 // Liest dasselbe Feld mit mehreren Schwellen. Ein Wert zaehlt erst, wenn zwei Durchgaenge uebereinstimmen.
 async function sicher(w,bild,b,s,ziffern,deute){const f=feld(bild,b,s),zahl=new Map();for(const u of [62,45,80,34,100]){const png=zeile(f,u);if(!png)continue;const r=deute((await text(w,png,ziffern)).replace(/\s+/g,ziffern?'':' '));if(r===null)continue;const n=(zahl.get(r)||0)+1;if(n>=2)return r;zahl.set(r,n)}return undefined}
 const widerstand=t=>{const m=t.match(/^(-?\d{1,3})%?\(?(-?\d{1,3})%?\)?$/);if(!m)return null;const a=+m[1],b=+m[2];
@@ -32,7 +41,8 @@ const widerstand=t=>{const m=t.match(/^(-?\d{1,3})%?\(?(-?\d{1,3})%?\)?$/);if(!m
 async function lesenJetzt(bild,hoehe=bild.getSize().height){const s=hoehe/1440,w=await start();
  const stufe=await sicher(w,bild,FELD.stufe,s,false,t=>{const m=t.match(/stufe\s*(\d{1,3})\b/i);return m&&+m[1]>=1&&+m[1]<=100?+m[1]:null});if(stufe===undefined)return null;
  const o={stufe};for(const k of ['staerke','geschick','intelligenz']){const v=await sicher(w,bild,FELD[k],s,true,t=>/^\d{1,4}$/.test(t)?+t:null);if(v!==undefined)o[k]=v}
- for(const k of ['feuer','kaelte','blitz','chaos']){const v=await sicher(w,bild,FELD[k],s,true,widerstand);if(v!==undefined)o[k]=v}
+ const z=zeilen(bild,s);if(!z){o.verdeckt=true;return o}
+ for(const k of ['feuer','kaelte','blitz','chaos']){const f=FELD[k];const v=await sicher(w,bild,[f[0]+z.dx,f[1]+z.dy,f[2]+z.dx,f[3]+z.dy],s,true,widerstand);if(v!==undefined)o[k]=v}
  return o}
 // Fertigkeitenleiste unten rechts, auf 1440 Pixel Hoehe gebracht. Gibt Kennungen der Fertigkeiten zurueck oder null.
 let lage=null;
