@@ -22,11 +22,11 @@ async function itemPruefen(){
  if(karte.isVisible()){karteWeg();return}
  if(laeuft)return;laeuft=true;
  try{
-  const vorher=clipboard.readText(),nr=win.ablageNr();const maus=screen.getCursorScreenPoint();
+  const vorher=await clipboard.readText(),nr=win.ablageNr();const maus=screen.getCursorScreenPoint();
   win.kopiere(); // genau ein Tastendruck pro Hotkey
   for(let i=0;i<30&&win.ablageNr()===nr;i++)await new Promise(f=>setTimeout(f,20));
   let o;if(win.ablageNr()===nr)o={fehler:'Nichts kopiert. Maus direkt aufs Item halten. Läuft das Spiel als Administrator, starte auch das Overlay als Administrator.'};
-  else{await new Promise(f=>setTimeout(f,30));const t=clipboard.readText();o=dienst.bewerte(t);clipboard.writeText(vorher)}
+  else{await new Promise(f=>setTimeout(f,30));const t=await clipboard.readText();o=dienst.bewerte(t);await clipboard.writeText(vorher)}
   karteZeigen(o,maus);return o;
  }finally{laeuft=false}}
 function karteZeigen(o,maus){karte._maus=maus;karte.webContents.send('item',o);globalShortcut.register('Escape',karteWeg)}
@@ -41,7 +41,7 @@ function tasten(an){if(an===tastenAn)return;tastenAn=an;const s=dienst._s();for(
  if(!an)karteWeg()}
 function waechter(){const h=win.vorne();const istSpiel=h&&win.titel(h)===SPIEL;if(istSpiel)spielHwnd=h;tasten(!!istSpiel||!!BrowserWindow.getFocusedWindow())}
 ipcMain.handle('ruf',async(e,k,...a)=>{
- if(k==='kopieren'){clipboard.writeText(String(a[0]));return true}
+ if(k==='kopieren'){await clipboard.writeText(String(a[0]));return true}
  if(k==='zu')return e.sender===karte.webContents?karteWeg():panelWeg();
  if(k==='hoehe')return karteLegen(a[0]);
  if(k==='oeffnen'){const u=new URL(a[0]);if(u.protocol==='https:'&&['poe2db.tw','www.poe2wiki.net','www.pathofexile.com','duckduckgo.com','poe2.re'].includes(u.host))shell.openExternal(u.href);return}

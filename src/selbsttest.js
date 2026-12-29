@@ -11,9 +11,9 @@ module.exports=async({app,panel,karte,win,dienst,screen,clipboard,SPIEL})=>{
   g.show();g.focus();win.nachVorne(g.getNativeWindowHandle().readInt32LE());await w(1500);
   ok('Spielfenster erkannt',win.titel(win.vorne())===SPIEL,JSON.stringify(win.titel(win.vorne())));
   ok('Preise geladen',dienst.kurse().length>50,dienst.kurse().length+' Kurse, Stand '+dienst.zustand().stand);
-  clipboard.writeText('vorher');win.tasten([0x73]);await w(2500);
+  await clipboard.writeText('vorher');win.tasten([0x73]);await w(2500);
   ok('F4 öffnet Karte',karte.isVisible());ok('Genau eine Kopier-Eingabe',await g.webContents.executeJavaScript('n')===1,JSON.stringify(await g.webContents.executeJavaScript('taste')));
-  ok('Zwischenablage wiederhergestellt',clipboard.readText()==='vorher',clipboard.readText().slice(0,30));
+  const ab=await clipboard.readText();ok('Zwischenablage wiederhergestellt',ab==='vorher',ab.slice(0,30));
   const t=await karte.webContents.executeJavaScript('document.body.innerText');ok('Karte zeigt Item',/Animus|Test/.test(t));fs.writeFileSync(path.join(aus,'karte.txt'),t);await bild(karte,'karte');
   ok('Spiel behält Fokus',win.titel(win.vorne())===SPIEL);
   win.tasten([0x73]);await w(700);ok('F4 schließt Karte',!karte.isVisible());

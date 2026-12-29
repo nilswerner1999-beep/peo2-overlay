@@ -25,9 +25,12 @@ jobs:
           if (-not $p.WaitForExit(90000)) { $p.Kill(); Write-Output "Zeit abgelaufen" }
           if (Test-Path selbsttest\ergebnis.txt) { Get-Content selbsttest\ergebnis.txt -Encoding utf8 } else { exit 1 }
           if ($p.ExitCode -ne 0) { exit 1 }
-      - uses: actions/upload-artifact@v4
+      - name: Testbilder ablegen
         if: always()
-        with: {name: selbsttest, path: selbsttest}
+        shell: bash
+        run: |
+          cd selbsttest && git init -q -b testbilder && git config user.name test && git config user.email actions@users.noreply.github.com
+          git add . && git commit -qm Testbilder && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" testbilder
       - name: Als Download veroeffentlichen
         shell: bash
         env: {GH_TOKEN: '${{ github.token }}'}

@@ -12,7 +12,7 @@ for(const t of ['Currency','Fragments','Abyss','UncutGems','LineageSupportGems',
   const p=d.core.primary,r=d.core.rates||{};const inDiv=p==='divine'?1:1/(r.divine||NaN);
   if(t==='Currency')aus.raten={exalted:p==='divine'?r.exalted:(r.exalted*inDiv**-1),chaos:p==='divine'?r.chaos:(r.chaos*inDiv**-1)};
   const namen=Object.fromEntries((d.items||[]).concat(d.core.items||[]).map(i=>[i.id,i.name]));
-  for(const l of d.lines||[]){const div=l.primaryValue*inDiv;if(!(div>0))continue;aus.kurse.push({id:l.id,n:namen[l.id]||l.id,k:t,div:+div.toPrecision(5),vol:Math.round((l.volumePrimaryValue||0)*inDiv*10)/10,w:(l.sparkline?.data||[]).map(x=>x??null)})}
+  for(const l of d.lines||[]){const div=l.primaryValue*inDiv;if(!(div>0))continue;aus.kurse.push({id:l.id,n:namen[l.id]||l.id,k:t,div:+div.toPrecision(5),vol:Math.round((l.volumePrimaryValue||0)*inDiv*10)/10,m:l.maxVolumeCurrency,w:(l.sparkline?.data||[]).map(x=>x??null)})}
  }catch(e){aus.fehler.push(`${t}: ${e.message}`)}await pause()}
 for(const t of ['UniqueWeapons','UniqueArmours','UniqueAccessories','UniqueFlasks','UniqueCharms','UniqueJewels','UniqueSanctumRelics','UniqueTablets']){
  try{const d=await hol(`${N}stash/current/item/overview?league=${L}&type=${t}`);const p=d.core.primary,r=d.core.rates||{};const inDiv=p==='divine'?1:1/(r.divine||NaN);

@@ -30,7 +30,7 @@ function vergleiche(neu,alt,slot,char){
  }
  besser.sort((x,y)=>y.gewicht-x.gewicht);schlechter.sort((x,y)=>y.gewicht-x.gewicht);
  // Warnungen
- for(const k of RES){const d=(neu.werte[k]||0)-(alt?.werte[k]||0);if(d<0&&need[k].fehlt-d>0)warn.push(`${vz(d)} % ${W[k][0]}, danach fehlen ${rund(need[k].fehlt-d)} %`)}
+ for(const k of RES){const d=(neu.werte[k]||0)-(alt?.werte[k]||0);if(d<0&&need[k].fehlt-d>0){warn.push(`${vz(d)} % ${W[k][0]}, danach fehlen ${rund(need[k].fehlt-d)} %`);const i=schlechter.findIndex(x=>x.t.endsWith(W[k][0]));if(i>=0)schlechter.splice(i,1)}}
  for(const m of alt?.runen||[])warn.push(`Alte Rune fällt weg: ${m.text}${neu.fassungen?` (Fund hat ${neu.fassungen} Fassung${neu.fassungen>1?'en':''})`:''}`);
  const nach={};for(const k of ['staerke','geschick','intelligenz'])nach[k]=(char.attribute?.[k]||0)+(neu.werte[k]||0)+(neu.runenWerte[k]||0)-(alt?.werte[k]||0)-(alt?.runenWerte?.[k]||0);
  if(neu.erfordert.stufe>char.stufe)warn.unshift(`Erst ab Stufe ${neu.erfordert.stufe}, du bist ${char.stufe}`);

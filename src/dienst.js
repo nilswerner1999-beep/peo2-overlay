@@ -15,7 +15,9 @@ module.exports=function(datei){
  const marktG=()=>{const o={};for(const [slot,g] of Object.entries(MARKT)){o[slot]={};for(const [k,v] of Object.entries(g))o[slot][k]=v*(s.marktFaktor[k]||1)}return o};
  const EN2ID={};
  const preis=div=>{if(!daten||!div)return null;const r=daten.raten;const ex=div*r.exalted;const z=(x,n=2)=>x.toLocaleString('de-DE',{maximumSignificantDigits:x>=100?Math.max(3,String(Math.round(x)).length):3});return div>=1?`${z(div)} Divine (${z(ex)} Exalted)`:`${z(ex)} Exalted (${z(div*r.chaos)} Chaos)`};
- const kurse=()=>daten?daten.kurse.map(k=>{const w=(k.w||[]).filter(x=>x!==null);const a=w.at(-1),b=w.at(-2);return{...k,name:T.waehrung[k.id]||k.n,kat:KAT[k.k]||k.k,ex:k.div*daten.raten.exalted,ch:k.div*daten.raten.chaos,t7:w.length?a:null,t1:w.length>1?((1+a/100)/(1+b/100)-1)*100:null,fav:s.favoriten.includes(k.id)}}):[];
+ // Verlauf jeder Waehrung kommt gegen ihr meistgehandeltes Paar. Hier wird alles auf die Anzeige-Einheit umgerechnet.
+ const verlauf=(id,m,tiefe=0)=>{if(id==='divine')return[1,1,1];const k=m[id];const w=k?.w;if(!w||w.length<3||tiefe>3)return null;const i=x=>x===null||x===undefined?NaN:1+x/100;const e=[1,i(w.at(-2)),i(w.at(-1))];if(k.m==='divine'||!k.m)return e;const p=verlauf(k.m,m,tiefe+1);return p&&e.map((x,j)=>x*p[j])};
+ const kurse=()=>{if(!daten)return[];const m=Object.fromEntries(daten.kurse.map(k=>[k.id,k]));const eh=verlauf(s.einheit,m);return daten.kurse.map(k=>{const v=k.id===s.einheit?null:verlauf(k.id,m);const r=v&&eh?v.map((x,j)=>x/eh[j]):null;const t=(a,b)=>r&&Number.isFinite(r[a]/r[b])?(r[a]/r[b]-1)*100:null;return{...k,name:T.waehrung[k.id]||k.n,kat:KAT[k.k]||k.k,ex:k.div*daten.raten.exalted,ch:k.div*daten.raten.chaos,t7:t(2,0),t1:t(2,1),fav:s.favoriten.includes(k.id)}})};
  const alarme=()=>{const m=Object.fromEntries(kurse().map(k=>[k.id,k]));return s.alarme.map(a=>{const k=m[a.id];const w=k?(a.einheit==='divine'?k.div:a.einheit==='chaos'?k.ch:k.ex):null;return{...a,name:k?.name||a.id,wert:w,an:w!==null&&(a.art==='ueber'?w>=a.grenze:w<=a.grenze)}})};
  const A={
   // ---- Zustand
