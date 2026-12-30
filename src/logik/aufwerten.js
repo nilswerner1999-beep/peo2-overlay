@@ -22,23 +22,28 @@ function liste(char,liga,budget){const aus=[];
 function verteidigung(char){const s={ruestung:0,ausweichen:0,schild:0};for(const i of Object.values(char.ausruestung))for(const k in s)s[k]+=(i?.kopf?.[k]||0)*(k==='schild'?3:1);return Object.entries(s).sort((a,b)=>b[1]-a[1])[0][0]}
 // Bewertete Suche: Die Handelsseite rechnet jeden Fund mit deinen Gewichten durch und stellt den besten nach oben.
 const IMPL=['alleres','feuer','kaelte','blitz','chaos','leben','mana'];
-const proEinheit=(char,slot)=>{const g=char.gewichte,o={};const rest=U.bedarf({...char,ausruestung:{...char.ausruestung,[slot]:null}});const voll=Object.fromEntries(rest.map(r=>[r.k,r.fehlt<=3]));
+const proEinheit=(char,slot,it)=>{const g=char.gewichte,o={};const rest=U.bedarf({...char,ausruestung:{...char.ausruestung,[slot]:null}});
+ // Ein Widerstand zaehlt nur, wenn auch ein sehr guter Fund noch ganz in die Luecke passt. Sonst verspricht die Suche zu viel
+ const voll=Object.fromEntries(rest.map(r=>[r.k,r.fehlt<Math.max(15,P.besterWert({...it,ilvl:char.stufe},r.k)||0)]));
  for(const k of Object.keys(W)){if(DEF.includes(k)||!g[k]||voll[k])continue;o[k]=g[k]/refIch(k,slot)}const e=['feuer','kaelte','blitz'].reduce((a,k)=>a+(o[k]||0),0);if(e)o.alleres=e;const at=['staerke','geschick','intelligenz'].reduce((a,k)=>a+(o[k]||0),0);if(at)o.alleattr=at;return o};
-// Nur Werte, die es auf diesem Platz gibt. Die Seite nimmt hoechstens etwa 30 Filter an
-function gewichtet(it,slot,char){const w=proEinheit(char,slot);const ziel={...it,ilvl:Math.max(60,char.stufe)};const l=Object.entries(w).filter(([k])=>statId(k)).map(([k,v])=>({k,v,max:P.besterWert(ziel,k)||0})).filter(x=>x.max).sort((a,b)=>b.v*b.max-a.v*a.max).slice(0,11);
- const gr=Math.max(...l.map(x=>x.v*x.max),1e-9);const f=l.map(x=>({...x,gw:Math.round(x.v*x.max/gr*100/x.max*100)/100})).filter(x=>x.gw>0);const fl=[];
+// Was dein jetziges Teil auf der Karte wert ist, Runen eingerechnet, und was ein Fund mindestens erreichen muss, damit dort „Anziehen“ steht
+const huerde=(it,slot,char)=>{const w={...it.werte};for(const [k,v] of Object.entries(it.runenWerte||{}))w[k]=(w[k]||0)+v;return U.punkte(w,char.gewichte,slot,char).sum*(1+(char.schwelle+1)/100)};
+// Nur Werte, die es auf diesem Platz gibt. Die Seite nimmt hoechstens etwa 30 Filter an. sicher: Punkte, die der Fund schon durch die verlangte Ruestung mitbringt
+function gewichtet(it,slot,char,sicher=0){const w=proEinheit(char,slot,it);const ziel={...it,ilvl:Math.max(60,char.stufe)};const l=Object.entries(w).filter(([k])=>statId(k)).map(([k,v])=>({k,v,max:P.besterWert(ziel,k)||0})).filter(x=>x.max).sort((a,b)=>b.v*b.max-a.v*a.max).slice(0,11);
+ const gr=Math.max(...l.map(x=>x.v*x.max),1e-9),f=l.map(x=>({...x,gw:Math.floor(x.v*1e4/gr)/100})).filter(x=>x.gw>0);const fl=[];
  for(const x of f){fl.push([statId(x.k),x.gw]);if(x.k==='flachEle')for(const r of ['adds # to # cold damage to attacks','adds # to # lightning damage to attacks'])if(idVon[r])fl.push([idVon[r],x.gw]);if(['ring','amulett','guertel'].includes(it.slot)&&IMPL.includes(x.k))fl.push([statId(x.k).replace('explicit.','implicit.'),x.gw])}
- const je=Object.fromEntries(f.map(x=>[x.k,x.gw]));const jetzt=Object.entries(it.werte).reduce((a,[k,v])=>a+(je[k]||0)*v,0);
- return{filter:fl,jetzt}}
+ return{filter:fl,min:Math.max(1,Math.ceil((huerde(it,slot,char)-sicher)*100/gr))}}
 // muss: Werte, die der Fund auf jeden Fall haben soll
 function links(slot,char,liga,budget,muss=[]){const it=char.ausruestung[slot];const ohne=k=>Math.max(0,(char.attribute[k]||0)-(it.werte[k]||0)-(it.runenWerte?.[k]||0));
  const f={type_filters:{filters:{category:{option:H.KAT[it.art]},rarity:{option:'nonunique'}}},req_filters:{filters:{lvl:{max:char.stufe},str:{max:ohne('staerke')},dex:{max:ohne('geschick')},int:{max:ohne('intelligenz')}}},trade_filters:{filters:{price:{option:'exalted',max:budget}}}};
  const url=(stats,sort)=>'https://www.pathofexile.com/trade2/search/poe2/'+encodeURIComponent(liga)+'?q='+encodeURIComponent(JSON.stringify({query:{status:{option:'securable'},stats,filters:f},sort}));
  const und={type:'and',filters:muss.filter(m=>statId(m.k)).map(m=>({id:statId(m.k),value:{min:m.min},disabled:false}))};
- if(slot==='waffe'){const jetzt=it.kopf.dps||0;f.equipment_filters={filters:{dps:{min:Math.round(Math.max(jetzt*1.15,dpsZiel(char.stufe)))}}};return{link:url([und],{price:'asc'}),billig:null}}
+ // Andere Teile duerfen durch den Tausch nicht ausfallen: fehlende Attribute muss der Fund mitbringen
+ for(const k of ['staerke','geschick','intelligenz']){const brauch=Math.max(0,...Object.entries(char.ausruestung).filter(([s,i])=>i&&s!==slot&&(i.erfordert?.[k]||0)<=(char.attribute[k]||0)).map(([,i])=>i.erfordert?.[k]||0));const fehlt=Math.ceil(brauch-ohne(k));if(fehlt>0)und.filters.push({id:statId(k),value:{min:fehlt},disabled:false})}
+ if(slot==='waffe'){const jetzt=it.kopf.dps||0;f.equipment_filters={filters:{dps:{min:Math.ceil(Math.max(jetzt*1.15,dpsZiel(char.stufe),char.gewichte.dps?huerde(it,slot,char)*refIch('dps',slot)/char.gewichte.dps:0))}}};return{link:url([und],{price:'asc'}),billig:null}}
  if(slot==='stiefel'&&!muss.some(m=>m.k==='tempo')&&char.gewichte.tempo)und.filters.push({id:statId('tempo'),value:{min:Math.max(10,it.werte.tempo||0)},disabled:false});
- if(['helm','koerper','handschuhe','stiefel'].includes(slot)){const d=verteidigung(char);f.equipment_filters={filters:{[{ruestung:'ar',ausweichen:'ev',schild:'es'}[d]]:{min:Math.round(Math.max((it.kopf[d]||0)*.75,refVon(d,slot)*Math.pow(Math.min(80,char.stufe)/80,1.3)*.35))}}}}
- const g=gewichtet(it,slot,char);if(!g.filter.length)return{link:url([und],{price:'asc'}),billig:null};
- const summe={type:'weight',value:{min:Math.max(1,Math.ceil(g.jetzt*1.1))},filters:g.filter.map(([id,weight])=>({id,value:{weight},disabled:false}))};
+ let sicher=0;if(['helm','koerper','handschuhe','stiefel'].includes(slot)){const d=verteidigung(char),min=Math.round(Math.max((it.kopf[d]||0)*.75,refVon(d,slot)*Math.pow(Math.min(80,char.stufe)/80,1.3)*.35));f.equipment_filters={filters:{[{ruestung:'ar',ausweichen:'ev',schild:'es'}[d]]:{min}}};sicher=U.punkte({[d]:min},char.gewichte,slot,char).sum}
+ const g=gewichtet(it,slot,char,sicher);if(!g.filter.length)return{link:url([und],{price:'asc'}),billig:null};
+ const summe={type:'weight',value:{min:g.min},filters:g.filter.map(([id,weight])=>({id,value:{weight},disabled:false}))};
  return{link:url([summe,und],{'statgroup.0':'desc'}),billig:url([summe,und],{price:'asc'})}}
 module.exports={verteidigung,liste,statId,links,gewichtet};

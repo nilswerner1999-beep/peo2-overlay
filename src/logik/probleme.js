@@ -38,7 +38,7 @@ function plaetze(p,char,g){const aus=[];
 // Ab welchem Wert ist ein Fund eine echte Hilfe? Tempo gibt es nur in 5er-Schritten
 const muss=x=>x.k==='tempo'?Math.max(10,Math.floor(Math.max(x.max*.75,x.jetzt+5)/5)*5):Math.max(1,Math.floor(Math.max(x.max*.5,x.jetzt*1.2)));
 const name=id=>T.waehrung[id]||id;
-function runen(p,char,ex){const L=LISTE[p],aus=[];if(char.stufe<30)return aus;const kosten=l=>{const s=l.map(ex);return s.some(x=>x===null)?'':`, ca. ${zahl(s.reduce((a,b)=>a+b,0))} Erhabene`};
+function runen(p,char,ex,habe=()=>false){const L=LISTE[p],aus=[];if(char.stufe<30)return aus;const kosten=l=>{l=l.filter(i=>!habe(i));if(!l.length)return', hast du schon';const s=l.map(ex);return s.some(x=>x===null)?'':`, ca. ${zahl(s.reduce((a,b)=>a+b,0))} Erhabene`};
  const w=char.ausruestung.waffe;if(L.waffe&&w?.waffe&&!w.verderbt&&!w.gespiegelt&&w.fassungen){const [id,t]=L.waffe;const schon=w.runen.some(r=>L.g[r.key]||/Mana|Leben|Treffgen/.test(r.text)&&new RegExp({mana:'Mana',heilung:'Leben',verfehlt:'Treffgen'}[p]||'^$').test(r.text));
   if(!schon){const frei=w.fassungen>w.runen.length;const m=t=>{const v=[...t.matchAll(/\d+(?:[.,]\d+)?/g)].map(x=>+x[0].replace(',','.'));return v.reduce((a,b)=>a+b,0)/Math.max(1,v.length)};const alt=frei?null:[...w.runen].sort((a,b)=>m(a.text)-m(b.text))[0];
    aus.push({t:`${name(id)} in die Waffe: ${t}`,z:`${frei?'Freie Fassung':`Ersetzt „${alt.text}“, die alte Rune ist dann weg`}${kosten([id])}`})}}

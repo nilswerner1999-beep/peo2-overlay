@@ -112,3 +112,19 @@ test('Schwächen: Ankreuzen hebt die Werte an, sucht passende Teile und bleibt b
 test('Scherben: ein einzelnes Teil für 1 Scherbe ist kein Grund zum Aufheben',()=>{const V=require('../src/logik/weiter'),ex=id=>({artificers:1.1,regal:.96,scrap:2.3})[id]??null;const it={slot:'helm',seltenheit:'Selten',prae:2,suf:2,fassungen:1,qualitaet:0,art:'Helmet'};
  const v=V.verwerte(it,ex,false);a.ok(v.haupt.v<V.abWert(false));a.match(v.haupt.text,/1× Handwerkerscherbe, 10 davon sind 1 Sphäre/);a.doesNotMatch(v.haupt.text,/Erhabene/);
  const q=V.verwerte({...it,qualitaet:10},ex,false);a.ok(q.haupt.v>=V.abWert(false));a.match(q.haupt.text,/Erhabene/)});
+
+test('Passivbaum aus Bild: beliebiger Zoom und Ausschnitt, alte Punkte außerhalb bleiben',()=>{const L=require('../src/logik/baumlesen'),B=require('../src/logik/baum'),start=B.klasse('Duelist').start;
+ // Geskillt: alles bis 9 Schritte vom Start auf drei Aesten
+ const an=[],von=new Map([[start,0]]),q=[start];while(q.length&&an.length<60){const i=q.shift();for(const o of L.K[i].a)if(!von.has(o)&&L.K[o].t!=='S'&&!L.K[o].g){von.set(o,1);an.push(o);q.push(o)}}
+ const A=new Set(an);const male=(W,H,s,tx,ty)=>{const px=new Uint8Array(W*H*4);for(let i=0;i<W*H;i++){px[i*4]=34;px[i*4+1]=22;px[i*4+2]=14;px[i*4+3]=255}
+  for(const id of L.IDS){const k=L.K[id],u=k.x*s+tx,v=k.y*s+ty,r=L.RAD[k.t]*s,f=A.has(id)?[105,155,190]:[72,82,86];for(let y=Math.floor(v-r);y<=v+r;y++)for(let x=Math.floor(u-r);x<=u+r;x++){if(x<0||y<0||x>=W||y>=H||Math.hypot(x-u,y-v)>r)continue;const p=(y*W+x)*4,g=Math.hypot(x-u,y-v)>r*.65?f:[150,150,170];px[p]=g[0];px[p+1]=g[1];px[p+2]=g[2]}}return px};
+ const S=L.K[start];for(const [s,dx,dy] of [[.144,1270,390],[.19,900,300],[.11,1500,700]]){const tx=dx-S.x*s,ty=dy-S.y*s,r=L.lies(male(2560,1440,s,tx,ty),2560,1440,[],start);a.ok(!r.fehlt,`${s} ${r.fehlt}`);a.ok(Math.abs(r.lage.s-s)<.0005&&Math.abs(r.lage.tx-tx)<3,JSON.stringify(r.lage));a.deepEqual([...r.belegt].sort(),[...an].sort());a.equal(r.lose.length,0)}
+ const leer=new Uint8Array(1280*720*4).fill(90);a.equal(L.lies(leer,1280,720,an,start).fehlt,'grund');
+ const D=require('../src/dienst')(require('os').tmpdir()+'/b'+Date.now()+'.json');D.charSetze({klasse:'Duelist'});a.match(D.baumGelesen({belegt:an,dazu:an,weg:[],lose:[]}).ok,/60 Punkte neu/);a.ok(D.baumGelesen({belegt:an.slice(0,10),dazu:[],weg:an.slice(10),lose:[]}).fehler);a.ok(D.baumGelesen({belegt:an.slice(0,10),dazu:[],weg:an.slice(10),lose:[]},true).ok)});
+
+test('Suche verspricht nur, was die Karte auch empfiehlt',()=>{const s=require('./suchtest');for(const p of [[],['mana','lauf']]){const r=s({n:700,probleme:p});a.ok(Object.values(r.zahl).reduce((x,y)=>x+y,0)>50,JSON.stringify(r.zahl));a.deepEqual(r.falsch.slice(0,3),[])}});
+
+test('Vorrat: F4 auf Runen merkt sich die Menge, Verbessern zeigt sie als vorhanden',()=>{const D=require('../src/dienst')(require('os').tmpdir()+'/o'+Date.now()+'.json');const ids=['artificers','greater-glacial-rune','greater-desert-rune','greater-storm-rune','greater-body-rune','glacial-rune','desert-rune','storm-rune','body-rune','greater-iron-rune'];
+ D.daten({stand:new Date().toISOString(),liga:'L',raten:{exalted:300,chaos:15},uniques:[],kurse:[['divine',1],['exalted',1/300],...ids.map(i=>[i,.01])].map(([id,div])=>({id,n:id,k:'X',div,vol:9,m:id==='exalted'?'divine':'exalted',w:[]}))});const T=require('../src/daten/texte.json');
+ const v=D.verbessern().filter(x=>x.ids?.length&&!x.bald&&/rune/.test(x.ids[0]))[0];a.ok(v);a.ok(!v.hast&&v.kosten>0);for(const i of v.ids){const o=D.bewerte(`Gegenstandsklasse: Verstärkungen\nSeltenheit: Währung\n${T.waehrung[i]}\n--------\nStapelgröße: 3/10`);a.equal(o.gemerkt,3)}
+ const n=D.verbessern()[0];a.equal(n.hast,true);a.equal(n.kosten,0);a.equal(D.vorrat().liste.length,v.ids.length);D.vorratWeg('*');a.equal(D.vorrat().liste.length,0)});

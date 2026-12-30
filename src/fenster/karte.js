@@ -24,6 +24,7 @@ function mal(){
  const viel=!!o.kurz&&!!m||[i?.besser,i?.schlechter,m?.gut,m?.schwach].some(l=>l&&l.length>4)||(i?.warn||[]).length>3;
  const preisFeld=pr?feld('Preis',pr.wert===null||pr.wert===undefined?'':pr.wert<1?'':'gelb',[pr.wert!==null&&pr.wert<1&&!pr.boerse?'Unverkäuflich':String(pr.text).replace(/ \(.*?\)/g,'').replace(/^ca\. /,''),(String(pr.text).match(/\((.*?)\)/)||[])[1]||'']):'';
  K.innerHTML=kopf+(o.kurz?`<div class="gross a-${o.kurz.farbe}"><i>${tatIkon(o.kurz.t)}</i><div><b>${esc(o.kurz.t)}</b>${o.kurz.z?`<span>${esc(o.kurz.z)}</span>`:''}</div></div>`:'')+((o.kurz&&(o.kampagne||!o.istTeil||o.seltenheit==='Normal'||/Angelegt|identifizieren/.test(o.kurz.t)))||!(i||m||pr)?'':`<div class="urteil">${i?feld('Für mich',i.status,ik):''}${preisFeld||(m?feld('Markt',marktFarbe(m),marktKurz(m)):'')}</div>`)+
+ (o.gemerkt?`<p class="satz" style="margin-top:10px;color:var(--gruen)">Gemerkt: ${o.gemerkt} im Vorrat. Zählt unter Charakter, Aufwerten.</p>`:'')+
  (o.fehler2?`<p class="satz" style="margin-top:10px">${esc(o.fehler2)}</p>`:'')+
  (pr?`<p class="satz" style="margin-top:11px">${esc(pr.hinweis)}</p>`:'')+
  (o.preisAlt&&(o.preis||o.kurz?.farbe==='tuerkis')?`<p class="satz" style="margin-top:8px;color:var(--bernstein)">Preise sind ${o.preisAlt} Stunden alt. Im Panel unter Einstellungen neu laden.</p>`:'')+

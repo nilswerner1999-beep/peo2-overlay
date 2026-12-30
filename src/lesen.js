@@ -57,5 +57,9 @@ function plaetze(bild,PLATZ){const {K,gleich}=require('./logik/plaetze'),I=requi
   for(let j=0;j<K;j++)for(let i=0;i<K;i++)for(let c=0;c<3;c++){let q=0;for(let y=0;y<4;y++)for(let x=0;x<4;x++)q+=t[((j*4+y)*K*4+i*4+x)*4+2-c];v[(j*K+i)*3+c]=q/16}return v};
  const ref=I.bild.map(b=>new Uint8Array(Buffer.from(b,'base64')));let gut=0;I.felder.forEach((f,i)=>{let m=0;for(const d of [-6,0,6])for(const e of [-6,0,6]){const v=patch(f,d*s,e*s);if(v)m=Math.max(m,gleich(v,ref[i]))}if(m>=.8)gut++});if(gut<3)return null;
  const o={};for(const [k,[a,p,b,u]] of Object.entries(PLATZ)){const v=patch([a+8,p+8,b-8,u-8]);if(v)o[k]=v}return o}
-async function ende(){zu=true;await hoechstens(arbeit,2000);const o=ocr;ocr=null;if(o)await hoechstens(o.then(w=>w.terminate()),2000)}
-module.exports={plaetze,leiste,ende,aufnahme,ausBild,start};
+// Ist der Passivbaum offen? Gibt den neuen Punktestand zurueck, sonst {fehlt}
+let baumW=null,baumNr=0;const baumWarten=new Map();
+function baum(bild,alt,start){if(zu)return Promise.resolve({fehlt:'ende'});if(!baumW){const {Worker}=require('worker_threads');baumW=new Worker(path.join(__dirname,'baumarbeiter.js'));baumW.unref();baumW.on('message',({nr,r})=>{baumWarten.get(nr)?.(r);baumWarten.delete(nr)});baumW.on('error',()=>{for(const f of baumWarten.values())f({fehlt:'fehler'});baumWarten.clear();baumW=null})}
+ const g=bild.getSize(),nr=++baumNr;return Promise.race([new Promise(f=>{baumWarten.set(nr,f);baumW.postMessage({nr,px:new Uint8Array(bild.toBitmap()),w:g.width,h:g.height,alt,start})}),new Promise(f=>setTimeout(()=>f({fehlt:'zeit'}),15000))])}
+async function ende(){zu=true;baumW?.terminate();baumW=null;await hoechstens(arbeit,2000);const o=ocr;ocr=null;if(o)await hoechstens(o.then(w=>w.terminate()),2000)}
+module.exports={baum,plaetze,leiste,ende,aufnahme,ausBild,start};

@@ -48,3 +48,4 @@ button[data-c]{display:inline-flex;align-items:center;gap:8px}button[data-c] .ka
 .ps{display:flex;flex-wrap:wrap;gap:6px 26px;padding:2px 0 12px}.ps span{display:block}.ps b{display:block;font-size:22px;letter-spacing:-.02em;font-weight:720;line-height:1.15}.ps small{font-size:13.5px;color:var(--nebel)}
 .pz{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #ffffff12}.pg>.pz:first-child{border:0}.pz b{font-weight:620}.pz p{margin:1px 0 0;font-size:14px;color:var(--nebel);line-height:1.35}
 .kn{display:flex!important;flex-direction:column;align-items:stretch;gap:2px}.kn .still{font-size:14px;padding:2px 8px}
+.vo{display:inline-flex;align-items:center;gap:6px;background:var(--hoch);border-radius:10px;padding:4px 4px 4px 12px}.vo .still{padding:2px 8px;color:var(--nebel)}

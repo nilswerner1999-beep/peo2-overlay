@@ -19,6 +19,8 @@ module.exports=function(datei){
  for(const p of s.profile)for(const [k,i] of Object.entries(p.ausruestung||{}))if(i?.roh){const n=lies(i.roh);if(n)p.ausruestung[k]=n}
  // Werte, die eine neue Version dazulernt, bekommen das Gewicht der gewaehlten Vorlage
  for(const p of s.profile){const v=VORLAGEN[p.vorlage]||VORLAGEN['Zweihand-Nahkampf'];if(p.gewichte)for(const k of ['raub','manaregen','manaraub','manaKill'])p.gewichte[k]??=v[k]||0}
+ // Ab 1.13: Treffgenauigkeit zaehlt bei Zweihand-Nahkampf nur, wenn du es selbst willst oder „Ich verfehle oft“ ankreuzt
+ for(const p of s.profile)if(!p.ohneTreff){p.ohneTreff=1;if(p.vorlage==='Zweihand-Nahkampf'&&p.gewichte?.genauigkeit===1)p.gewichte.genauigkeit=0}
  const haende=c=>{const n=c.ausruestung.nebenhand;if(n&&U.haendeFrei(n,c))delete c.ausruestung.nebenhand};s.profile.forEach(haende);
  const sichern=()=>{const t=datei+'.neu';fs.writeFileSync(t,JSON.stringify(s));fs.renameSync(t,datei)};
  const char=()=>s.profile[s.aktiv]||s.profile[0];
@@ -61,12 +63,23 @@ module.exports=function(datei){
    const vor=Object.fromEntries(U.bedarf(c).map(b=>[b.k,b.hat]));for(const k of RES)if(w[k]!==undefined)A.spielwert(k,w[k]);for(const b of U.bedarf(c))if(Math.round(b.hat)!==Math.round(vor[b.k]))neu.push(`${W[b.k][0]} ${w[b.k]} %`);sichern();
    const fehlt=['staerke','geschick','intelligenz',...RES].filter(k=>w[k]===undefined).map(k=>W[k][0]);return{neu,fehlt}},
   // Fertigkeiten von der Leiste. Ein nicht erkanntes Feld (z. B. Abklingzeit) behaelt, was dort zuletzt war.
+  baumStand:()=>{const c=char();return[[...c.belegt],B.klasse(c.klasse).start]},
+  // r: Ergebnis aus baumlesen. Grosse Abweichungen nur auf ausdruecklichen Klick uebernehmen, es koennte ein anderer Charakter sein
+  baumGelesen:(r,laut)=>{const c=char(),alt=c.belegt.length;if(!r.belegt.length)return{fehler:r.lose.length?'Der Startpunkt ist nicht im Bild. Zoom im Passivbaum einmal ganz heraus und versuch es nochmal.':'Keine geskillten Punkte gefunden. Stimmt die Klasse im Reiter „Baum“?'};
+   if(!laut&&alt>10&&r.weg.length>Math.max(12,alt*.3))return{fehler:`Der Baum im Spiel passt nicht zu „${c.name}“: ${r.weg.length} Punkte fehlen. Im Reiter „Baum“ auf „Vom Spiel lesen“ klicken, um ihn trotzdem zu übernehmen.`};
+   const da=new Set(r.belegt);c.belegt=r.belegt;c.geplant=c.geplant.filter(i=>!da.has(i));c.baumStufe=c.stufe;c.baumZeit=Date.now();sichern();const p=n=>`${n} Punkt${n===1?'':'e'}`;const t=[r.dazu.length?`${p(r.dazu.length)} neu`:'',r.weg.length?`${p(r.weg.length)} entfernt`:''].filter(Boolean).join(', ');
+   return{ok:t?`Passivbaum: ${t}`:'Passivbaum ist aktuell',neu:[t?`Passivbaum (${t})`:'Passivbaum'].slice(t?0:1)}},
   skillsLesen:ids=>{const c=char(),alt=c.skills||[];const neu=ids.map((x,i)=>x||alt[i]||null);const dazu=neu.filter(x=>x&&!alt.includes(x)).map(x=>SK.VON[x]?.n).filter(Boolean);c.skills=neu;if(dazu.length)sichern();return dazu},
   // Aussehen der angelegten Teile vergleichen (nur bei offenem Inventar)
   bilderPruefen:b=>{const c=char();const r=PL.pruefe(c.bilder||{},Object.fromEntries(Object.entries(b).filter(([k])=>c.ausruestung[k])));c.bilder=r.stand;sichern();return r.neu.map(k=>SLOTNAME[k])},
   platzfelder:()=>PLATZ,
   verwertung:()=>V.uebersicht(exWert),attributRat:()=>AT.rat(char()),
-  verbessern:()=>VB.liste(spieler(),exWert,Object.fromEntries(A.aufwerten().map(x=>[x.slot,x.quote]))),
+  // Was du schon hast, kostet nichts und steht oben
+  verbessern:()=>{const frei=Object.fromEntries(Object.entries(s.vorrat||{}).map(([k,v])=>[k,v.n]));const l=VB.liste(spieler(),exWert,Object.fromEntries(A.aufwerten().map(x=>[x.slot,x.quote])));
+   for(const x of l){if(!x.ids?.length||x.bald)continue;const fehlt=[];for(const i of x.ids)if(frei[i]>0)frei[i]--;else fehlt.push(i);x.hast=!fehlt.length;x.teilweise=fehlt.length&&fehlt.length<x.ids.length;if(fehlt.length<x.ids.length){const k=fehlt.map(exWert);x.kosten=k.some(y=>y===null)?null:k.reduce((a,b)=>a+b,0)}}
+   return l.sort((a,b)=>(b.hast?1:0)-(a.hast?1:0))},
+  vorrat:()=>({liste:Object.entries(s.vorrat||{}).map(([id,v])=>({id,name:T.waehrung[id]||id,...v})).sort((a,b)=>a.name.localeCompare(b.name,'de')),brauch:[...new Set(VB.liste(spieler(),exWert).slice(0,6).flatMap(x=>x.ids||[]))].filter(i=>!(s.vorrat||{})[i]).map(i=>T.waehrung[i]||i)}),
+  vorratWeg:id=>{if(id==='*')s.vorrat={};else delete s.vorrat?.[id];sichern();return true},
   // ---- Kurse
   daten:d=>{if(d&&d.kurse&&d.raten)daten=d;return !!daten},
   kurse,
@@ -84,12 +97,12 @@ module.exports=function(datei){
    return['PoE2-Overlay: Urteil ist falsch','','ITEM',letztes.roh.trim(),'','URTEIL',`Kurz: ${o.kurz?`${o.kurz.t} (${o.kurz.z})`:'–'}`,`Für mich: ${z(o.ich)}`,`Markt: ${z(o.markt)}${o.markt?.p!=null?`\n  intern: ${o.markt.p}`:''}`,`Preis: ${o.preis?`${o.preis.text}. ${o.preis.hinweis||''}`:'–'}`,'','CHARAKTER',`Stufe ${c.stufe}, Vorlage ${c.vorlage}, Attribute ${Object.values(c.attribute).join('/')}`,`Widerstände: ${U.bedarf(c).map(b=>`${b.name} ${Math.round(b.roh)}`).join(', ')}`,`Fertigkeiten: ${SK.liste(c).map(x=>x.n).join(', ')||'–'}`,letztes.slot?`Angelegt: ${[letztes.slot,letztes.slot+'1',letztes.slot+'2'].map(k=>c.ausruestung[k]).filter(Boolean).map(i=>'\n'+i.roh.trim()).join('\n')||'leer'}`:''].join('\n')},
   probleme:()=>{const c=spieler(),l=PR.an(c),liga=daten?.liga||'Conquerors of Wraeclast';const S2=[...new Set([...c.belegt,...c.geplant])],rat=l.length&&c.belegt.length?B.empfehlungen(S2,c.klasse,SK.sicht(c),7,80):[];
    return{max:PR.MAX,alle:Object.entries(PR.LISTE).map(([k,p])=>({k,n:p.n,ik:p.ik,f:p.f,an:l.includes(k)})),
-    genau:l.map(k=>{const p=PR.LISTE[k];return{k,n:p.n,ik:p.ik,f:p.f,stand:PR.stand(k,c),sofort:PR.sofort(k,c),runen:PR.runen(k,c,exWert),
+    genau:l.map(k=>{const p=PR.LISTE[k];return{k,n:p.n,ik:p.ik,f:p.f,stand:PR.stand(k,c),sofort:PR.sofort(k,c),runen:PR.runen(k,c,exWert,i=>(s.vorrat||{})[i]?.n>0),
      plaetze:PR.plaetze(k,c,c.gewichte).map(x=>{const f=x.k==='dps'?[]:[{k:x.k,min:PR.muss(x)}];return{name:SLOTNAME[x.slot],teil:c.ausruestung[x.slot].name,was:x.k==='dps'?'mehr Waffenschaden':`${W[x.k][0]} ab ${f[0].min}${W[x.k][3]?' %':''}`,jetzt:x.k==='dps'?'':x.jetzt?`jetzt ${String(x.jetzt).replace('.',',')}${W[x.k][3]?' %':''}`:'jetzt nichts',...Auf.links(x.slot,c,liga,s.budget,f)}}),
      baum:rat.map(r=>({r,w:r.weg.reduce((a,i)=>a+B.knoten(i,c.klasse).s.reduce((b,z)=>b+PR.baum(z,[k]),0),0)/r.punkte,z:r.n.s.reduce((b,z)=>b+PR.baum(z,[k]),0)})).filter(x=>x.z>=5).sort((a,b)=>b.w-a.w).slice(0,2).map(({r})=>({d:r.n.d,punkte:r.punkte,weg:r.weg}))}})}},
   aufwerten:()=>Auf.liste(spieler(),daten?.liga||'Conquerors of Wraeclast',s.budget),
-  urteile:(text,lage)=>{const it=lies(text);if(!it)return{fehler:'Kein Item erkannt. Maus direkt aufs Item halten und nochmal drücken.'};letztes=it;if(!it.slot)it.boerse=boersenId(it);const platz=platzVon(lage,it);
-   const o={name:it.name,basis:it.basis,klasse:it.klasse,seltenheit:it.seltenheit,ilvl:it.ilvl,links:A.links(it),istTeil:!!it.slot,art:it.art,quest:/Quest/.test(it.seltenheit+it.klasse),gemme:/Gemme/.test(it.seltenheit)&&!/^Ungeschnitten/.test(it.name)?{stark:gemStark(it)}:null,leer:/Normal/.test(it.seltenheit)};
+  urteile:(text,lage)=>{const it=lies(text);if(!it)return{fehler:'Kein Item erkannt. Maus direkt aufs Item halten und nochmal drücken.'};letztes=it;if(!it.slot)it.boerse=boersenId(it);let gemerkt=null;if(it.boerse&&VB.NUTZT.has(it.boerse)){const n=+((it.roh.match(/Stapelgröße: ([\d.]+)/)||[])[1]||'1').replace(/\./g,'');s.vorrat={...s.vorrat,[it.boerse]:{n,zeit:Date.now()}};sichern();gemerkt=n}const platz=platzVon(lage,it);
+   const o={gemerkt,name:it.name,basis:it.basis,klasse:it.klasse,seltenheit:it.seltenheit,ilvl:it.ilvl,links:A.links(it),istTeil:!!it.slot,art:it.art,quest:/Quest/.test(it.seltenheit+it.klasse),gemme:/Gemme/.test(it.seltenheit)&&!/^Ungeschnitten/.test(it.name)?{stark:gemStark(it)}:null,leer:/Normal/.test(it.seltenheit)};
    if(/Einzigartig/.test(it.seltenheit)){const en=T.uniques[it.name]||it.name;const bEn=T.basen[it.basis];const alle=(daten?.uniques||[]).filter(u=>u.n===en);const gl=alle.filter(u=>!!u.c===it.verderbt);const l=gl.length?gl:alle;const treff=l.filter(u=>u.b===bEn);const li=(treff.length?treff:l).sort((a,b)=>a.div-b.div);const spanne=l.map(u=>u.div).sort((a,b)=>a-b);
     // Unbekannte Basis (z. B. runenverstaerkt) und verschiedene Preise: nie den billigsten annehmen
     const unklar=!treff.length&&l.length>0&&(l.length>1&&spanne.at(-1)>spanne[0]*1.5||(bEn&&l[0].b!==bEn)||!bEn&&/[Rr]unen/.test(it.basis));
