@@ -3,6 +3,12 @@ const F=69,G=23,X0=24,Y0=169,TEIL=70,H=35;
 const BREIT=890,HOCH=1015; // dieser Ausschnitt links oben genuegt
 // Feste Plaetze im Waehrungsfach: linke obere Ecke des Symbols
 const FEST={exalted:[51,476],artificers:[771,296],scrap:[681,413],whetstone:[771,413]};
+// Alle Plaetze des Waehrungsfachs (linke obere Ecke des Rahmens). Jeder Platz gehoert immer derselben Waehrung
+const PLATZ={};{const reihe=(y,x,l)=>l.forEach((id,i)=>{if(id)PLATZ[id]=[x[i],y]}),l3=[47,129,211];
+ reihe(203,l3,['transmute','greater-orb-of-transmutation','perfect-orb-of-transmutation']);reihe(293,l3,['aug','greater-orb-of-augmentation','perfect-orb-of-augmentation']);reihe(383,l3,['regal','greater-regal-orb','perfect-regal-orb']);reihe(473,l3,['exalted','greater-exalted-orb','perfect-exalted-orb']);reihe(563,l3,['chaos','greater-chaos-orb','perfect-chaos-orb']);
+ reihe(203,[319,408,500],['alch','vaal','annul']);reihe(293,[319,408,500],['chance','fracturing-orb','divine']);reihe(383,[363,452],['mirror','hinekoras-lock']);reihe(203,[607,688,768],['lesser-jewellers-orb','greater-jewellers-orb','perfect-jewellers-orb']);reihe(293,[768],['artificers']);reihe(410,[588,678,768],['etcher','scrap','whetstone']);reihe(500,[678,768],['bauble','gcp']);reihe(617,[768],['wisdom']);reihe(733,[273,363,453,543],['transmutation-shard','regal-shard','chance-shard','artificers-shard'])}
+// Belegte Plaetze sind blau hinterlegt, leere grau oder golden
+function belegt(c){let n=0,g=0;for(let y=3;y<66;y+=2)for(let x=3;x<66;x+=2){if(x>12&&x<56&&y>12&&y<56)continue;const p=(y*F+x)*3;g++;if(c[p+2]>c[p]+22&&c[p+2]>c[p+1]+22)n++}return n/g>.3}
 const zelle=(px,W,x,y,rgb)=>{const o=new Float32Array(F*F*3),R=rgb?0:2,B=rgb?2:0;for(let j=0;j<F;j++)for(let i=0;i<F;i++){const p=((y+j)*W+x+i)*4,q=(j*F+i)*3;o[q]=px[p+R];o[q+1]=px[p+1];o[q+2]=px[p+B]}return o};
 function gauss(a,s){const r=Math.ceil(3*s),k=[];let z=0;for(let i=-r;i<=r;i++){const v=Math.exp(-i*i/2/s/s);k.push(v);z+=v}const t=new Float32Array(F*F),o=new Float32Array(F*F),g=v=>v<0?0:v>=F?F-1:v;
  for(let y=0;y<F;y++)for(let x=0;x<F;x++){let v=0;for(let i=-r;i<=r;i++)v+=a[y*F+g(x+i)]*k[i+r];t[y*F+x]=v/z}for(let y=0;y<F;y++)for(let x=0;x<F;x++){let v=0;for(let i=-r;i<=r;i++)v+=t[g(y+i)*F+x]*k[i+r];o[y*F+x]=v/z}return o}
@@ -18,12 +24,17 @@ function passung(a,b){const n=H*H;let am=0,bm=0;for(let i=0;i<n;i++){am+=a[i];bm
  for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){let s=0;for(let y=Math.max(0,dy);y<Math.min(H,H+dy);y++)for(let x=Math.max(0,dx);x<Math.min(H,H+dx);x++)s+=a[y*H+x]*b[(y-dy)*H+x-dx];s=(s-n*am*bm)/q;if(s>best)best=s}return best}
 const punkt=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=a[i]*b[i];return s};
 // Zusammenhaengende weisse Teile in der Ecke oben links, von links nach rechts
-function teile(c,b=48,h=30){const an=new Uint8Array(b*h),nr=new Uint8Array(b*h),l=[];for(let y=0;y<h;y++)for(let x=0;x<b;x++){const p=(y*F+x)*3;an[y*b+x]=Math.min(c[p],c[p+1],c[p+2])>205?1:0}
+function teile(c,b=48,h=30,vx=0,vy=0,hell=205){const an=new Uint8Array(b*h),nr=new Uint8Array(b*h),l=[];for(let y=0;y<h;y++)for(let x=0;x<b;x++){const p=((y+vy)*F+x+vx)*3;an[y*b+x]=Math.min(c[p],c[p+1],c[p+2])>hell?1:0}
  for(let p=0;p<b*h;p++){if(!an[p]||nr[p])continue;const q=[p],t={x0:b,x1:0,y0:h,y1:0,px:[]};nr[p]=1;while(q.length){const i=q.pop(),x=i%b,y=i/b|0;t.px.push([x,y]);t.x0=Math.min(t.x0,x);t.x1=Math.max(t.x1,x);t.y0=Math.min(t.y0,y);t.y1=Math.max(t.y1,y);for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=b||Y>=h)continue;const j=Y*b+X;if(an[j]&&!nr[j]){nr[j]=1;q.push(j)}}}l.push(t)}return l.sort((a,b)=>a.x0-b.x0)}
 const bild=t=>{const s=new Set(t.px.map(([x,y])=>(x-t.x0)+','+(y-t.y0)));return s};
 function gleich(a,b){let best=0;for(const [dx,dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){let n=0;for(const p of a){const [x,y]=p.split(',');if(b.has((+x+dx)+','+(+y+dy)))n++}best=Math.max(best,n/(a.size+b.size-n))}return best}
 let D=null;const laden=()=>{if(D)return D;const d=require('../daten/truhe.json'),f=(s,n)=>{const b=Buffer.from(s,'base64'),o=new Float32Array(n);for(let i=0;i<n;i++)o[i]=b.readInt8(i);return o},norm=v=>{let q=0;for(const x of v)q+=x*x;q=Math.sqrt(q)||1;return v.map(x=>x/q)};
- D={stufen:Object.entries(d.stufen).map(([k,v])=>[k,norm(f(v,G*G*3))]),runen:d.runen.map(r=>({...r,z:f(r.z,H*H)})),dinge:Object.entries(d.dinge).map(([k,v])=>[k,norm(f(v,G*G*3))]),ziffern:d.ziffern.map(z=>[z[0],new Set(z[1])])};return D};
+ D={stufen:Object.entries(d.stufen).map(([k,v])=>[k,norm(f(v,G*G*3))]),runen:d.runen.map(r=>({...r,z:f(r.z,H*H)})),dinge:Object.entries(d.dinge).map(([k,v])=>[k,norm(f(v,G*G*3))]),ziffern:d.ziffern.map(z=>[z[0],new Set(z[1])]),gemmen:Object.entries(d.gemmen).map(([k,v])=>[k,norm(f(v,G*G*3))]),roemisch:d.roemisch.map(z=>[z[0],new Set(z[1])])};return D};
+// Roemische Stufe unten rechts auf ungeschnittenen Gemmen, von rechts nach links gelesen
+const ROEM=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
+const glyphen=c=>teile(c,55,22,14,42,190).filter(t=>t.y1-t.y0>=11&&t.y1-t.y0<=16&&t.y0>=3&&t.x1-t.x0<=14);
+function stufe(c){const d=laden(),l=glyphen(c).reverse();let n='',links=null;for(const t of l){if(links===null?t.x1<46:links-t.x1>5)break;const b=bild(t);let w=null;for(const [z,v] of d.roemisch){const g=gleich(b,v);if(!w||g>w[1])w=[z,g]}if(w[1]<.68)return null;n=w[0]+n;links=t.x0}const i=ROEM.indexOf(n);return i>0?i:null}
+function gemme(c){const d=laden(),m=muster(c),s=d.gemmen.map(([k,v])=>[k,punkt(m,v)]).sort((a,b)=>b[1]-a[1]);if(s[0][1]<.9||s[0][1]-s[1][1]<.05)return null;const n=stufe(c);return n?{id:`uncut-${s[0][0]}-gem-${n}`,p:s[0][1]}:{unklar:s[0][1]}}
 function menge(c){const d=laden();let n='',ende=null;for(const t of teile(c)){if(t.y1-t.y0<10||t.y1-t.y0>18||t.x1-t.x0>12||t.y0>12)continue;if(ende===null?t.x0>14:t.x0-ende<1||t.x0-ende>6)continue;const b=bild(t);let w=null;for(const [z,v] of d.ziffern){const g=gleich(b,v);if(!w||g>w[1])w=[z,g]}if(w[1]<.72){if(ende!==null)break;continue}n+=w[0];ende=t.x1}return n?+n:null}
 function rune(c){const d=laden(),m=muster(c);const s=d.stufen.map(([k,v])=>[k,punkt(m,v)]).sort((a,b)=>b[1]-a[1])[0];if(s[1]<.87)return s[1]>.7?{unklar:s[1]}:null;
  const z=zeichen(c,s[0]),l={},eigen=new Set(d.runen.filter(r=>r.stufe===s[0]).map(r=>r.art));for(const r of d.runen){if(eigen.has(r.art)&&r.stufe!==s[0])continue;const p=passung(z,r.z)+(r.stufe===s[0]?.02:0);if(p>(l[r.art]??-1))l[r.art]=p}const e=Object.entries(l).sort((a,b)=>b[1]-a[1]);
@@ -32,9 +43,9 @@ function rune(c){const d=laden(),m=muster(c);const s=d.stufen.map(([k,v])=>[k,pu
 function raster(px,W){const l=(x,y)=>{const p=(y*W+x)*4;return px[p]+px[p+1]+px[p+2]};let gut=0,n=0;for(let k=0;k<=12;k++){for(let j=0;j<12;j++){const y=Y0+34+j*TEIL,x=X0-1+k*TEIL,a=Y0-1+k*TEIL,b=X0+34+j*TEIL;n+=2;const s=Math.max(l(x,y),l(x-1,y),l(x+1,y)),t=Math.max(l(b,a),l(b,a-1),l(b,a+1));if(s>l(x-5,y)+35&&s>l(x+5,y)+35)gut++;if(t>l(b,a-5)+35&&t>l(b,a+5)+35)gut++}}return gut/n}
 function lies(px,W,Hh,rgb){if(W<BREIT||Hh<HOCH)return{fehlt:'klein'};const d=laden(),o={};let unklar=0;
  let fest=0;const da={};for(const [id,[x,y]] of Object.entries(FEST)){const c=zelle(px,W,x,y,rgb),p=punkt(muster(c),d.dinge.find(z=>z[0]===id)[1]);if(p>.55)fest++;const n=p>.8?menge(c):0;/* Zahl nicht lesbar: alten Stand behalten */if(n!==null)da[id]=n}
- if(fest>=3)return{fach:'waehrung',vorrat:da};
+ if(fest>=3){for(const [id,[x,y]] of Object.entries(PLATZ)){const c=zelle(px,W,x,y,rgb);if(!belegt(c)){da[id]=0;continue}const n=menge(zelle(px,W,x+(FEST[id]?4:0),y+(FEST[id]?3:0),rgb))??menge(c);if(n!==null)da[id]=n;else{delete da[id];unklar++}}return{fach:'waehrung',vorrat:da,unklar}}
  const r=raster(px,W);if(r<.4)return{fehlt:'raster',r};
- for(let j=0;j<12;j++)for(let i=0;i<12;i++){const c=zelle(px,W,X0+i*TEIL,Y0+j*TEIL,rgb);const x=rune(c);if(x?.unklar){unklar++;continue}if(x){o[x.id]=(o[x.id]||0)+(menge(c)??1);continue}
+ for(let j=0;j<12;j++)for(let i=0;i<12;i++){const c=zelle(px,W,X0+i*TEIL,Y0+j*TEIL,rgb);const x=gemme(c)||rune(c);if(x?.unklar){unklar++;continue}if(x){o[x.id]=(o[x.id]||0)+(menge(c)??1);continue}
   const m=muster(c);for(const [id,v] of d.dinge)if(punkt(m,v)>.88)o[id]=(o[id]||0)+(menge(c)??1)}
  return{fach:'raster',vorrat:o,unklar,r}}
-module.exports={lies,zelle,muster,zeichen,teile,bild,passung,rune,menge,FEST,BREIT,HOCH,F,G,H,X0,Y0,TEIL};
+module.exports={lies,zelle,muster,zeichen,teile,bild,passung,rune,menge,gemme,glyphen,belegt,FEST,PLATZ,BREIT,HOCH,F,G,H,X0,Y0,TEIL};

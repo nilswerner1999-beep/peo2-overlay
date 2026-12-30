@@ -6,14 +6,14 @@ const C=require('./logik/craft');const V=require('./logik/weiter');const H=requi
 // Lage der Ausruestungsplaetze im Inventar: Abstand vom rechten Rand und von oben, geteilt durch die Bildhoehe
 const PLATZ={waffe:[1770,160,1915,447],nebenhand:[2318,160,2465,447],helm:[2043,145,2190,290],koerper:[2043,302,2190,517],amulett:[2215,285,2293,360],ring1:[1940,370,2018,447],ring2:[2215,370,2293,447],handschuhe:[1872,460,2018,605],stiefel:[2215,460,2363,605],guertel:[2043,530,2190,605]};
 const platzVon=(l,it)=>{if(!l||!it.slot)return null;const x=2551-l.rechts*1432,y=l.oben*1432;const t=Object.entries(PLATZ).find(([,[a,b,c,d]])=>x>=a&&x<=c&&y>=b&&y<=d)?.[0];if(!t)return null;const s=t.replace(/\d/,'');if(it.slot==='waffe'&&it.zweihand&&t==='nebenhand')return'waffe';return s===it.slot?t:null};
-const Auf=require('./logik/aufwerten');const BA=require('./logik/basis');const VB=require('./logik/verbessern');const AT=require('./logik/attribute');const {entscheide,n2}=require('./logik/aktion');const PL=require('./logik/plaetze');const SK=require('./logik/skills');const PR=require('./logik/probleme');
+const Auf=require('./logik/aufwerten');const BA=require('./logik/basis');const VB=require('./logik/verbessern');const AT=require('./logik/attribute');const {entscheide,n2}=require('./logik/aktion');const PL=require('./logik/plaetze');const SK=require('./logik/skills');const PR=require('./logik/probleme');const TB=require('./logik/truhenberater');
 const START=require('./daten/startprofil.json');
 const KAT={Currency:'Währung',Fragments:'Fragmente',Abyss:'Abgrund',UncutGems:'Rohe Gemmen',LineageSupportGems:'Lineage-Gemmen',Essences:'Essenzen',SoulCores:'Seelenkerne',Idols:'Idole',Runes:'Runen',Ritual:'Omen und Ritual',Expedition:'Expedition',Delirium:'Delirium',Breach:'Riss',Verisium:'Verisium',Forgemarks:'Schmiedezeichen'};
 const kopie=x=>JSON.parse(JSON.stringify(x));
 const VORGABE=()=>({profile:[kopie(START)],aktiv:0,favoriten:['divine','exalted','chaos','annul','vaal','regal','alch'],einheit:'exalted',alarme:[],eigene:[],rueck:[],marktFaktor:{},schwellePreis:45,schwelleCraft:30,goldKnapp:true,filterArt:'kampagne',tastePanel:'F3',tasteItem:'F4',deckkraft:95,budget:5,filterAuto:false,modus:'auto',erfahrung:[]});
 
 module.exports=function(datei){
- let s=VORGABE(),daten=null,letztes=null,letzterPlan=null,davor=null,letzteKarte=null;const geprueft=[];const tauschInfo=id=>{const m=Object.fromEntries((daten?.kurse||[]).map(k=>[k.id,k]));const k=m[id],g=m[k?.m];if(!k||!g||id==='exalted')return null;const n=g.div/k.div;return{was:T.waehrung[id]||k.n,gegen:T.waehrung[k.m]||g.n,n:n>=1?n:null,kostet:n<1?1/n:null}};const exWert=id=>{const k=daten?.kurse.find(k=>k.id===id);return k?k.div*daten.raten.exalted:null};
+ let s=VORGABE(),daten=null,letztes=null,letzterPlan=null,davor=null,letzteKarte=null;const geprueft=[];let stumm=false;const tauschInfo=id=>{const m=Object.fromEntries((daten?.kurse||[]).map(k=>[k.id,k]));const k=m[id],g=m[k?.m];if(!k||!g||id==='exalted')return null;const n=g.div/k.div;return{was:T.waehrung[id]||k.n,gegen:T.waehrung[k.m]||g.n,n:n>=1?n:null,kostet:n<1?1/n:null}};const exWert=id=>{const k=daten?.kurse.find(k=>k.id===id);return k?k.div*daten.raten.exalted:null};
  try{const g=JSON.parse(fs.readFileSync(datei,'utf8'));s={...VORGABE(),...g};if(!g.erfahrung)s.erfahrung=(s.rueck||[]).filter(x=>x.p!=null).map(({stufe,p,slot})=>({stufe,p,slot}))}catch(e){if(e.code!=='ENOENT'){try{fs.copyFileSync(datei,datei+'.defekt')}catch{}}}
  // Gespeicherte Teile mit dem aktuellen Leser neu einlesen, damit Updates greifen
  for(const p of s.profile)for(const [k,i] of Object.entries(p.ausruestung||{}))if(i?.roh){const n=lies(i.roh);if(n)p.ausruestung[k]=n}
@@ -24,6 +24,9 @@ module.exports=function(datei){
  const haende=c=>{const n=c.ausruestung.nebenhand;if(n&&U.haendeFrei(n,c))delete c.ausruestung.nebenhand};s.profile.forEach(haende);
  const sichern=()=>{const t=datei+'.neu';fs.writeFileSync(t,JSON.stringify(s));fs.renameSync(t,datei)};
  const char=()=>s.profile[s.aktiv]||s.profile[0];
+ for(const x of s.geprueft||[])if(x?.text&&Date.now()-x.zeit<2592e5)geprueft.push({text:x.text,zeit:x.zeit,sig:null});
+ const merken=()=>{s.geprueft=geprueft.map(({text,zeit})=>({text,zeit}));sichern()};
+ const stand=()=>{const c=char();return[daten?.stand,s.modus,s.aktiv,c.stufe,c.zielAbzug,JSON.stringify(c.gewichte),JSON.stringify(c.skills),JSON.stringify(c.probleme),...Object.values(c.ausruestung).map(i=>i?.roh)].join('|')};
  // Charakter mit den Gewichten, die zu seinen Fertigkeiten passen
  const spieler=()=>{const c=char();return{...c,gewichte:PR.gewichte(c,SK.gewichte(c))}};
  const kampagne=()=>s.modus==='kampagne'||(s.modus!=='maps'&&char().stufe<65);
@@ -78,14 +81,24 @@ module.exports=function(datei){
   verbessern:()=>{const frei=Object.fromEntries(Object.entries(s.vorrat||{}).map(([k,v])=>[k,v.n]));const l=VB.liste(spieler(),exWert,Object.fromEntries(A.aufwerten().map(x=>[x.slot,x.quote])),frei);
    for(const x of l){if(!x.ids?.length)continue;if(x.ids[0]==='scrap'||x.ids[0]==='whetstone'){x.menge=frei[x.ids[0]]||0;continue}const fehlt=[];for(const i of x.ids)if(frei[i]>0)frei[i]--;else fehlt.push(i);x.hast=!fehlt.length;x.teilweise=fehlt.length&&fehlt.length<x.ids.length;if(fehlt.length<x.ids.length){const k=fehlt.map(exWert);x.kosten=k.some(y=>y===null)?null:k.reduce((a,b)=>a+b,0)}}
    return l.sort((a,b)=>(b.hast&&!b.bald?1:0)-(a.hast&&!a.bald?1:0))},
-  vorrat:()=>({erhabene:(s.vorrat||{}).exalted?.n||0,budget:s.budget,liste:Object.entries(s.vorrat||{}).map(([id,v])=>({id,name:T.waehrung[id]||id,nutzt:VB.NUTZT.has(id),teuer:(exWert(id)||0)>=5&&(daten?.kurse.find(k=>k.id===id)?.vol||0)>=5?exWert(id):null,...v})).sort((a,b)=>a.name.localeCompare(b.name,'de')),brauch:[...new Set(VB.liste(spieler(),exWert).slice(0,6).flatMap(x=>x.ids||[]))].filter(i=>!(s.vorrat||{})[i]).map(i=>T.waehrung[i]||i)}),
+  vorrat:()=>({erhabene:(s.vorrat||{}).exalted?.n||0,budget:s.budget,liste:Object.entries(s.vorrat||{}).filter(([id])=>id==='exalted'||VB.NUTZT.has(id)).map(([id,v])=>({id,name:T.waehrung[id]||id,nutzt:VB.NUTZT.has(id),teuer:(exWert(id)||0)>=5&&(daten?.kurse.find(k=>k.id===id)?.vol||0)>=5?exWert(id):null,...v})).sort((a,b)=>a.name.localeCompare(b.name,'de')),brauch:[...new Set(VB.liste(spieler(),exWert).slice(0,6).flatMap(x=>x.ids||[]))].filter(i=>!(s.vorrat||{})[i]).map(i=>T.waehrung[i]||i)}),
   // r: Ergebnis aus truhelesen. Ein Fach mit Runen ersetzt alle bisher gelesenen Runen, das Waehrungsfach seine festen Plaetze
   truheGelesen:r=>{const jetzt=Date.now(),v={...(s.vorrat||{})},l=Object.entries(r.vorrat);const nRune=l.filter(([k])=>/-rune$/.test(k)).length;
-   if(r.fach==='raster'&&!l.length)return{fehler:r.unklar?'Die Runen in diesem Fach erkenne ich nicht sicher. Maus darauf und '+s.tasteItem+' geht immer.':'In diesem Fach ist nichts, was zum Verbessern taugt. Öffne das Fach mit Runen oder das Währungsfach.'};
-   if(nRune>=2)for(const k in v)if(/-rune$/.test(k))delete v[k];for(const [k,n] of l)if(n>0)v[k]={n,zeit:jetzt};else delete v[k];s.vorrat=v;sichern();
-   const st=l.filter(([k])=>/-rune$/.test(k)).reduce((a,[,n])=>a+n,0),t=[st?`${st} Runen`:'',...l.filter(([k,n])=>n>0&&!/-rune$/.test(k)).map(([k,n])=>`${n} ${T.waehrung[k]||k}`)].filter(Boolean);
+   const nGem=l.filter(([k])=>/^uncut-/.test(k)).length;
+   if(r.fach==='raster'&&!l.length)return{fehler:r.unklar?'Die Symbole in diesem Fach erkenne ich nicht sicher. Maus darauf und '+s.tasteItem+' geht immer.':'Vom Bild erkenne ich Währung, Runen und ungeschnittene Gemmen. Für Ausrüstung: Maus aufs Teil und '+s.tasteItem+'.'};
+   if(nRune>=2)for(const k in v)if(/-rune$/.test(k))delete v[k];if(nGem>=2)for(const k in v)if(/^uncut-/.test(k))delete v[k];s.faecher={...s.faecher,...(r.fach==='waehrung'?{waehrung:jetzt}:{}),...(nRune>=2?{runen:jetzt}:{}),...(nGem>=2?{gemmen:jetzt}:{})};for(const [k,n] of l)if(n>0)v[k]={n,zeit:jetzt};else delete v[k];s.vorrat=v;sichern();
+   const za=re=>l.filter(([k])=>re.test(k)).reduce((a,[,n])=>a+n,0),st=za(/-rune$/),ge=za(/^uncut-/),wa=l.filter(([k,n])=>n>0&&!/-rune$|^uncut-/.test(k)).length;const t=[st?`${st} Rune${st===1?'':'n'}`:'',ge?`${ge} ungeschnittene Gemme${ge===1?'':'n'}`:'',wa?`${wa} Währung${wa===1?'':'en'}`:''].filter(Boolean);
    return{ok:`Truhe gelesen: ${t.join(', ')}${r.unklar?`. ${r.unklar} Symbole nicht sicher erkannt`:''}`}},
-  vorratWeg:id=>{if(id==='*')s.vorrat={};else delete s.vorrat?.[id];sichern();return true},
+  vorratWeg:id=>{if(id==='*')s.vorrat={},s.faecher={};else delete s.vorrat?.[id];sichern();return true},
+  // Verkauft: nur die Menge abziehen, die der Berater zum Verkaufen vorgeschlagen hat
+  verkauft:(id,n)=>{const v=s.vorrat?.[id];if(!v)return false;const r=v.n-n;s.vorrat={...s.vorrat};if(r>0)s.vorrat[id]={...v,n:r};else delete s.vorrat[id];sichern();return true},
+  // ---- Truhen-Berater: alles aus der Truhe, dazu die mit F4 geprueften Teile
+  berater:()=>{const c=spieler(),plan=[];for(const x of A.verbessern()){if(x.bald||x.klein)continue;if(x.hast)for(const id of x.ids)plan.push({id,n:1,t:`${x.name}: ${x.wirkung}${id==='artificers'&&x.ids.length>1?' (baut die Fassung ein)':''}`});else if(x.menge)plan.push({id:x.ids[0],n:x.menge,t:`${x.name}: ${x.wirkung}`})}
+   for(const p of PR.an(c))for(const r of PR.runen(p,c,exWert,i=>(s.vorrat||{})[i]?.n>0))if((s.vorrat||{})[r.id]?.n>0&&!plan.some(x=>x.id===r.id))plan.push({id:r.id,n:1,t:`Gegen „${PR.LISTE[p].n}“: ${r.t}`});
+   const v=Object.fromEntries(Object.entries(s.vorrat||{}).map(([k,x])=>[k,x.n]));const o=daten?TB.berate(v,daten.kurse,daten.raten.exalted,plan,c.stufe):{verkaufen:[],benutzen:[],behalten:[],kram:[],sicher:0,unsicher:0};
+   const teile={verkaufen:[],haendler:[],behalten:[]};let wert=0;for(const x of A.gepruefte()){if(!x.kurz||x.preis?.boerse||x.quest)continue;const t=x.kurz.t;if(t==='Angelegt')continue;const e={i:x.i,name:x.name,basis:x.basis,seltenheit:x.seltenheit,klasse:x.klasse,kurz:x.kurz,link:x.links?.[2]?.[1]};
+    if(/^(Verkaufen|Preis prüfen|Vielleicht verkaufen)$/.test(t)){teile.verkaufen.push(e);if(t==='Verkaufen'&&x.preis?.wert&&!x.preis.unsicher)wert+=x.preis.wert}else if(/^(Entzaubern|Zerlegen|Liegen lassen|Normale Gemme)$/.test(t)){if(t==='Liegen lassen'){const h=x.verwerten?.haupt,z=h&&h.text!=='Gold';e.kurz={farbe:'grau',t:z?/^Zerl/.test(h.t)?'Zerlegen':'Entzaubern':'Händler',z:z?h.text:'gegen Gold verkaufen'}}teile.haendler.push(e)}else teile.behalten.push(e)}
+   return{...o,teile,wert,faecher:s.faecher||{},leer:!Object.keys(v).length,alt:preisAlter(),preise:!!daten}},
   // ---- Kurse
   daten:d=>{if(d&&d.kurse&&d.raten)daten=d;return !!daten},
   kurse,
@@ -93,11 +106,13 @@ module.exports=function(datei){
   suchen:()=>({gruppen:S.GRUPPEN,mod:S.MOD,eigene:s.eigene,limit:S.LIMIT}),
   bauSuche:(liste,und)=>S.bau(liste,und),
   // ---- Item
-  // Merkt sich die letzten 40 geprueften Items (nur bis zum Beenden)
-  bewerte:(text,lage)=>{const o=A.urteile(text,lage);letzteKarte=o;if(!o.fehler&&!o.angelegt){const i=geprueft.findIndex(x=>x.text===text);if(i>=0)geprueft.splice(i,1);geprueft.unshift({text,zeit:Date.now(),o});if(geprueft.length>40)geprueft.pop()}return o},
-  gepruefte:()=>geprueft.map((x,i)=>({i,zeit:x.zeit,...x.o})),
+  // Merkt sich die letzten 60 geprueften Items, hoechstens drei Tage lang
+  bewerte:(text,lage)=>{const o=A.urteile(text,lage);letzteKarte=o;if(!o.fehler&&!o.angelegt){const i=geprueft.findIndex(x=>x.text===text);if(i>=0)geprueft.splice(i,1);geprueft.unshift({text,zeit:Date.now(),o,sig:stand()});if(geprueft.length>60)geprueft.pop();merken()}else if(o.angelegt){const i=geprueft.findIndex(x=>x.text===text);if(i>=0){geprueft.splice(i,1);merken()}}return o},
+  // Nach neuen Preisen oder neuer Ausruestung wird neu geurteilt
+  gepruefte:()=>{const g=stand(),l=letztes;stumm=true;try{for(const x of geprueft)if(x.sig!==g){x.o=A.urteile(x.text);x.sig=g}}finally{stumm=false;letztes=l}return geprueft.map((x,i)=>({i,zeit:x.zeit,...x.o}))},
+  gepruefteWeg:i=>{geprueft.splice(i,1);merken();return true},
   nochmal:i=>{if(geprueft[i]){letztes=lies(geprueft[i].text)}return !!geprueft[i]},
-  leeren:()=>{geprueft.length=0;return true},
+  leeren:()=>{geprueft.length=0;merken();return true},
   // Alles, was zum Nachstellen eines Urteils noetig ist. Geht nur in die Zwischenablage.
   bericht:()=>{if(!letzteKarte||!letztes)return'';const o=letzteKarte,c=char();const z=x=>x?[x.titel,...(x.warn||[]),...(x.besser||[]).map(y=>'+ '+(y.t||y)),...(x.schlechter||[]).map(y=>'- '+(y.t||y)),...(x.gut||[]).map(y=>'gut: '+y.t),...(x.schwach||[]).map(y=>'schwach: '+y.t)].join('\n  '):'–';
    return['PoE2-Overlay: Urteil ist falsch','','ITEM',letztes.roh.trim(),'','URTEIL',`Kurz: ${o.kurz?`${o.kurz.t} (${o.kurz.z})`:'–'}`,`Für mich: ${z(o.ich)}`,`Markt: ${z(o.markt)}${o.markt?.p!=null?`\n  intern: ${o.markt.p}`:''}`,`Preis: ${o.preis?`${o.preis.text}. ${o.preis.hinweis||''}`:'–'}`,'','CHARAKTER',`Stufe ${c.stufe}, Vorlage ${c.vorlage}, Attribute ${Object.values(c.attribute).join('/')}`,`Widerstände: ${U.bedarf(c).map(b=>`${b.name} ${Math.round(b.roh)}`).join(', ')}`,`Fertigkeiten: ${SK.liste(c).map(x=>x.n).join(', ')||'–'}`,letztes.slot?`Angelegt: ${[letztes.slot,letztes.slot+'1',letztes.slot+'2'].map(k=>c.ausruestung[k]).filter(Boolean).map(i=>'\n'+i.roh.trim()).join('\n')||'leer'}`:''].join('\n')},
@@ -107,7 +122,7 @@ module.exports=function(datei){
      plaetze:PR.plaetze(k,c,c.gewichte).map(x=>{const f=x.k==='dps'?[]:[{k:x.k,min:PR.muss(x)}];return{name:SLOTNAME[x.slot],teil:c.ausruestung[x.slot].name,was:x.k==='dps'?'mehr Waffenschaden':`${W[x.k][0]} ab ${f[0].min}${W[x.k][3]?' %':''}`,jetzt:x.k==='dps'?'':x.jetzt?`jetzt ${String(x.jetzt).replace('.',',')}${W[x.k][3]?' %':''}`:'jetzt nichts',...Auf.links(x.slot,c,liga,s.budget,f)}}),
      baum:rat.map(r=>({r,w:r.weg.reduce((a,i)=>a+B.knoten(i,c.klasse).s.reduce((b,z)=>b+PR.baum(z,[k]),0),0)/r.punkte,z:r.n.s.reduce((b,z)=>b+PR.baum(z,[k]),0)})).filter(x=>x.z>=5).sort((a,b)=>b.w-a.w).slice(0,2).map(({r})=>({d:r.n.d,punkte:r.punkte,weg:r.weg}))}})}},
   aufwerten:()=>Auf.liste(spieler(),daten?.liga||'Conquerors of Wraeclast',s.budget),
-  urteile:(text,lage)=>{const it=lies(text);if(!it)return{fehler:'Kein Item erkannt. Maus direkt aufs Item halten und nochmal drücken.'};letztes=it;if(!it.slot)it.boerse=boersenId(it);let gemerkt=null;if(it.boerse&&VB.NUTZT.has(it.boerse)){const n=+((it.roh.match(/Stapelgröße: ([\d.]+)/)||[])[1]||'1').replace(/\./g,'');s.vorrat={...s.vorrat,[it.boerse]:{n,zeit:Date.now()}};sichern();gemerkt=n}const platz=platzVon(lage,it);
+  urteile:(text,lage)=>{const it=lies(text);if(!it)return{fehler:'Kein Item erkannt. Maus direkt aufs Item halten und nochmal drücken.'};letztes=it;if(!it.slot)it.boerse=boersenId(it);let gemerkt=null;if(it.boerse&&!stumm){const n=+((it.roh.match(/Stapelgröße: ([\d.]+)/)||[])[1]||'1').replace(/\./g,'');s.vorrat={...s.vorrat,[it.boerse]:{n,zeit:Date.now()}};sichern();gemerkt=n}const platz=platzVon(lage,it);
    const o={gemerkt,name:it.name,basis:it.basis,klasse:it.klasse,seltenheit:it.seltenheit,ilvl:it.ilvl,links:A.links(it),istTeil:!!it.slot,art:it.art,quest:/Quest/.test(it.seltenheit+it.klasse),gemme:/Gemme/.test(it.seltenheit)&&!/^Ungeschnitten/.test(it.name)?{stark:gemStark(it)}:null,leer:/Normal/.test(it.seltenheit)};
    if(/Einzigartig/.test(it.seltenheit)){const en=T.uniques[it.name]||it.name;const bEn=T.basen[it.basis];const alle=(daten?.uniques||[]).filter(u=>u.n===en);const gl=alle.filter(u=>!!u.c===it.verderbt);const l=gl.length?gl:alle;const treff=l.filter(u=>u.b===bEn);const li=(treff.length?treff:l).sort((a,b)=>a.div-b.div);const spanne=l.map(u=>u.div).sort((a,b)=>a-b);
     // Unbekannte Basis (z. B. runenverstaerkt) und verschiedene Preise: nie den billigsten annehmen

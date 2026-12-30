@@ -20,4 +20,4 @@ function liste(char,ex,quoten={},vorrat={}){const da={...vorrat},nimm=r=>{if(da[
  const rang=x=>(x.bald?100:0)+(x.klein?50:0)+(x.k&&x.k!=='leben'?0:x.k==='leben'?10:20)+(x.kosten??3);return aus.sort((a,b)=>rang(a)-rang(b))}
 // Diese Dinge merkt sich das Tool bei F4 als Vorrat
 const NUTZT=new Set(['artificers','scrap','whetstone','etcher',...Object.values(RUNEN).flat().map(x=>x[0]),...EISEN.map(x=>x[0]),'greater-mind-rune','greater-inspiration-rune','greater-body-rune','greater-stone-rune','greater-vision-rune']);
-module.exports={NUTZT,liste,RUNEN};
+module.exports={NUTZT,liste,RUNEN,EISEN};
