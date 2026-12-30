@@ -23,7 +23,7 @@ const GENERISCH={aus:/$^/,r:REGELN['Zweihand-Nahkampf'].r.concat([[/(\d+)% incre
 function wert(id,kl,profil){return knoten(id,kl).s.reduce((a,z)=>a+textWert(z,profil),0)}
 // profil: Name der Vorlage oder {v:Vorlage,p:Schadensprofil aus den Fertigkeiten}
 function textWert(z,profil){const p2=profil?.p||null;const R=REGELN[profil?.v||profil]||GENERISCH;let s=0;
- for(const _ of [1]){if(R.aus.test(z))continue;const so=SK.sonder(z,p2);if(so!==null){s+=so;continue}let f=SK.faktor(z,p2);if(/low life|surrounded|fully broken|stunned/i.test(z))f*=.3;else if(/\b(if|while|when|against|per|recently|during)\b/i.test(z))f*=.45;for(const [m,p] of R.r){const t=z.match(m);if(t){s+=f*p*parseFloat(t[1]);break}}}
+ for(const _ of [1]){s+=require('./probleme').baum(z,profil?.pr);if(R.aus.test(z))continue;const so=SK.sonder(z,p2);if(so!==null){s+=so;continue}let f=SK.faktor(z,p2);if(/low life|surrounded|fully broken|stunned/i.test(z))f*=.3;else if(/\b(if|while|when|against|per|recently|during)\b/i.test(z))f*=.45;for(const [m,p] of R.r){const t=z.match(m);if(t){s+=f*p*parseFloat(t[1]);break}}}
  return s}
 function weg(von,ziel){ // Breitensuche ab der belegten Menge
  const v=new Map();const q=[];for(const a of von){v.set(a,null);q.push(a)}

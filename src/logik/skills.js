@@ -26,7 +26,7 @@ function profil(char){const alle=liste(char);const l=alle.filter(x=>!x.std&&!x.h
  const o={n:l.length,feuer:an(x=>x.el.feuer),kaelte:an(x=>x.el.kaelte),blitz:an(x=>x.el.blitz),blut:an(x=>x.blut),klingen:an(x=>x.klingen),bereit:an(x=>x.bereit),flaeche:an(x=>x.fl),zauber:an(x=>x.zauber),diener:an(x=>x.diener),wucht:an(x=>x.wucht),schrei:alle.some(x=>x.schrei),...Object.fromEntries(['gift','totem','projektil','fluch','gestalt'].map(k=>[k,alle.some(x=>x[k])]))};o.ele=o.feuer+o.kaelte+o.blitz;o.phys=Math.max(0,1-o.ele);return o}
 function gewichte(char){const g=char.gewichte,p=profil(char);if(!p||!g.eleAngriff)return g;return{...g,eleAngriff:Math.round(g.eleAngriff*(.3+2.2*p.ele)*100)/100}}
 // Blick auf den Charakter fuer die Baumbewertung
-const sicht=char=>({v:char.vorlage,p:profil(char)});
+const sicht=char=>({v:char.vorlage,p:profil(char),pr:require('./probleme').an(char)});
 // Zusatzregeln, die nur mit bekannten Fertigkeiten gelten. Ergebnis: Punkte oder null (= normale Regel)
 function sonder(z,p){if(!p||/\bon you\b|\byou are\b|immune|unaffected|while (Bleeding|Shocked|Ignited)/i.test(z))return null;let t;
  if(t=z.match(/(\d+)% (?:increased|more) Magnitude of Bleeding/i))return .8*p.blut*t[1];if(t=z.match(/Bleeding you inflict deals? damage (\d+)% faster/i))return p.blut*t[1];if(t=z.match(/(\d+)% increased Bleeding Duration/i))return .3*p.blut*t[1];

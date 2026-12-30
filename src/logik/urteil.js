@@ -32,17 +32,17 @@ function vergleiche(neu,alt0,slot,char){
  const runeWeg=!!alt0&&alt0.runen.length>neu.fassungen;let alt=alt0;if(runeWeg){const w={...alt0.werte};for(const [k,v] of Object.entries(alt0.runenWerte||{}))w[k]=(w[k]||0)+v;alt={...alt0,werte:w,runenWerte:{}}}
  const g=char.gewichte;const a=alt?punkte(alt.werte,g,slot,char):{sum:0,aus:{}},b=punkte(neu.werte,g,slot,char);
  const prozent=alt?(a.sum>0.2?(b.sum-a.sum)/a.sum*100:b.sum>a.sum?100:0):100;
- const besser=[],schlechter=[],warn=[];const need=Object.fromEntries(bedarf(char).map(x=>[x.k,x]));
+ const besser=[],schlechter=[],warn=[];const PR=require('./probleme');const need=Object.fromEntries(bedarf(char).map(x=>[x.k,x]));
  for(const k of new Set([...Object.keys(neu.werte),...Object.keys(alt?.werte||{})])){
   if(!W[k])continue;const d=(neu.werte[k]||0)-(alt?.werte[k]||0);if(Math.abs(d)<.05)continue;
-  const gewicht=Math.abs((b.aus[k]||0)-(a.aus[k]||0));let t=`${vz(d)}${einheit(k)} ${W[k][0]}`;
-  if(need[k]&&d>0&&need[k].fehlt)t+=` (dir fehlen noch ${rund(need[k].fehlt)} %)`;
-  const fa=faktor(k,slot,char),ha=hauptArt(k,slot,char);if(ha&&g[k])t+=` (bringt dir fast nichts: du lebst von ${W[ha][0]})`;else if(fa>1.05&&g[k])t+=` (mit deinem Baum ca. ${vz(d*fa)})`;if(!g[k])t+=' (nützt deinem Charakter nicht)';
+  const gewicht=Math.abs((b.aus[k]||0)-(a.aus[k]||0));let t=`${vz(d)}${einheit(k)} ${W[k][0]}`;const zs=[];const pb=PR.zu(k,char);if(pb.length&&!(need[k]&&!need[k].fehlt&&d>0))zs.push(d>0?`hilft gegen „${PR.LISTE[pb[0]].n}“`:`verschlimmert „${PR.LISTE[pb[0]].n}“`);
+  if(need[k]&&d>0&&need[k].fehlt)zs.push(`dir fehlen noch ${rund(need[k].fehlt)} %`);
+  const fa=faktor(k,slot,char),ha=hauptArt(k,slot,char);if(ha&&g[k])zs.push(`bringt dir fast nichts: du lebst von ${W[ha][0]}`);else if(fa>1.05&&g[k])zs.push(`mit deinem Baum ca. ${vz(d*fa)}`);if(!g[k])zs.push('nützt deinem Charakter nicht');if(zs.length)t+=` (${zs.join(', ')})`;
   (d>0?besser:schlechter).push({t,gewicht});
  }
  besser.sort((x,y)=>y.gewicht-x.gewicht);schlechter.sort((x,y)=>y.gewicht-x.gewicht);
  // Warnungen
- for(const k of RES){const d=(neu.werte[k]||0)-(alt?.werte[k]||0);const nach=need[k].ziel-need[k].hat-d;if(d<0&&nach>.5){warn.push(`${vz(d)} % ${W[k][0]}, danach fehlen ${rund(nach)} %`);const i=schlechter.findIndex(x=>x.t.endsWith(W[k][0]));if(i>=0)schlechter.splice(i,1)}}
+ for(const k of RES){const d=(neu.werte[k]||0)-(alt?.werte[k]||0);const nach=need[k].ziel-need[k].hat-d;if(d<0&&nach>.5){warn.push(`${vz(d)} % ${W[k][0]}, danach fehlen ${rund(nach)} %`);const i=schlechter.findIndex(x=>x.t.replace(/ \(.*$/,'').endsWith(W[k][0]));if(i>=0)schlechter.splice(i,1)}}
  if(alt?.runen.length)warn.push(runeWeg?`Fund hat ${neu.fassungen?'weniger Fassungen':'keine Fassung'}, du verlierst: ${alt.runen.map(m=>m.text).join(', ')}`:`Rune neu einsetzen: ${alt.runen.map(m=>m.text).join(', ')}`);
  const ohneAlt=k=>(char.attribute?.[k]||0)-(alt0?.werte[k]||0)-(alt0?.runenWerte?.[k]||0);let fehltAttr=0,faelltAus=null;
  const nach={};for(const k of ['staerke','geschick','intelligenz'])nach[k]=(char.attribute?.[k]||0)+(neu.werte[k]||0)+(neu.runenWerte[k]||0)-(alt0?.werte[k]||0)-(alt0?.runenWerte?.[k]||0);

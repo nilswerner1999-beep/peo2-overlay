@@ -19,10 +19,10 @@ function entscheide(o,k){const i=o.ich,m=o.markt,p=o.preis,vw=o.verwerten,A=(far
  if(p?.unsicher)return A('gold','Preis prüfen',p.text);
  if(p&&wert===null)return A('gold','Preis prüfen','Preis unbekannt, nicht entzaubern');
  const vielleicht=m&&o.istTeil&&m.stufe==='vielleicht';
- if(vw&&vw.haupt.v>=(vielleicht?1:k.ab)&&(wert===null||wert<vw.haupt.v*2)&&m?.stufe!=='ja')return A('tuerkis',/^Zerl/.test(vw.haupt.t)?'Zerlegen':'Entzaubern',`bringt ca. ${n2(vw.haupt.v)} Erhabene`);
+ if(vw&&vw.haupt.v>=(vielleicht?1:k.ab)&&(wert===null||wert<vw.haupt.v*2)&&m?.stufe!=='ja')return A('tuerkis',/^Zerl/.test(vw.haupt.t)?'Zerlegen':'Entzaubern',vw.haupt.text);
  if(wert!==null)return wert>=1?A('gold','Verkaufen',p.text):A('grau','Liegen lassen','praktisch unverkäuflich');
  if(o.istTeil&&m){if(m.stufe==='ja')return A('gold','Verkaufen','vorher im Markt den Preis prüfen');if(m.status==='blau'&&!k.kampagne)return A('blau','Craften','erst danach verkaufen');if(vielleicht)return A('goldrand','Vielleicht verkaufen','Versuch für 1 Erhabene Sphäre')}
- if(o.istTeil)return A('grau','Liegen lassen',vw?`Schon im Inventar? ${vw.haupt.t}`:'');
+ if(o.istTeil)return A('grau','Liegen lassen',vw?`Schon im Inventar? ${vw.haupt.t}${/Scherbe|scherbe/.test(vw.haupt.e)?', nur für Scherben':''}`:'');
  // Alles andere: Juwelen, Flaeschchen, Wegsteine, Tafeln, Quest
  if(o.art==='Map')return i?.status==='rot'?A('lila','Vorsicht',i.titel.replace(/^Vorsicht, /,'')):A('lila','Spielen',i?.status==='gelb'?'ein gefährlicher Modifikator':'keine gefährlichen Modifikatoren');
  if(o.art==='Jewel'&&i?.status==='gruen')return A('gruen','Einsetzen','passt zu deinem Charakter');
