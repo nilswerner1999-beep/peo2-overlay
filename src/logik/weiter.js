@@ -4,6 +4,8 @@ const GEFAHR=/durchdringt|schadens als extra|zu allen widerst|weniger wiederh|si
 // Was bringt das Zerlegen oder Entzaubern wirklich? 1 Stueck je 5 % Qualitaet, 1 Handwerkerscherbe je Fassung, Splitter je nach Seltenheit.
 const {ZAUBER}=require('./werte');const qualOrb=it=>it.waffe||it.slot==='waffe'?(ZAUBER.has(it.art)?'etcher':'whetstone'):'scrap';
 const splitter=(ex,orb,s)=>{const a=ex(orb),b=ex(s);const v=Math.min(a===null?Infinity:a/10,b===null?Infinity:b);return Number.isFinite(v)?v:0};
+// Ab diesem Wert in Erhabenen lohnt Zerlegen mehr als Gold. Karte und Filter nutzen dieselbe Grenze.
+const abWert=gold=>gold?.15:.1;
 function verwerte(it,ex,gold){const w=[];if(!it.slot)return{haupt:{t:'Beim Händler verkaufen',e:'Gold',v:0},sonst:[],wert:0};const N=T.waehrung,q=['ring','amulett','guertel'].includes(it.slot)?0:it.qualitaet||0,st=q/5,f=it.fassungen||0;const zahl=x=>x.toLocaleString('de-DE',{maximumFractionDigits:0});
  if(f||q){const n=Math.floor(st),rest=q%5;w.push({t:'Zerlegen an der Werkbank',e:[q?(n?`${zahl(n)}${rest?` bis ${n+1}`:''}× ${N[qualOrb(it)]}`:`vielleicht 1× ${N[qualOrb(it)]}`):'',f?`${f}× ${N['artificers-shard']}`:''].filter(Boolean).join(' + '),v:st*(ex(qualOrb(it))||0)+f*splitter(ex,'artificers','artificers-shard')})}
  if(/Selten/.test(it.seltenheit)){const n=it.prae+it.suf>=6?2:1;w.push({t:'Entzaubern beim Händler',e:`${n}× ${N['regal-shard']}`,v:n*splitter(ex,'regal','regal-shard')})}
@@ -11,7 +13,7 @@ function verwerte(it,ex,gold){const w=[];if(!it.slot)return{haupt:{t:'Beim Händ
  if(/Magisch/.test(it.seltenheit))w.push({t:'Entzaubern beim Händler',e:`1× ${N['transmutation-shard']}`,v:splitter(ex,'transmute','transmutation-shard')});
  w.sort((a,b)=>b.v-a.v);const h={t:'Beim Händler verkaufen',e:'Gold',v:0};const wert=w[0]?.v||0;
  // Gold nur, wenn sonst fast nichts herauskommt
- if(!w.length||wert<(gold?.15:.03))w.unshift(h);else w.push(h);return{haupt:w[0],sonst:w.slice(1),wert}}
+ if(!w.length||wert<abWert(gold))w.unshift(h);else w.push(h);return{haupt:w[0],sonst:w.slice(1),wert}}
 // Uebersicht mit aktuellen Preisen
 function uebersicht(ex){const N=T.waehrung,l=[];const z=(was,gibt,v,wo)=>l.push({was,gibt,v,wo});const W='Werkbank',H='Händler';
  for(const [n,o] of [['Rüstungsteil','scrap'],['Waffe','whetstone'],['Zauberwaffe','etcher']])if(ex(o)!==null)for(const q of [20,10,5])z(`${n} mit ${q} % Qualität`,`${q/5}× ${N[o]}`,q/5*ex(o),W);
@@ -24,4 +26,4 @@ function sonstiges(it,char){const a=it.art,mods=it.mods;const roll=mods.filter(m
  if(a==='Map'){const g=mods.filter(m=>GEFAHR.test(m.text));return{ich:{status:g.length>1?'rot':g.length?'gelb':'gruen',titel:g.length>1?'Vorsicht, gefährliche Modifikatoren':g.length?'Machbar, ein gefährlicher Modifikator':'Gut spielbar',warn:g.map(m=>m.text),besser:[],schlechter:mods.filter(m=>!g.includes(m)).map(m=>({t:m.text}))}}}
  if(a==='TowerAugment')return{markt:{p:null,status:'gelb',titel:'Preis prüfen: Tafeln sind handelbar',gut:mods.map(m=>({t:m.text})),schwach:[]}};
  return{grund:/Gemme/.test(it.seltenheit)?'Gemmen lassen sich nicht nach Modifikatoren bewerten. Für diese gibt es gerade keinen Kurs im Währungsmarkt.':/Quest/.test(it.seltenheit+it.klasse)?'Quest-Item: behalten.':`„${it.klasse}“ kenne ich noch nicht. Schick mir den Itemtext, dann ergänze ich es.`}}
-module.exports={uebersicht,verwerte,sonstiges};
+module.exports={abWert,splitter,uebersicht,verwerte,sonstiges};
