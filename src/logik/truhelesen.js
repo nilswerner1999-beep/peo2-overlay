@@ -32,8 +32,10 @@ let D=null;const laden=()=>{if(D)return D;const d=require('../daten/truhe.json')
  D={stufen:Object.entries(d.stufen).map(([k,v])=>[k,norm(f(v,G*G*3))]),runen:d.runen.map(r=>({...r,z:f(r.z,H*H)})),dinge:Object.entries(d.dinge).map(([k,v])=>[k,norm(f(v,G*G*3))]),ziffern:d.ziffern.map(z=>[z[0],new Set(z[1])]),gemmen:Object.entries(d.gemmen).map(([k,v])=>[k,norm(f(v,G*G*3))]),roemisch:d.roemisch.map(z=>[z[0],new Set(z[1])])};return D};
 // Roemische Stufe unten rechts auf ungeschnittenen Gemmen, von rechts nach links gelesen
 const ROEM=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'];
-const glyphen=c=>teile(c,55,22,14,42,190).filter(t=>t.y1-t.y0>=11&&t.y1-t.y0<=16&&t.y0>=3&&t.x1-t.x0<=14);
-function stufe(c){const d=laden(),l=glyphen(c).reverse();let n='',links=null;for(const t of l){if(links===null?t.x1<46:links-t.x1>5)break;const b=bild(t);let w=null;for(const [z,v] of d.roemisch){const g=gleich(b,v);if(!w||g>w[1])w=[z,g]}if(w[1]<.68)return null;n=w[0]+n;links=t.x0}const i=ROEM.indexOf(n);return i>0?i:null}
+const glyphen=(c,hell=190)=>teile(c,55,22,14,42,hell).filter(t=>t.y1-t.y0>=11&&t.y1-t.y0<=16&&t.y0>=3&&t.x1-t.x0<=14);
+// Klebt ein heller Punkt des Symbols an der Zahl, hilft eine strengere Helligkeit
+const stufe=c=>stufeBei(c,190)??stufeBei(c,212)??stufeBei(c,228);
+function stufeBei(c,hell){const d=laden(),l=glyphen(c,hell).reverse();let n='',links=null;for(const t of l){if(links===null?t.x1<46:links-t.x1>5)break;const b=bild(t);let w=null;for(const [z,v] of d.roemisch){const g=gleich(b,v);if(!w||g>w[1])w=[z,g]}if(w[1]<.68)return null;n=w[0]+n;links=t.x0}const i=ROEM.indexOf(n);return i>0?i:null}
 function gemme(c){const d=laden(),m=muster(c),s=d.gemmen.map(([k,v])=>[k,punkt(m,v)]).sort((a,b)=>b[1]-a[1]);if(s[0][1]<.9||s[0][1]-s[1][1]<.05)return null;const n=stufe(c);return n?{id:`uncut-${s[0][0]}-gem-${n}`,p:s[0][1]}:{unklar:s[0][1]}}
 function menge(c){const d=laden();let n='',ende=null;for(const t of teile(c)){if(t.y1-t.y0<10||t.y1-t.y0>18||t.x1-t.x0>12||t.y0>12)continue;if(ende===null?t.x0>14:t.x0-ende<1||t.x0-ende>6)continue;const b=bild(t);let w=null;for(const [z,v] of d.ziffern){const g=gleich(b,v);if(!w||g>w[1])w=[z,g]}if(w[1]<.72){if(ende!==null)break;continue}n+=w[0];ende=t.x1}return n?+n:null}
 function rune(c){const d=laden(),m=muster(c);const s=d.stufen.map(([k,v])=>[k,punkt(m,v)]).sort((a,b)=>b[1]-a[1])[0];if(s[1]<.87)return s[1]>.7?{unklar:s[1]}:null;
