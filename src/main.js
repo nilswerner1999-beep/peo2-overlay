@@ -73,7 +73,7 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='updatesuchen')return updateSuchen(true);
  if(k==='updaten'){if(!update)return false;await lesen.ende();app.beendet=true;autoUpdater.quitAndInstall(true,true);return true}
  if(k==='hoehe')return karteLegen(a[0]);
- if(k==='oeffnen'){const u=new URL(a[0]);if(u.protocol==='https:'&&['poe2db.tw','www.poe2wiki.net','www.pathofexile.com','duckduckgo.com','poe2.re','github.com'].includes(u.host))shell.openExternal(u.href);return}
+ if(k==='oeffnen'){const u=new URL(a[0]);if(u.protocol==='https:'&&['poe2db.tw','www.poe2wiki.net','www.pathofexile.com','duckduckgo.com','poe2.re','github.com','mobalytics.gg'].includes(u.host))shell.openExternal(u.href);return}
  if(k==='aktualisieren')return P.aktualisieren(true);
  if(k==='zugang')return zugangSetzen(a[0]);
  if(k==='preisstand')return{...prStand,zugang:fs.existsSync(zugangDatei())};

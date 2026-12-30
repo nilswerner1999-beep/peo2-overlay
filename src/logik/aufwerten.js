@@ -10,7 +10,7 @@ function liste(char,liga,budget){const aus=[];
   // Widerstaende zaehlen nur, soweit sie ohne dieses Teil noch fehlen
   const rest=U.bedarf({...char,ausruestung:{...char.ausruestung,[slot]:null}});const g={...char.gewichte};for(const r of rest)if(r.fehlt<=0)g[r.k]=0;
   let jetzt,soll,wunsch=[];
-  if(slot==='waffe'){jetzt=it.kopf.dps||0;soll=dpsZiel(char.stufe);wunsch=[{t:`Mindestens ${Math.round(Math.max(jetzt*1.15,soll))} Schaden pro Sekunde`}]}
+  if(slot==='waffe'){jetzt=it.kopf.dps||0;soll=dpsZiel(char.stufe)*(it.art==='Bow'?.85:1);wunsch=[{t:`Mindestens ${Math.round(Math.max(jetzt*1.15,soll))} Schaden pro Sekunde`}]}
   else{const mods=Object.fromEntries(Object.entries(it.werte).filter(([k])=>!DEF.includes(k)));jetzt=U.punkte(mods,g,slot,char).sum;
    const leer={...it,mods:[],prae:0,suf:0,ilvl:char.stufe,seltenheit:'Selten',verderbt:false,gespiegelt:false};const z=C.ziele(leer,g,true);if(!z)continue;
    const gut=y=>y.key&&!y.lokal&&!DEF.includes(y.key);const w=[...z.P.filter(x=>x.w.some(gut)).slice(0,3),...z.S.filter(x=>x.w.some(gut)).slice(0,3)].filter(x=>x.v>0);soll=w.reduce((a,x)=>a+x.v,0)*.6;
@@ -19,7 +19,7 @@ function liste(char,liga,budget){const aus=[];
   aus.push({slot,name:SLOTNAME[slot],teil:it.name,quote,wunsch:wunsch.map(x=>x.t),...links(slot,char,liga,budget)})}
  return aus.sort((a,b)=>a.quote-b.quote)}
 // Welche Verteidigung traegst du? Danach richtet sich, welche Ruestung ueberhaupt in Frage kommt.
-function verteidigung(char){const s={ruestung:0,ausweichen:0,schild:0};for(const i of Object.values(char.ausruestung))for(const k in s)s[k]+=(i?.kopf?.[k]||0)*(k==='schild'?3:1);return Object.entries(s).sort((a,b)=>b[1]-a[1])[0][0]}
+function verteidigung(char){const s={ruestung:0,ausweichen:0,schild:0};for(const i of Object.values(char.ausruestung))for(const k in s)s[k]+=(i?.kopf?.[k]||0)*(k==='schild'?3:1);if(char.vorlage==='Bogen')s.ausweichen+=1;return Object.entries(s).sort((a,b)=>b[1]-a[1])[0][0]}
 // Bewertete Suche: Die Handelsseite rechnet jeden Fund mit deinen Gewichten durch und stellt den besten nach oben.
 const IMPL=['alleres','feuer','kaelte','blitz','chaos','leben','mana'];
 const proEinheit=(char,slot,it)=>{const g=char.gewichte,o={};const rest=U.bedarf({...char,ausruestung:{...char.ausruestung,[slot]:null}});
@@ -40,7 +40,7 @@ function links(slot,char,liga,budget,muss=[]){const it=char.ausruestung[slot];co
  const und={type:'and',filters:muss.filter(m=>statId(m.k)).map(m=>({id:statId(m.k),value:{min:m.min},disabled:false}))};
  // Andere Teile duerfen durch den Tausch nicht ausfallen: fehlende Attribute muss der Fund mitbringen
  for(const k of ['staerke','geschick','intelligenz']){const brauch=Math.max(0,...Object.entries(char.ausruestung).filter(([s,i])=>i&&s!==slot&&(i.erfordert?.[k]||0)<=(char.attribute[k]||0)).map(([,i])=>i.erfordert?.[k]||0));const fehlt=Math.ceil(brauch-ohne(k));if(fehlt>0)und.filters.push({id:statId(k),value:{min:fehlt},disabled:false})}
- if(slot==='waffe'){const jetzt=it.kopf.dps||0;f.equipment_filters={filters:{dps:{min:Math.ceil(Math.max(jetzt*1.15,dpsZiel(char.stufe),char.gewichte.dps?huerde(it,slot,char)*refIch('dps',slot)/char.gewichte.dps:0))}}};return{link:url([und],{price:'asc'}),billig:null}}
+ if(slot==='waffe'){const jetzt=it.kopf.dps||0;f.equipment_filters={filters:{dps:{min:Math.ceil(Math.max(jetzt*1.15,dpsZiel(char.stufe)*(it.art==='Bow'?.85:1),char.gewichte.dps?huerde(it,slot,char)*refIch('dps',slot)/char.gewichte.dps:0))}}};return{link:url([und],{price:'asc'}),billig:null}}
  if(slot==='stiefel'&&!muss.some(m=>m.k==='tempo')&&char.gewichte.tempo)und.filters.push({id:statId('tempo'),value:{min:Math.max(10,it.werte.tempo||0)},disabled:false});
  let sicher=0;if(['helm','koerper','handschuhe','stiefel'].includes(slot)){const d=verteidigung(char),min=Math.round(Math.max((it.kopf[d]||0)*.75,refVon(d,slot)*Math.pow(Math.min(80,char.stufe)/80,1.3)*.35));f.equipment_filters={filters:{[{ruestung:'ar',ausweichen:'ev',schild:'es'}[d]]:{min}}};sicher=U.punkte({[d]:min},char.gewichte,slot,char).sum}
  const g=gewichtet(it,slot,char,sicher);if(!g.filter.length)return{link:url([und],{price:'asc'}),billig:null};

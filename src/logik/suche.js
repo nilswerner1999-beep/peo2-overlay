@@ -10,21 +10,28 @@ const MOD={
  tempo:['Lauftempo','% erh.hte bewegungsg',20],wille:['Wille','zu wille',30],
  staerke:['Stärke','zu st.rke',20],geschick:['Geschick','zu geschick',20],intelligenz:['Intelligenz','zu intelligenz',20],
  phys:['Phys. Schaden % (Waffe)','% erh.hter physischer',80],angrifftempo:['Angriffstempo','% erh.hte angriffsg',12],seltenheit:['Item-Seltenheit','% erh.hte seltenheit',12],
+ projektil:['Stufe Projektil-Fertigkeiten','zur stufe aller projektil',1],bogen:['Schaden mit Bogen-Fertigkeiten %','% erh.hter schaden mit bogen',15],
  nahkampf:['Stufe Nahkampf-Fertigkeiten','zur stufe aller nahk',1],schild:['Energieschild','zu maximalem energies',40],
 };
 const teil=(k,n)=>ab(n)+(MOD[k][1].startsWith('%')?'':' ')+MOD[k][1];
 function bau(liste,und){const t=liste.map(([k,n])=>teil(k,n));return und?t.map(x=>`"${x}"`).join(' '):`"${t.join('|')}"`}
 const GEFAHR='durchdringt|schadens als extra|haben -\\d+% zu allen|weniger wiederh|sind verflucht|stehlen bei tr';
-const GRUPPEN=[
+// char: Vorlage und offene Widerstaende bestimmen die Buttons
+const KURZ={feuer:['Feuer','feuer'],kaelte:['Kälte','k.lte'],blitz:['Blitz','blitz']};
+function gruppen(char){const bo=char?.vorlage==='Bogen';const l=char?require('./urteil').bedarf(char).filter(x=>KURZ[x.k]&&x.fehlt>0).sort((a,b)=>b.fehlt-a.fehlt).slice(0,2).map(x=>x.k):['blitz','kaelte'];const st=char?.stufe||80,res=st<40?15:25;
+ const luecke=l.length?[[`Meine Lücken: ${l.map(k=>KURZ[k][0]).join(' + ')} ab ${res} %`,`"${ab(res)}% zu (${l.map(k=>KURZ[k][1]).join('|')})w"`]]:[];
+ return[
  {name:'Ausrüstung',b:[
   ['Leben ab 70',bau([['leben',70]])],['Widerstand ab 30 %',`"${ab(30)}% zu (feuer|k.lte|blitz)w"`],
-  ['Meine Lücken: Blitz + Kälte ab 25 %',`"${ab(25)}% zu (k.lte|blitz)w"`],
+  ...luecke,
   ['Stiefel mit Tempo ab 20 %',bau([['tempo',20]])],['Leben UND Widerstand',`"${ab(50)} zu maximalem leben" "${ab(20)}% zu (feuer|k.lte|blitz)w"`],
-  ['Energieschild ab 40',bau([['schild',40]])],['Wille',bau([['wille',20]])],['Starke Waffe',`"${ab(80)}% erh.hter physischer"`],['+ Nahkampf-Stufe',bau([['nahkampf',1]])]]},
+  ['Energieschild ab 40',bau([['schild',40]])],['Wille',bau([['wille',20]])],['Starke Waffe',`"${ab(80)}% erh.hter physischer"`],bo?['+ Projektil-Stufe',bau([['projektil',1]])]:['+ Nahkampf-Stufe',bau([['nahkampf',1]])]]},
+ ...(bo?[{name:'Für deinen Bogen-Build, beim Händler und in der Truhe',b:[['Alles Brauchbare',`"${ab(10)}% erh.hte bewegungsg|f.gt angriffen|schaden mit bogen|aller projektil|${ab(60)}% erh.hter physischer|${ab(st<40?35:60)} zu maximalem leben|${ab(res)}% zu (feuer|k.lte|blitz)w"`],['Stiefel mit Lauftempo',`"${ab(10)}% erh.hte bewegungsg"`],['Bögen: viel Physisch',`"klasse: b.gen" "${ab(60)}% erh.hter physischer"`],['Köcher und Ringe: Schaden zu Angriffen','"f.gt angriffen"'],['Fläschchen: sofort heilen','"sofort angewendet"']]}]:[]),
  {name:'Einzigartige und Währung',b:[['Einzigartige','"seltenheit: einz"'],['Währung','"seltenheit: w.hr"'],['Gemmen','"seltenheit: gem"'],['Seltene Items','"seltenheit: selten"']]},
  {name:'Wegsteine und Tafeln',b:[
   ['Seltenheit ab 30 %',`"gegenstandsseltenheit: \\+?${ab(30)}"`],['Gruppengröße ab 15 %',`"monstergruppengr..e: \\+?${ab(15)}"`],['Seltene Monster ab 20 %',`"seltene monster: \\+?${ab(20)}"`],
   ['Gefährliche',`"${GEFAHR}"`],['Ohne Gefährliche',`"!${GEFAHR}"`],['Tafeln','"tafel|tablet"']]},
- {name:'Basen zum Craften',b:[['Normal, Stufe 80+',`"seltenheit: normal" "gegenstandsstufe: 8\\d"`],['Normal, Stufe 65+',`"seltenheit: normal" "gegenstandsstufe: ${ab(65)}"`],['Normal, Stufe 82+',`"seltenheit: normal" "gegenstandsstufe: 8[2-9]"`],['Außergewöhnlich','"au.ergew.hnlich"'],['Zweihandschwerter','"zweihandschw"']]},
-];
-module.exports={GRUPPEN,MOD,bau,ab,u,LIMIT:250};
+ {name:'Basen zum Craften',b:[['Normal, Stufe 80+',`"seltenheit: normal" "gegenstandsstufe: 8\\d"`],['Normal, Stufe 65+',`"seltenheit: normal" "gegenstandsstufe: ${ab(65)}"`],['Normal, Stufe 82+',`"seltenheit: normal" "gegenstandsstufe: 8[2-9]"`],['Außergewöhnlich','"au.ergew.hnlich"'],bo?['Bögen','"klasse: b.gen"']:['Zweihandschwerter','"zweihandschw"']]},
+]}
+const GRUPPEN=gruppen(null);
+module.exports={gruppen,GRUPPEN,MOD,bau,ab,u,LIMIT:250};

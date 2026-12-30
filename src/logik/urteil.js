@@ -1,6 +1,6 @@
 const C=require('./craft');const P=require('./pool');
 const B=require('./baum');const SW=require('./spielweise');const SK=require('./skills');
-const {W,SLOTNAME,MARKT,RES,refVon,refIch,marktSlot}=require('./werte');
+const {NEBENBEI,W,SLOTNAME,MARKT,RES,refVon,refIch,marktSlot}=require('./werte');
 const rund=(x,n=0)=>{const f=10**n;return Math.round(x*f)/f};
 const vz=x=>(x>0?'+':'−')+Math.abs(rund(x,Math.abs(x)<10?1:0)).toLocaleString('de-DE');
 const einheit=k=>W[k][3]||'';
@@ -57,6 +57,7 @@ function vergleiche(neu,alt0,slot,char){
   if(neu.erfordert[k]>ohneAlt(k)){fehltAttr=Math.max(fehltAttr,neu.erfordert[k]-ohneAlt(k));warn.unshift(`Braucht ${neu.erfordert[k]} ${W[k][0]}, du hast ohne das alte Teil ${ohneAlt(k)}`)}
   for(const [s,it] of Object.entries(char.ausruestung))if(it&&s!==slot&&it.erfordert?.[k]>nach[k]&&it.erfordert[k]<=(char.attribute?.[k]||0)&&(faelltAus??=SLOTNAME[s]))warn.unshift(`${SLOTNAME[s]} fällt aus: braucht ${it.erfordert[k]} ${W[k][0]}, du hättest ${nach[k]}`);
  }
+ if(slot==='stiefel'&&char.vorlage==='Bogen'&&alt?.werte.tempo&&!neu.werte.tempo)warn.unshift('Kein Lauftempo: Für deinen Build sind solche Stiefel ein Rückschritt');
  // Falsche Verteidigungsart?
  if(neu.kopf.schild&&!g.schild&&!neu.kopf.ruestung&&!neu.kopf.ausweichen)warn.push('Reine Energieschild-Basis: davon hast du nichts');
  return{faelltAus,fehltAttr,fehltStufe:Math.max(0,neu.erfordert.stufe-char.stufe),slot,slotName:SLOTNAME[slot],prozent:rund(prozent),alt:alt?.name||null,besser,schlechter,warn};
@@ -72,7 +73,7 @@ function fuerMich(it,char){
  if(!it.slot)return null;const leer=(titel,x={})=>({status:'grau',titel,besser:[],schlechter:[],warn:[],passtNicht:true,...x});
  if(it.unidentifiziert)return leer('Erst identifizieren',{passtNicht:false});
  const h=haendeFrei(it,char);if(h)return leer(h);
- const w=char.ausruestung.waffe;
+ const w=char.ausruestung.waffe;if(it.slot==='waffe'&&!w&&char.vorlage==='Bogen'&&it.art!=='Bow')return leer('Andere Waffenart: du spielst mit dem Bogen');
  if(it.slot==='waffe'&&w&&w.art!==it.art&&!(NAHZWEI.includes(it.art)&&NAHZWEI.includes(w.art))){const d=Math.round(it.kopf.dps||0),e=Math.round(w.kopf?.dps||0);return leer(`Andere Waffenart: du spielst ${w.klasse}`,{warn:d>e&&d?[`Schaden pro Sekunde ${d} statt ${e}, aber Fertigkeiten und Baum passen nicht dazu`]:[]})}
  if(it.slot==='waffe'&&w&&w.art!==it.art){const no=SK.brauchen(char,it.art);if(no)return leer(`Andere Waffenart: ${no.n} braucht ${w.klasse}`)}
  const slots=it.slot==='ring'?['ring1','ring2']:[it.slot];
@@ -89,7 +90,7 @@ function fuerMich(it,char){
 }
 function markt(it,einst={}){
  if(!it.slot)return null;const slot=it.slot,ms=marktSlot(it);const g={...MARKT[ms],...(einst.marktGewichte?.[ms]||{})};const refVon=(k)=>P.refFuer(it,k);
- const ideal=Object.values(g).sort((a,b)=>b-a).slice(0,ms==='waffe'?1:5).reduce((a,b)=>a+b,0);
+ const ideal=Object.entries(g).filter(([k])=>!NEBENBEI.has(k)).map(([,v])=>v).sort((a,b)=>b-a).slice(0,ms==='waffe'?1:5).reduce((a,b)=>a+b,0);
  const gut=[],schwach=[];let s=0;
  for(const [k,v] of Object.entries(it.werte)){if(!W[k])continue;const q=v/refVon(k,slot);if(!g[k]){continue}s+=g[k]*Math.min(1.2,Math.max(0,q));
   const t=`${rund(v,v<10?1:0).toLocaleString('de-DE')}${einheit(k)} ${W[k][0]}: ${rund(q*100)} % vom Spitzenwert`;(q>=.6?gut:schwach).push({t,gewicht:g[k]*q})}

@@ -1,0 +1,37 @@
+// Fertige Builds zum Nachspielen: Was gilt auf deiner Stufe, was fehlt dir noch, welche Punkte kommen als Naechstes?
+const L=[require('../daten/build-blitzpfeil.json')];const VON=Object.fromEntries(L.map(b=>[b.id,b]));
+const T=require('../daten/texte.json');const B=require('./baum');
+const von=char=>VON[char?.build]||null;
+const stufe=(b,st)=>b.stufen.find(x=>st<=x.bis)||b.stufen.at(-1);
+const deB={};for(const [d,e] of Object.entries(T.basen))deB[e]??=d;
+// Punkte dieser Stufe: noch offen (in sinnvoller Reihenfolge), nicht (mehr) im Build, und zu welchem Waffensatz sie gehoeren
+function plan(char,st=char.stufe){const b=von(char);if(!b)return null;const g=b.baeume[stufe(b,st).baum],da=new Set(char.belegt||[]),ziel=new Set(g.p);const satz={};for(const n of [1,2])for(const i of g['s'+n])satz[i]=n;
+ return{offen:g.p.filter(i=>!da.has(i)),zuviel:(char.belegt||[]).filter(i=>!ziel.has(i)),satz,gesamt:g.p.length}}
+const ATT=[['staerke','Stärke'],['geschick','Geschick'],['intelligenz','Intelligenz']];
+const bogen=(b,st)=>({jetzt:[...b.bogen].reverse().find(x=>x.ab<=st)||null,naechster:b.bogen.find(x=>x.ab>st)||null});
+const namen=x=>x.en.map(e=>deB[e]||e).join(' oder ');
+// Was jetzt am meisten bringt, das Dringende zuerst. ziel: Reiter, der dabei hilft
+function tun(char,taste='F3',item='F4'){const b=von(char),st=char.stufe,s=stufe(b,st),n=b.stufen[b.stufen.indexOf(s)+1],a=char.ausruestung||{},l=[];const p=plan(char);const z=(ik,t,x,ziel)=>l.push({ik,t,z:x,ziel});
+ const fehlen=['waffe','nebenhand','helm','koerper','handschuhe','stiefel','guertel','amulett','ring1','ring2'].filter(k=>!a[k]).length;
+ if(fehlen>=5)z('schild','Ausrüstung einlesen',`Inventar im Spiel öffnen, Maus auf ein angelegtes Teil, ${item}. Einmal für jedes Teil. Erst dann stimmt „Anziehen“ oder „Liegen lassen“.`,'charakter');
+ if(!char.belegt?.length)z('baum','Passivbaum einlesen',`Passivbaum im Spiel öffnen und ${taste} drücken. Danach steht hier, welcher Punkt als Nächstes kommt.`,'baum');
+ else{if(p.zuviel.length)z('baum',`${p.zuviel.length} ${p.zuviel.length===1?'Punkt gehört':'Punkte gehören'} nicht zum Build`,'Umlernen kostet nur Gold. Rot markiert im Reiter „Baum“.','baum');if(p.offen.length){const k=B.knoten(p.offen[0],char.klasse);z('baum',`Nächster Punkt: ${(k.d[0]||k.n)}`,`Noch ${p.offen.length} bis der Baum für Stufe ${s.ab} bis ${s.bis} fertig ist.`,'baum')}}
+ if(char.belegt?.length||char.skills?.some(Boolean)){if(char.skills?.some(Boolean)){const f=s.f.filter(x=>x.id&&!x.wille&&!char.skills.includes(x.id)).map(x=>x.n);if(f.length)z('flamme',`Fehlt in deiner Leiste: ${f.join(', ')}`,'Holst du aus einer ungeschnittenen Fertigkeitengemme.')}}
+ const at=(x,wann)=>ATT.map(([k,t],i)=>({t,f:x.attr[i]-(char.attribute?.[k]||0),x:x.attr[i]})).filter(y=>y.f>0).map(y=>`${y.f} ${y.t}`);
+ const jetzt=at(s),bald=n&&n.ab-st<=6?at(n):[];if(jetzt.length)z('person',`Dir fehlt ${jetzt.join(' und ')}`,'So viel brauchen die Unterstützungsgemmen dieser Stufe. Hol es über die Attribut-Punkte im Baum.','baum');else if(bald.length)z('person',`Bis Stufe ${n.ab} brauchst du noch ${bald.join(' und ')}`,'Dann kommen stärkere Unterstützungsgemmen. Hol es über die Attribut-Punkte im Baum oder über Ringe und Amulett.','baum');
+ if(a.stiefel&&!(a.stiefel.werte.tempo>0))z('tempo','Deine Stiefel haben kein Lauftempo','Der Build setzt überall darauf. Schau bei jedem Stufenaufstieg kurz beim Händler vorbei, auch magische reichen.','markt');
+ const bo=bogen(b,st);if(bo.jetzt&&a.waffe&&a.waffe.art==='Bow'&&(a.waffe.erfordert?.stufe||0)<bo.jetzt.ab-2)z('ziel',`Dein Bogen ist zu alt: hol dir ${namen(bo.jetzt)}`,`Ab Gegenstandsstufe ${bo.jetzt.ilvl}. Sphären und Runen lohnen sich genau dafür.`,'markt');else if(bo.naechster)z('ziel',`Nächster großer Bogen ab Stufe ${bo.naechster.ab}: ${namen(bo.naechster)}`,`Gegenstandsstufe ${bo.naechster.ilvl} oder höher. Heb dir Sphären und Runen dafür auf.`);
+ const fl=b.flasche.filter(x=>x<=st).at(-1),fn=b.flasche.find(x=>x>st);z('tropfen',fn?`Fläschchen: neue Größe ab Stufe ${fn}`:'Fläschchen: größte Größe kaufen',`${fl?`Deine sollten schon von Stufe ${fl} sein. `:''}Beim Leben ist „Wiederherstellung wird sofort angewendet“ am besten.`);
+ return l}
+// Alles fuer die Seite „Build“. wahl: Index der Stufe, die angezeigt werden soll
+function seite(char,wahl,taste,item){const b=von(char);if(!b)return null;const s=stufe(b,char.stufe),i=b.stufen.indexOf(s),w=b.stufen[wahl]?+wahl:i,x=b.stufen[w],v=b.stufen[w-1];const p=plan(char,x.ab),da=new Set((char.skills||[]).filter(Boolean));
+ return{name:b.name,autor:b.autor,quelle:b.quelle,danach:b.danach,stand:b.stand,stufen:b.stufen.map(y=>y.bis>=100?`ab ${y.ab}`:`${y.ab}–${y.bis}`),aktuell:i,wahl:w,tun:w===i?tun(char,taste,item):null,attr:x.attr,
+  f:x.f.map(y=>{const a=v?.f.find(q=>q.n===y.n);return{...y,el:EL(y.id),an:da.has(y.id),neu:!!v&&!a,neuU:v&&a?y.u.filter(u=>!a.u.includes(u)):[]}}),weg:v?v.f.filter(y=>!x.f.some(q=>q.n===y.n)).map(y=>y.n):[],
+  punkte:p.offen.length,gesamt:p.gesamt,orbs:b.orbs,spiel:b.spiel.map(y=>({...y,l:y.l?.[0].filter(n=>x.f.some(q=>n.includes(q.n)||/Blitzruten/.test(n))),tausch:y.tausch&&x.ab<28?y.tausch:null})),teile:b.teile,asz:b.aszendenzPunkte,quests:b.quests}}
+// Neues Profil aus einem Build
+function profil(id,VORLAGEN){const b=VON[id];if(!b)return null;const g=b.start;const c={name:b.name,build:b.id,klasse:b.klasse,aszendenz:b.aszendenz,stufe:g.stufe,attribute:{...g.attribute},abzug:g.abzug,zielAbzug:Math.min(60,g.abzug+10),vorlage:b.vorlage,gewichte:{...VORLAGEN[b.vorlage]},schwelle:5,ohneTreff:2,ausruestung:{},belegt:[],geplant:[],
+  // Diese Werte enthalten die Ausruestung schon, die das Tool noch nicht kennt
+  extra:Object.fromEntries(Object.entries(g.wid).map(([k,v])=>[k,v+(k==='chaos'?0:g.abzug)]))};c.geplant=plan(c).offen;return c}
+const EL=id=>{const x=require('./skills').VON[id],e=Object.entries(x?.el||{}).sort((a,b)=>b[1]-a[1])[0]?.[0];return{feuer:'Feuer',kaelte:'Kälte',blitz:'Blitz'}[e]||({IceTippedArrowsPlayer:'Kälte',WindDancerPlayer:'Ausweich'}[id])||'Angriff'};
+const liste=()=>L.map(b=>({id:b.id,name:b.name,kurz:b.kurz,autor:b.autor}));
+module.exports={VON,von,stufe,plan,tun,seite,profil,liste,bogen,namen};

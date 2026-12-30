@@ -20,7 +20,9 @@ function erkenne(bild,start=null){const w=AUS.b+1,I=[0,1,2].map(()=>new Float64A
  b.f=PLAETZE.map(([x,y],i)=>{let t=b.f[i];for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++){const n=beste(x+b.dx+dx,y+b.dy+dy);if(n[0]>t[0])t=n}return t});
  // Mindestens zwei sichere Treffer, sonst war das keine Fertigkeitenleiste
  if(gut(b)<2)return null;return{lage:{dx:b.dx,dy:b.dy},werte:b.f.map(([m])=>Math.round(m*100)),ids:b.f.map(([m,k])=>m>=GRENZE?L[k].id:null)}}
-const liste=char=>[...new Set((char.skills||[]).filter(Boolean))].map(id=>VON[id]).filter(Boolean);
+// Noch nie gelesen, aber ein Build ist gewaehlt: Dann gelten dessen Fertigkeiten
+const ids=char=>{const l=(char.skills||[]).filter(Boolean);if(l.length||!char.build)return l;const BU=require('./build'),b=BU.von(char);return b?BU.stufe(b,char.stufe).f.map(x=>x.id).filter(Boolean):[]};
+const liste=char=>[...new Set(ids(char))].map(id=>VON[id]).filter(Boolean);
 // Anteile deines Schadens, gemittelt ueber alle Angriffe ausser Standardangriff und Hilfsfertigkeiten
 function profil(char){const alle=liste(char);const l=alle.filter(x=>!x.std&&!x.hilf&&!(char.skillsAus||[]).includes(x.id));if(!l.length)return null;const an=f=>l.reduce((a,x)=>a+(f(x)||0),0)/l.length;
  const o={n:l.length,feuer:an(x=>x.el.feuer),kaelte:an(x=>x.el.kaelte),blitz:an(x=>x.el.blitz),blut:an(x=>x.blut),klingen:an(x=>x.klingen),bereit:an(x=>x.bereit),flaeche:an(x=>x.fl),zauber:an(x=>x.zauber),diener:an(x=>x.diener),wucht:an(x=>x.wucht),schrei:alle.some(x=>x.schrei),...Object.fromEntries(['gift','totem','projektil','fluch','gestalt'].map(k=>[k,alle.some(x=>x[k])]))};o.ele=o.feuer+o.kaelte+o.blitz;o.phys=Math.max(0,1-o.ele);return o}
@@ -36,7 +38,7 @@ function faktor(z,p){if(!p)return 1;let f=1;if(/Buried Blade/i.test(z)&&!p.kling
  if(/increased (Melee |Attack )?Physical Damage/i.test(z))f=p.phys;else if(/increased Elemental Damage/i.test(z))f=2.5*p.ele;else{const e=/increased Lightning Damage/i.test(z)?'blitz':/increased Cold Damage/i.test(z)?'kaelte':/increased Fire Damage/i.test(z)?'feuer':null;if(e)f=2.5*p[e]}
  return f}
 const art=x=>{const a=[];const e={feuer:'Feuer',kaelte:'Kälte',blitz:'Blitz'};const s=Object.entries(x.el).filter(([,v])=>v>0);if(x.hilf)return x.diener?'Diener':'Hilfsfertigkeit';for(const [k] of s)a.push(e[k]);if(s.reduce((q,[,v])=>q+v,0)<1&&!x.zauber)a.unshift('Physisch');if(x.blut)a.push('Blutung');return a.join(', ')};
-const passendeVorlage=(char)=>{const p=profil(char);if(!p)return null;const w=char.ausruestung?.waffe;const v=p.zauber>.5?'Zauber':/Two Hand (Sword|Axe|Mace)/.test(w?.art||'')?'Zweihand-Nahkampf':/Bow|Crossbow|Spear|Warstaff/.test(w?.art||'')?'Angriff':null;return v&&v!==char.vorlage&&!(v==='Zauber'&&char.vorlage==='Energieschild')?v:null};
+const passendeVorlage=(char)=>{const p=profil(char);if(!p)return null;const w=char.ausruestung?.waffe;const v=p.zauber>.5?'Zauber':/Two Hand (Sword|Axe|Mace)/.test(w?.art||'')?'Zweihand-Nahkampf':w?.art==='Bow'?'Bogen':/Crossbow|Spear|Warstaff/.test(w?.art||'')?'Angriff':null;return v&&v!==char.vorlage&&!(v==='Zauber'&&char.vorlage==='Energieschild')?v:null};
 const fuerAnzeige=char=>({liste:liste(char).map(x=>({id:x.id,n:x.n,art:x.std?'zählt nicht':art(x),std:!!x.std,aus:(char.skillsAus||[]).includes(x.id)})),profil:profil(char),vorlage:passendeVorlage(char)});
 // Erste Fertigkeit, die mit dieser Waffenart nicht geht, sonst null
 const WART={Warstaff:'Quarterstaff'};

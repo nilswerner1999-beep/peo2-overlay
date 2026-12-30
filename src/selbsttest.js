@@ -2,6 +2,7 @@
 const {BrowserWindow,ipcMain}=require('electron');const fs=require('fs'),path=require('path');
 module.exports=async({app,panel,karte,win,dienst,screen,clipboard,SPIEL})=>{
  const aus=path.resolve('selbsttest');fs.mkdirSync(aus,{recursive:true});const log=[];const ok=(n,b,x='')=>{log.push(`${b?'OK    ':'FEHLER'} ${n} ${x}`);console.log(log.at(-1))};const w=ms=>new Promise(f=>setTimeout(f,ms));
+ dienst.profil('behalten');
  const bild=async(f,n)=>fs.writeFileSync(path.join(aus,n+'.png'),(await f.webContents.capturePage()).toPNG());
  try{
   const proben=JSON.parse(fs.readFileSync(path.join(__dirname,'daten','proben.json'),'utf8'));
@@ -30,7 +31,7 @@ module.exports=async({app,panel,karte,win,dienst,screen,clipboard,SPIEL})=>{
   {const tb=require('electron').nativeImage.createFromPath(path.join(__dirname,'daten','testbaum.jpg')),st=dienst.baumStand()[1],t0=Date.now(),r=await L.baum(tb,[],st);ok('Passivbaum lesen',r.belegt?.length===78&&!r.lose.length,JSON.stringify({n:r.belegt?.length,lose:r.lose?.length,fehlt:r.fehlt,ms:Date.now()-t0}));const k=await L.baum(au,[],st);ok('Ohne Baum keine Punkte',!!k.fehlt,k.fehlt)}
   {const NI=require('electron').nativeImage,b=n=>NI.createFromPath(path.join(__dirname,'daten',n)),summe=o=>Object.values(o||{}).reduce((x,y)=>x+y,0);const r=await L.truhe(b('testtruhe1.jpg'),1440);ok('Runenfach lesen',Object.keys(r.vorrat||{}).length===18&&summe(r.vorrat)===25&&r.vorrat['greater-mind-rune']===2,JSON.stringify(r));
    const w=await L.truhe(b('testtruhe2.jpg'),1440);ok('Währungsfach lesen',w.vorrat?.exalted===56&&w.vorrat.artificers===10&&w.vorrat.whetstone===17&&w.vorrat.transmute===52&&w.vorrat.aug===63&&w.vorrat.regal===32&&w.vorrat.wisdom===46&&w.vorrat['chance-shard']===9&&w.vorrat.divine===0,JSON.stringify(w));const ge=await L.truhe(b('testtruhe3.jpg'),1440);ok('Gemmenfach lesen',summe(ge.vorrat)===33&&ge.vorrat['uncut-skill-gem-13']===1&&ge.vorrat['uncut-spirit-gem-11']===1&&ge.vorrat['uncut-support-gem-4']===2,JSON.stringify(ge));const kl=b('testtruhe1.jpg').resize({width:668,height:761,quality:'best'}),k=await L.truhe(kl,1080);ok('Runenfach bei 1080p: nichts Falsches',Object.keys(k.vorrat||{}).every(i=>r.vorrat[i]),JSON.stringify(k));const n=await L.truhe(au);ok('Ohne Truhe kein Vorrat',!!n.fehlt,n.fehlt)}
-  for(const r of ['kurse','berater','truhe','markt','craft','verwerten','filter','verlauf','auf','probleme','charakter','baum','einst']){await panel.webContents.executeJavaScript(`tab('${r}')`);await w(900);await bild(panel,'panel-'+r)}
+  for(const r of ['kurse','berater','truhe','markt','craft','verwerten','filter','verlauf','auf','probleme','charakter','baum','einst','build']){if(r==='build')dienst.profil('build','blitzpfeil');await panel.webContents.executeJavaScript(`tab('${r}')`);await w(900);await bild(panel,'panel-'+r)}
   win.tasten([0x72]);await w(900);ok('F3 schließt Panel',!panel.isVisible());ok('Fokus zurück im Spiel',win.titel(win.vorne())===SPIEL,win.titel(win.vorne()));
  }catch(e){ok('Ablauf',false,e.stack)}
  fs.writeFileSync(path.join(aus,'ergebnis.txt'),log.join('\n'));app.beendet=true;await require('./lesen').ende();await w(500);app.exit(log.some(l=>l.startsWith('FEHLER'))?1:0)};

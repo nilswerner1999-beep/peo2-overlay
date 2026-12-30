@@ -19,6 +19,9 @@ const REGELN={
   [/\+(\d+) to Strength and Dexterity/i,.9],[/\+(\d+) to Strength/i,.5],[/\+(\d+) to Dexterity/i,.35],[/\+(\d+) to any Attribute/i,.35],[/(\d+)% increased Strength/i,2.5],[/(\d+)% increased (?:Flask|Life) (?:Life )?Recovery/i,.3],
  ]},
 };
+// Bogen mit Elementarschaden: Projektile, Blitz, Tempo. Krit und Lebensraub bringen hier fast nichts
+const OFFB=/shield(?!.*(?:armour|evasion))|\bblock\b|one.?hand|two.?hand|dual wield|spell|minion|companion|melee|crossbow|grenade|totem|\bcurse|\bcast\b|wand|staff|staves|spear|dagger|claw|flail|\bmace|\baxe|sword|unarmed|shapeshift|offering|parr(y|ied)|ballista|trap|sceptre|talisman|banner|allies|invocation|command|warcr|\bslam|poison|bleeding|leech/i;
+REGELN.Bogen={aus:OFFB,r:[[/Penetrates? (\d+)% (?:Lightning|Elemental)/i,1.6],[/(\d+)% increased (?:Projectile|Attack|Elemental|Lightning) Damage/i,1],[/(\d+)% increased Damage with Bow/i,1.05],[/(\d+)% increased (?:chance to Shock|Magnitude of Shock)/i,.5],[/(\d+)% increased (?:Magnitude|Effect) of (?:Ailments|your Mark)/i,.4],[/(\d+)% increased Effect of your Mark/i,.4],[/(\d+)% increased Damage with Herald|Herald Skills deal (\d+)%/i,.5],[/(\d+)% increased Projectile Speed/i,.15],[/(\d+)% increased Critical/i,.1],[/(\d+)% increased (?:Energy Shield|Evasion(?: Rating)? and Energy Shield|Armour and Evasion|Evasion)/i,.45],[/(\d+)% increased Armour/i,.05],[/\+(\d+) to Dexterity/i,.4],[/\+(\d+) to (?:Strength|Intelligence)/i,.35],...REGELN['Zweihand-Nahkampf'].r]};
 const GENERISCH={aus:/$^/,r:REGELN['Zweihand-Nahkampf'].r.concat([[/(\d+)% increased (?:Spell|Projectile|Minion|Energy Shield|maximum Energy Shield)/i,1]])};
 function wert(id,kl,profil){return knoten(id,kl).s.reduce((a,z)=>a+textWert(z,profil),0)}
 // profil: Name der Vorlage oder {v:Vorlage,p:Schadensprofil aus den Fertigkeiten}
@@ -42,5 +45,5 @@ function schwach(belegt,kl,profil,anzahl=4){const S=new Set(belegt),start=klasse
  for(const id of S){const rest=new Set(S);rest.delete(id);const v=new Set([start]),q=[start];while(q.length)for(const o of K[q.pop()].a)if(rest.has(o)&&!v.has(o)){v.add(o);q.push(o)}
   if(v.size-1===rest.size)l.push({id,wert:wert(id,kl,profil),n:knoten(id,kl)})}
  return l.sort((a,b)=>a.wert-b.wert).slice(0,anzahl)}
-function buildDatei(name,belegt,geplant,aszendenz){return JSON.stringify({name,author:'PoE2-Overlay',description:'Aus dem PoE2-Overlay exportiert',ascendancy:aszendenz||undefined,passives:[...belegt.map(id=>K[id]?.i),...geplant.map((id,i)=>K[id]&&({id:K[id].i,additional_text:`Schritt ${i+1}`}))].filter(Boolean)},null,1)}
-module.exports={textWert,K,knoten,klasse,wert,weg,empfehlungen,schwach,buildDatei,klassen:B.klassen};
+function buildDatei(name,belegt,geplant,aszendenz,satz={}){return JSON.stringify({name,author:'PoE2-Overlay',description:'Aus dem PoE2-Overlay exportiert',ascendancy:aszendenz||undefined,passives:[...belegt.map(id=>K[id]?.i),...geplant.map((id,i)=>K[id]&&({id:K[id].i,additional_text:`Schritt ${i+1}${satz[id]?`, Waffensatz ${satz[id]}`:''}`}))].filter(Boolean)},null,1)}
+module.exports={REGELN,textWert,K,knoten,klasse,wert,weg,empfehlungen,schwach,buildDatei,klassen:B.klassen};

@@ -15,10 +15,13 @@ const LISTE={
  betaeubt:{n:'Ich werde ständig betäubt',ik:'blitz',f:'blitz',g:{betaeubung:3},ruest:['greater-stone-rune','+110 Betäubungsschwelle'],baum:[[/(\d+)% increased Stun Threshold/i,.7]]},
  verfehlt:{n:'Ich verfehle oft',ik:'ziel',f:'indigo',g:{genauigkeit:3.5},waffe:['greater-vision-rune','+120 Treffgenauigkeit'],baum:[[/(\d+)% increased (?:Melee )?Accuracy/i,.9]]},
 };
+// Mit dem Bogen zaehlen andere Werte. Raub gibt es nur vom physischen Schaden, davon hat ein Elementar-Bogen kaum etwas
+const fern=char=>char?.vorlage==='Bogen';
+const G=(p,char)=>{const g=LISTE[p].g;if(!fern(char))return g;const {nahkampfStufe,raub,manaraub,...r}=g;return nahkampfStufe?{...r,flachPhys:3,flachEle:5,projektilStufe:6,krit:.1,kritSchaden:.1}:r};
 const an=char=>(char?.probleme||[]).filter(k=>LISTE[k]).slice(0,MAX);
-function gewichte(char,g){const l=an(char);if(!l.length)return g;const o={...g};for(const p of l)for(const [k,v] of Object.entries(LISTE[p].g))o[k]=Math.max(v,(o[k]||0)*1.5);return o}
+function gewichte(char,g){const l=an(char);if(!l.length)return g;const o={...g};for(const p of l)for(const [k,v] of Object.entries(G(p,char)))o[k]=Math.max(v,(o[k]||0)*1.5);return o}
 // Welche angekreuzten Probleme betrifft dieser Wert?
-const zu=(k,char)=>an(char).filter(p=>LISTE[p].g[k]&&!(p==='schaden'&&['krit','kritSchaden','flachEle'].includes(k)));
+const zu=(k,char)=>an(char).filter(p=>G(p,char)[k]&&!(p==='schaden'&&(['krit','kritSchaden'].includes(k)||k==='flachEle'&&!fern(char))));
 // Zusatzpunkte fuer eine Zeile im Passivbaum
 // Bedingte Wirkungen zaehlen wie im uebrigen Baum nur zum Teil
 const bedingt=z=>/channelling|allies|spells|curses|totems|minions/i.test(z)?0:/low life|surrounded|fully broken|stunned|immobili/i.test(z)?.2:/\b(if|while|when|against|per|recently|during)\b/i.test(z)?.45:1;
@@ -27,11 +30,11 @@ const zahl=x=>(Math.round(x*10)/10).toLocaleString('de-DE');const eh=k=>W[k][3]?
 const hat=(it,k)=>(it?.werte?.[k]||0)+(it?.runenWerte?.[k]||0);
 const teile=char=>Object.entries(char.ausruestung||{}).filter(([,i])=>i?.slot);
 // Was gibt deine Ausruestung schon her, und von welchem Teil kommt es?
-function stand(p,char){return Object.keys(LISTE[p].g).filter(k=>!['dps','ruestung','lebenProz','krit','kritSchaden','flachEle'].includes(k)&&!RES.includes(k)).map(k=>{const l=teile(char).filter(([,i])=>hat(i,k)>0);return{k,n:W[k][0],w:zahl(l.reduce((a,[,i])=>a+hat(i,k),0))+eh(k),von:l.map(([s])=>SLOTNAME[s]).join(', '),summe:l.length}})}
+function stand(p,char){return Object.keys(G(p,char)).filter(k=>!['dps','ruestung','lebenProz','krit','kritSchaden','flachEle'].includes(k)&&!RES.includes(k)).map(k=>{const l=teile(char).filter(([,i])=>hat(i,k)>0);return{k,n:W[k][0],w:zahl(l.reduce((a,[,i])=>a+hat(i,k),0))+eh(k),von:l.map(([s])=>SLOTNAME[s]).join(', '),summe:l.length}})}
 // Welche Plaetze koennen das Problem loesen? Verglichen mit dem, was auf deiner Stufe moeglich ist
 function plaetze(p,char,g){const aus=[];
  if(p==='schaden'&&char.ausruestung.waffe)aus.push({slot:'waffe',k:'dps',gewinn:99});
- for(const [slot,it] of teile(char)){if(it.slot==='waffe')continue;const l=[];for(const k of Object.keys(LISTE[p].g)){if(['dps','ruestung'].includes(k))continue;let max=P.besterWert({...it,ilvl:char.stufe},k);if(!max)continue;const jetzt=it.werte?.[k]||0;let luecke=1;if(RES.includes(k)){const rest=teile(char).filter(([s])=>s!==slot).reduce((a,[,i])=>a+hat(i,k),0)+(char.extra?.[k]||0);const f=75+(k==='chaos'?0:char.zielAbzug)-rest;if(f<=5)continue;max=Math.min(max,f)}
+ for(const [slot,it] of teile(char)){if(it.slot==='waffe')continue;const l=[];for(const k of Object.keys(G(p,char))){if(['dps','ruestung'].includes(k))continue;let max=P.besterWert({...it,ilvl:char.stufe},k);if(!max)continue;const jetzt=it.werte?.[k]||0;let luecke=1;if(RES.includes(k)){const rest=teile(char).filter(([s])=>s!==slot).reduce((a,[,i])=>a+hat(i,k),0)+(char.extra?.[k]||0);const f=75+(k==='chaos'?0:char.zielAbzug)-rest;if(f<=5)continue;max=Math.min(max,f)}
    if(jetzt>=max*.6)continue;l.push({slot,k,jetzt,max,gewinn:g[k]*(max-jetzt)/refIch(k,slot)*luecke})}
   l.sort((a,b)=>b.gewinn-a.gewinn);if(l[0])aus.push({...l[0],weitere:l.slice(1,3)})}
  aus.sort((a,b)=>b.gewinn-a.gewinn);const ring=aus.find(x=>/^ring/.test(x.slot));return aus.filter(x=>!/^ring/.test(x.slot)||x===ring).slice(0,3)}
@@ -39,7 +42,7 @@ function plaetze(p,char,g){const aus=[];
 const muss=x=>x.k==='tempo'?Math.max(10,Math.floor(Math.max(x.max*.75,x.jetzt+5)/5)*5):Math.max(1,Math.floor(Math.max(x.max*.5,x.jetzt*1.2)));
 const name=id=>T.waehrung[id]||id;
 function runen(p,char,ex,habe=()=>false){const L=LISTE[p],aus=[];if(char.stufe<30)return aus;const kosten=l=>{l=l.filter(i=>!habe(i));if(!l.length)return', hast du schon';const s=l.map(ex);return s.some(x=>x===null)?'':`, ca. ${zahl(s.reduce((a,b)=>a+b,0))} Erhabene`};
- const w=char.ausruestung.waffe;if(L.waffe&&w?.waffe&&!w.verderbt&&!w.gespiegelt&&w.fassungen){const [id,t]=L.waffe;const schon=w.runen.some(r=>L.g[r.key]||/Mana|Leben|Treffgen/.test(r.text)&&new RegExp({mana:'Mana',heilung:'Leben',verfehlt:'Treffgen'}[p]||'^$').test(r.text));
+ const w=char.ausruestung.waffe;if(L.waffe&&!(fern(char)&&p!=='verfehlt')&&w?.waffe&&!w.verderbt&&!w.gespiegelt&&w.fassungen){const [id,t]=L.waffe;const schon=w.runen.some(r=>L.g[r.key]||/Mana|Leben|Treffgen/.test(r.text)&&new RegExp({mana:'Mana',heilung:'Leben',verfehlt:'Treffgen'}[p]||'^$').test(r.text));
   if(!schon){const frei=w.fassungen>BA.belegt(w);const m=t=>{const v=[...t.matchAll(/\d+(?:[.,]\d+)?/g)].map(x=>+x[0].replace(',','.'));return v.reduce((a,b)=>a+b,0)/Math.max(1,v.length)};const alt=frei?null:[...w.runen].sort((a,b)=>m(a.text)-m(b.text))[0];
    aus.push({id,t:`${name(id)} in die Waffe: ${t}`,z:`${frei?'Freie Fassung':`Ersetzt „${alt.text}“, die alte Rune ist dann weg`}${kosten([id])}`})}}
  if(L.ruest){const [id,t]=L.ruest;const l=teile(char).filter(([,i])=>['helm','koerper','handschuhe','stiefel'].includes(i.slot)&&!i.verderbt&&!i.gespiegelt).map(([s,i])=>({s,i,frei:i.fassungen-BA.belegt(i),neu:BA.fassMax(i)-i.fassungen})).filter(x=>x.frei>0||x.neu>0).sort((a,b)=>b.frei-a.frei)[0];const eng=RES.some(k=>k!=='chaos'&&teile(char).reduce((a,[,i])=>a+hat(i,k),0)+(char.extra?.[k]||0)<50+(char.zielAbzug||0));
@@ -49,10 +52,10 @@ function runen(p,char,ex,habe=()=>false){const L=LISTE[p],aus=[];if(char.stufe<3
 function sofort(p,char){const a=char.ausruestung||{},l=[],z=(t,x='')=>l.push({t,z:x});const h=k=>teile(char).filter(([,i])=>hat(i,k)>0).sort((x,y)=>hat(y[1],k)-hat(x[1],k));
  if(p==='mana'){const r=h('manaregen');if(r[0])z(`${a[r[0][0]].name} (${SLOTNAME[r[0][0]]}) nicht ersatzlos ablegen`,`Von dort kommen ${zahl(hat(r[0][1],'manaregen'))} % Manaregeneration`);z('Eine Unterstützungsgemme testweise herausnehmen','Viele erhöhen die Manakosten. Fang bei der Fertigkeit an, die du am häufigsten drückst');z('Das höchste Manafläschchen nehmen, das du tragen kannst','Höhere Basis füllt mehr Mana auf')}
  if(p==='lauf'){const s=a.stiefel;if(s){const m=P.besterWert({...s,ilvl:char.stufe},'tempo'),j=hat(s,'tempo');if(m&&j<m)z(j?`Deine Stiefel geben nur ${j} % Lauftempo`:'Deine Stiefel geben gar kein Lauftempo',`Auf deiner Stufe sind bis ${m} % möglich. Das ist fast immer der größte Hebel`)}z('Zwischen Kämpfen sprinten','Ausweichrolle gedrückt halten')}
- if(p==='angriff'&&a.waffe){z('Die Waffe bestimmt das Grundtempo','Schau beim nächsten Schwert auf „Angriffe pro Sekunde“, nicht nur auf den Schaden');if(!hat(a.handschuhe,'angrifftempo'))z('Deine Handschuhe geben kein Angriffstempo','Neben der Waffe ist das der beste Platz dafür')}
- if(p==='schaden'&&a.waffe)z(`Deine Waffe hat ${Math.round(a.waffe.kopf.dps||0)} Schaden pro Sekunde`,'Beim Nahkampf hängt fast der ganze Schaden daran. Zuerst die Waffe, dann der Rest');
+ if(p==='angriff'&&a.waffe){z('Die Waffe bestimmt das Grundtempo',`Schau beim nächsten ${fern(char)?'Bogen':'Schwert'} auf „Angriffe pro Sekunde“, nicht nur auf den Schaden`);if(!hat(a.handschuhe,'angrifftempo'))z('Deine Handschuhe geben kein Angriffstempo','Neben der Waffe ist das der beste Platz dafür')}
+ if(p==='schaden'&&a.waffe)z(`Deine Waffe hat ${Math.round(a.waffe.kopf.dps||0)} Schaden pro Sekunde`,`${fern(char)?'Beim Bogen':'Beim Nahkampf'} hängt fast der ganze Schaden daran. Zuerst die Waffe, dann der Rest`);
  if(p==='treffer'){const o=teile(char).filter(([,i])=>i.slot!=='waffe'&&!hat(i,'leben')).map(([s])=>SLOTNAME[s]);if(o.length)z(`Kein Leben auf: ${o.join(', ')}`,'Diese Teile zuerst ersetzen')}
- if(p==='heilung'){if(!h('raub').length)z('Du hast keinen Lebensraub auf der Ausrüstung','Den gibt es auf Ringen, Handschuhen und Waffen');z('Das höchste Lebensfläschchen nehmen, das du tragen kannst','')}
+ if(p==='heilung'){if(!fern(char)&&!h('raub').length)z('Du hast keinen Lebensraub auf der Ausrüstung','Den gibt es auf Ringen, Handschuhen und Waffen');z('Das höchste Lebensfläschchen nehmen, das du tragen kannst','')}
  if(p==='element'||p==='chaos'){const U=require('./urteil');const b=U.bedarf(char).filter(x=>x.fehlt>0&&(p==='chaos')===(x.k==='chaos')).sort((x,y)=>y.fehlt-x.fehlt);if(b[0])z(`${b[0].name}: ${Math.round(b[0].jetzt)} %, dir fehlen ${Math.round(b[0].fehlt)} %`,p==='chaos'?'In der Kampagne reicht oft weniger, in Maps wird es wichtig':'Damit anfangen. Runen dafür stehen unter „Aufwerten“');else z('Hier fehlt dir nichts','Dann sind eher Leben oder Rüstung das Problem')}
  if(p==='betaeubt')z('Mehr Leben hilft mit','Die Betäubungsschwelle richtet sich nach deinem maximalen Leben');
  if(p==='verfehlt'){const T2=require('./treffer'),q=Math.round(T2.chance(char)*100);z(`Errechnete Trefferchance: ${q} %`,q>=98?'Daran liegt es kaum. Verfehlst du trotzdem, steht der Gegner meist zu weit weg: Mit Abstand sinkt die Trefferchance':`Nötig sind bei deiner Stufe etwa ${Math.round(1.2*1.2*T2.AUSW[Math.min(99,char.stufe-1)]/.871)} Treffgenauigkeit, du hast ${Math.round(T2.wert(char))}. Geschick erhöht sie auch`)}
