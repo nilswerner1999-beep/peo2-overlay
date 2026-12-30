@@ -2,7 +2,7 @@
 
 Ruhiges Ingame-Panel für Path of Exile 2 (deutscher Client).
 
-- **F3** Panel: Kurse, Truhen-Berater und Suche, Charakter, Baum, Einstellungen
+- **F3** Panel: Kurse, Truhen-Berater und Suche, Marktsuche zum Ankreuzen, Charakter, Baum, Einstellungen
 - **F4** Item unter der Maus bewerten: für mich, für den Markt und was man sonst damit tut. Auf ein angelegtes Teil im Inventar gedrückt, aktualisiert es deine Ausrüstung
 - **Craften**: Schritt-für-Schritt-Plan mit Kosten und Trefferchance
 - **Aufwerten**: welches Teil sich zu ersetzen lohnt, mit fertiger Trade-Suche

@@ -6,7 +6,7 @@ const C=require('./logik/craft');const V=require('./logik/weiter');const H=requi
 // Lage der Ausruestungsplaetze im Inventar: Abstand vom rechten Rand und von oben, geteilt durch die Bildhoehe
 const PLATZ={waffe:[1770,160,1915,447],nebenhand:[2318,160,2465,447],helm:[2043,145,2190,290],koerper:[2043,302,2190,517],amulett:[2215,285,2293,360],ring1:[1940,370,2018,447],ring2:[2215,370,2293,447],handschuhe:[1872,460,2018,605],stiefel:[2215,460,2363,605],guertel:[2043,530,2190,605]};
 const platzVon=(l,it)=>{if(!l||!it.slot)return null;const x=2551-l.rechts*1432,y=l.oben*1432;const t=Object.entries(PLATZ).find(([,[a,b,c,d]])=>x>=a&&x<=c&&y>=b&&y<=d)?.[0];if(!t)return null;const s=t.replace(/\d/,'');if(it.slot==='waffe'&&it.zweihand&&t==='nebenhand')return'waffe';return s===it.slot?t:null};
-const Auf=require('./logik/aufwerten');const BA=require('./logik/basis');const VB=require('./logik/verbessern');const AT=require('./logik/attribute');const {entscheide,n2}=require('./logik/aktion');const PL=require('./logik/plaetze');const SK=require('./logik/skills');const PR=require('./logik/probleme');const TB=require('./logik/truhenberater');
+const Auf=require('./logik/aufwerten');const BA=require('./logik/basis');const VB=require('./logik/verbessern');const AT=require('./logik/attribute');const {entscheide,n2}=require('./logik/aktion');const PL=require('./logik/plaetze');const SK=require('./logik/skills');const PR=require('./logik/probleme');const TB=require('./logik/truhenberater');const MA=require('./logik/markt');
 const START=require('./daten/startprofil.json');
 const KAT={Currency:'Währung',Fragments:'Fragmente',Abyss:'Abgrund',UncutGems:'Rohe Gemmen',LineageSupportGems:'Lineage-Gemmen',Essences:'Essenzen',SoulCores:'Seelenkerne',Idols:'Idole',Runes:'Runen',Ritual:'Omen und Ritual',Expedition:'Expedition',Delirium:'Delirium',Breach:'Riss',Verisium:'Verisium',Forgemarks:'Schmiedezeichen'};
 const kopie=x=>JSON.parse(JSON.stringify(x));
@@ -53,7 +53,7 @@ module.exports=function(datei){
  const A={
   // ---- Zustand
   zustand:()=>({s:{...s,erfahrung:s.erfahrung.length,profile:s.profile.map(p=>p.name),rueck:s.rueck.length},char:char(),bedarf:U.bedarf(char()),W,SLOTS,SLOTNAME,vorlagen:Object.keys(VORLAGEN),RES,klassen:B.klassen.map(k=>({n:k.n,asz:k.asz})),stand:daten?.stand,liga:daten?.liga,ggg:daten?.ggg,raten:daten?.raten,alarme:alarme(),vorschlaege:A.vorschlaege(),kampagne:kampagne(),skills:SK.fuerAnzeige(char()),wirkt:SK.gewichte(char()),geaendert:Object.entries(char().bilder||{}).filter(([k,b])=>b.neu&&char().ausruestung[k]).map(([k])=>k)}),
-  setze:(k,v)=>{if(!['favoriten','einheit','alarme','eigene','schwellePreis','schwelleCraft','goldKnapp','filterArt','tastePanel','tasteItem','deckkraft','budget','filterAuto','panelPos','modus'].includes(k))throw new Error('unbekannt');s[k]=v;sichern();return true},
+  setze:(k,v)=>{if(!['favoriten','einheit','alarme','eigene','schwellePreis','schwelleCraft','goldKnapp','filterArt','tastePanel','tasteItem','deckkraft','budget','filterAuto','panelPos','modus','marktWahl','marktSuchen'].includes(k))throw new Error('unbekannt');s[k]=v;sichern();return true},
   charSetze:(aend)=>{const c=char();for(const [k,v] of Object.entries(aend))if(['name','klasse','aszendenz','stufe','attribute','abzug','zielAbzug','extra','gewichte','schwelle','belegt','geplant','skillsAus','probleme'].includes(k))c[k]=v;if(aend.vorlage&&VORLAGEN[aend.vorlage]){c.vorlage=aend.vorlage;c.gewichte={...VORLAGEN[aend.vorlage]}}if(aend.belegt||aend.klasse)c.baumStufe=c.stufe;if(aend.klasse){c.belegt=[];c.geplant=[]}sichern();return A.zustand()},
   profil:(akt,arg)=>{if(akt==='waehle')s.aktiv=arg;if(akt==='neu'){s.profile.push({...kopie(START),name:arg||'Neuer Charakter',ausruestung:{},belegt:[],geplant:[],stufe:1,attribute:{staerke:0,geschick:0,intelligenz:0},abzug:0});s.aktiv=s.profile.length-1}if(akt==='weg'&&s.profile.length>1){s.profile.splice(s.aktiv,1);s.aktiv=0}sichern();return A.zustand()},
   // Werte aus dem Charakterfenster. extra = alles, was nicht von der Ausruestung kommt.
@@ -99,6 +99,11 @@ module.exports=function(datei){
    const teile={verkaufen:[],haendler:[],behalten:[]};let wert=0;for(const x of A.gepruefte()){if(!x.kurz||x.preis?.boerse||x.quest)continue;const t=x.kurz.t;if(t==='Angelegt')continue;const e={i:x.i,name:x.name,basis:x.basis,seltenheit:x.seltenheit,klasse:x.klasse,kurz:x.kurz,link:x.links?.[2]?.[1]};
     if(/^(Verkaufen|Preis prüfen|Vielleicht verkaufen)$/.test(t)){teile.verkaufen.push(e);if(t==='Verkaufen'&&x.preis?.wert&&!x.preis.unsicher)wert+=x.preis.wert}else if(/^(Entzaubern|Zerlegen|Liegen lassen|Normale Gemme)$/.test(t)){if(t==='Liegen lassen'){const h=x.verwerten?.haupt,z=h&&h.text!=='Gold';e.kurz={farbe:'grau',t:z?/^Zerl/.test(h.t)?'Zerlegen':'Entzaubern':'Händler',z:z?h.text:'gegen Gold verkaufen'}}teile.haendler.push(e)}else teile.behalten.push(e)}
    return{...o,teile,wert,faecher:s.faecher||{},leer:!Object.keys(v).length,alt:preisAlter(),preise:!!daten}},
+  // ---- Marktsuche zum Ankreuzen
+  marktArten:()=>({teile:MA.TEILE.map(x=>x.slice(0,2)),waffen:MA.WAFFEN,neben:MA.NEBEN,meine:Object.entries(MA.TYP).find(([,a])=>a===char().ausruestung.waffe?.art)?.[0]||null}),
+  marktFelder:typ=>MA.felder(typ,spieler()),
+  marktFehlt:typ=>MA.fehlt(typ,spieler()),
+  marktLink:w=>({link:MA.link(w,spieler(),daten?.liga||'Conquerors of Wraeclast',daten?.raten.exalted),hinweise:MA.pruefe(w,spieler())}),
   // ---- Kurse
   daten:d=>{if(d&&d.kurse&&d.raten)daten=d;return !!daten},
   kurse,
