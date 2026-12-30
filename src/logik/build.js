@@ -9,6 +9,17 @@ function plan(char,st=char.stufe){const b=von(char);if(!b)return null;const g=b.
  return{offen:g.p.filter(i=>!da.has(i)),zuviel:(char.belegt||[]).filter(i=>!ziel.has(i)),satz,gesamt:zahl(g.p,satz),frei:zahl(g.p.filter(i=>!da.has(i)),satz)}}
 // Ein Waffensatz-Punkt gilt fuer beide Saetze: 10 Knoten in Satz 1 und 10 in Satz 2 kosten zusammen 10 Punkte
 const zahl=(l,satz)=>l.filter(i=>!satz[i]).length+Math.max(...[1,2].map(n=>l.filter(i=>satz[i]===n).length));
+// Umlernen in Runden: Im Spiel geht ein Punkt nur raus, wenn danach alles andere noch am Startpunkt haengt.
+// Jede Runde nimmt hoechstens n Punkte raus und setzt genau so viele neue, immer nur an Stellen, die dann erreichbar sind
+function runden(char,n=8){const p=plan(char);if(!p||!p.zuviel.length)return[];const start=B.klasse(char.klasse).start,da=new Set(char.belegt),rot=new Set(p.zuviel),neu=[...p.offen],out=[];
+ const ganz=weg=>{const er=new Set([start]),q=[start];while(q.length)for(const o of B.K[q.pop()].a)if(o!==weg&&da.has(o)&&!er.has(o)){er.add(o);q.push(o)}return er};
+ while(rot.size){const raus=[],rein=[];const lose=[...da].length-(ganz().size-1);let letzt=null;
+  while(raus.length<n&&rot.size){const geht=[...rot].filter(i=>da.size-1-(ganz(i).size-1)<=lose);if(!geht.length)break;
+   // Beim selben Ast bleiben, damit man nicht quer durch den Baum klickt
+   const i=geht.find(x=>letzt&&B.K[letzt].a.includes(x))||geht[0];da.delete(i);rot.delete(i);raus.push(i);letzt=i}
+  while(rein.length<raus.length){const i=neu.find(x=>B.K[x].a.some(o=>o===start||da.has(o)));if(!i)break;neu.splice(neu.indexOf(i),1);da.add(i);rein.push(i)}
+  if(!raus.length)break;out.push({raus,rein})}
+ return out}
 const ATT=[['staerke','Stärke'],['geschick','Geschick'],['intelligenz','Intelligenz']];
 const bogen=(b,st)=>({jetzt:[...b.bogen].reverse().find(x=>x.ab<=st)||null,naechster:b.bogen.find(x=>x.ab>st)||null});
 const namen=x=>x.en.map(e=>deB[e]||e).join(' oder ');
@@ -36,4 +47,4 @@ function profil(id,VORLAGEN){const b=VON[id];if(!b||b.nurFolgen)return null;cons
   extra:Object.fromEntries(Object.entries(g.wid).map(([k,v])=>[k,v+(k==='chaos'?0:g.abzug)]))};c.geplant=plan(c).offen;return c}
 const EL=id=>{const x=require('./skills').VON[id],e=Object.entries(x?.el||{}).sort((a,b)=>b[1]-a[1])[0]?.[0];return{feuer:'Feuer',kaelte:'Kälte',blitz:'Blitz'}[e]||({IceTippedArrowsPlayer:'Kälte',WindDancerPlayer:'Ausweich'}[id])||'Angriff'};
 const liste=()=>L.map(b=>({id:b.id,name:b.name,kurz:b.kurz,autor:b.autor,klasse:b.klasse,aszendenz:b.aszendenz,nurFolgen:!!b.nurFolgen}));
-module.exports={VON,von,stufe,plan,tun,seite,profil,liste,bogen,namen};
+module.exports={VON,von,stufe,plan,runden,tun,seite,profil,liste,bogen,namen};
