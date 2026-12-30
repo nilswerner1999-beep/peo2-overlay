@@ -67,7 +67,7 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='lesen'){karteWeg();panel.setOpacity(0);await new Promise(f=>setTimeout(f,180));let b;try{b=await lesen.aufnahme()}finally{panel.setOpacity(dienst._s().deckkraft/100)}return charakterLesen(b,true)}
  if(k==='fest'){karte._fest=!karte._fest;return karte._fest}
  if(k==='craften'){karteWeg();if(!panel.isVisible())panelZeigen();panel.webContents.send('reiter','craft');return}
- if(k==='setze'&&a[0]==='goldKnapp'){dienst.setze(...a);if(dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();return true}
+ if(k==='setze'&&['goldKnapp','modus'].includes(a[0])){dienst.setze(...a);if(dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();return true}
  if(k==='filter'){const f=filterSchreiben();dienst.setze('filterAuto',true);return f}
  if(k==='version')return{version:app.getVersion(),update,stand:upStand};
  if(k==='updatesuchen')return updateSuchen(true);

@@ -14,7 +14,7 @@ function entscheide(o,k){const i=o.ich,m=o.markt,p=o.preis,vw=o.verwerten,A=(far
  if(an)return A('gruen','Anziehen',(frei?'Platz ist frei':plus)+(wert>=5?`, Marktwert ${p.text}`:m?.stufe==='ja'?', auch am Markt interessant':''));
  if(i?.status==='gelb'&&i.fehltStufe)return A('gruen','Aufheben',i.titel.replace(/^Aufheben: /,''));
  if(i?.faelltAus&&i.prozent>0)return A('offen','Noch nicht anziehen',i.titel.replace(/^Noch nicht: /,''));
- if(o.bastel&&(o.bastel.stufe==='ja'||m?.stufe!=='ja')&&!(o.bastel.stufe!=='ja'&&vw&&vw.haupt.v>=1))return A('blau','Behalten',o.bastel.art==='chance'?`Basis für ${o.bastel.chance.name}`:o.bastel.stufe==='ja'?'sehr gute Craft-Basis':'Craft-Basis, Preis prüfen');
+ if(o.bastel&&(o.bastel.stufe==='ja'||m?.stufe!=='ja')&&!(o.bastel.stufe!=='ja'&&vw&&vw.haupt.v>=1))return o.bastel.art==='chance'?A('goldrand','Vielleicht',`Glücksspiel: kann ${o.bastel.chance.name} werden`):A('blau','Behalten',o.bastel.stufe==='ja'?'sehr gute Craft-Basis':'Craft-Basis, Preis prüfen');
  if(m?.unid)return A('offen','Erst identifizieren');
  if(p?.unsicher)return A('gold','Preis prüfen',p.text);
  if(p&&wert===null)return A('gold','Preis prüfen','Preis unbekannt, nicht entzaubern');
