@@ -4,8 +4,8 @@ const KAT={Helmet:'armour.helmet','Body Armour':'armour.chest',Gloves:'armour.gl
 const LOKAL=/^(#% increased (Armour|Evasion Rating|Energy Shield|Physical Damage|Attack Speed|Armour.*|Evasion.*)|# to (Armour|Evasion Rating|maximum Energy Shield)|Adds # to # (Physical|Fire|Cold|Lightning) Damage)$/i;
 function link(it,liga){const L=encodeURIComponent(liga);const auf=q=>'https://www.pathofexile.com/trade2/search/poe2/'+L+'?q='+encodeURIComponent(JSON.stringify(q));
  const id=it.boerse||Object.entries(T.waehrung).find(([,n])=>n===it.name)?.[0];
- if(id&&!it.slot)return'https://www.pathofexile.com/trade2/exchange/poe2/'+L+'?q='+encodeURIComponent(JSON.stringify({exchange:{status:{option:'online'},have:[id==='exalted'?'divine':'exalted'],want:[id]}}));
- const q={query:{status:{option:'securable'},stats:[{type:'and',filters:[]}],filters:{}},sort:{price:'asc'}};const en=T.basen[it.basisRein||it.basis];
+ if(id&&!it.slot&&T.waehrung[id])return'https://www.pathofexile.com/trade2/exchange/poe2/'+L+'?q='+encodeURIComponent(JSON.stringify({exchange:{status:{option:'online'},have:[id==='exalted'?'divine':'exalted'],want:[id]}}));
+ const q={query:{status:{option:'securable'},stats:[{type:'and',filters:[]}],filters:{}},sort:{price:'asc'}};const en=T.basen[it.basisRein||it.basis]||T.gemmen[it.name];
  if(/Einzigartig/.test(it.seltenheit)){q.query.name=T.uniques[it.name]||it.name;if(en)q.query.type=en;return auf(q)}
  const tf=q.query.filters.type_filters={filters:{rarity:{option:'nonunique'}}};if(KAT[it.art])tf.filters.category={option:KAT[it.art]};else if(en)q.query.type=en;
  if(it.art==='Map'||/Normal/.test(it.seltenheit)){if(en)q.query.type=en;if(/Normal/.test(it.seltenheit)&&it.ilvl)tf.filters.ilvl={min:it.ilvl}}

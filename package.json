@@ -1,51 +1,51 @@
 {
- "name": "poe2-overlay",
- "productName": "PoE2-Overlay",
- "version": "1.9.3",
- "description": "Entspanntes Ingame-Panel fuer Path of Exile 2",
- "author": "Nils",
- "license": "MIT",
- "private": true,
- "main": "src/main.js",
- "scripts": {
-  "start": "electron .",
-  "test": "node --test test/logik.test.js",
-  "bauen": "electron-builder --win --publish never"
- },
- "build": {
-  "appId": "de.nils.poe2overlay",
-  "files": [
-   "src/**/*",
-   "LICENSE*"
-  ],
-  "asar": false,
-  "win": {
-   "target": [
-    "nsis"
-   ]
+  "name": "poe2-overlay",
+  "productName": "PoE2-Overlay",
+  "version": "1.10.0",
+  "description": "Entspanntes Ingame-Panel fuer Path of Exile 2",
+  "author": "Nils",
+  "license": "MIT",
+  "private": true,
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/logik.test.js",
+    "bauen": "electron-builder --win --publish never"
   },
-  "nsis": {
-   "oneClick": false,
-   "perMachine": false,
-   "allowToChangeInstallationDirectory": true,
-   "artifactName": "PoE2-Overlay-Setup.exe"
+  "build": {
+    "appId": "de.nils.poe2overlay",
+    "files": [
+      "src/**/*",
+      "LICENSE*"
+    ],
+    "asar": false,
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "PoE2-Overlay-Setup.exe"
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "nilswerner1999-beep",
+        "repo": "peo2-overlay"
+      }
+    ]
   },
-  "publish": [
-   {
-    "provider": "github",
-    "owner": "nilswerner1999-beep",
-    "repo": "peo2-overlay"
-   }
-  ]
- },
- "dependencies": {
-  "@tesseract.js-data/eng": "^1.0.0",
-  "electron-updater": "^6.8.11",
-  "koffi": "^3.6.0",
-  "tesseract.js": "^7.0.0"
- },
- "devDependencies": {
-  "electron": "^45.8.2",
-  "electron-builder": "^26.18.0"
- }
+  "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "electron-updater": "^6.8.11",
+    "koffi": "^3.6.0",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
 }

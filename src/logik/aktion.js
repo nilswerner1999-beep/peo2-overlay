@@ -1,0 +1,37 @@
+// Die eine Stelle, die entscheidet, was du mit einem Item machst. Karte, Liste und Hinweistexte richten sich danach.
+// farbe: rot = sehr wertvoll, gold = verkaufen, gruen = fuer dich, blau = Basis, tuerkis = zerlegen/entzaubern, lila = Karten, grau = nichts wert, offen = du musst erst etwas klaeren
+const n2=x=>x.toLocaleString('de-DE',{maximumSignificantDigits:2});
+// o: Urteil aus dienst.urteile. k: {ab, div, kampagne} mit ab = Mindestwert zum Zerlegen, div = Erhabene je Goettliche
+function entscheide(o,k){const i=o.ich,m=o.markt,p=o.preis,vw=o.verwerten,A=(farbe,t,z='')=>({farbe,t,z});
+ if(o.angelegt||o.fehler)return null;
+ if(/trägst/.test(i?.titel||''))return A('grau','Angelegt','trägst du gerade');
+ const wert=p&&p.wert!==null&&p.wert!==undefined&&!p.unsicher?p.wert:null,teuer=wert!==null&&wert>=k.div/4;
+ const plus=i?.prozent>100?'mehr als doppelt so gut':i?.prozent!==undefined?`+${i.prozent} % für dich`:'';
+ if(p?.boerse)return teuer?A('rot','Mitnehmen',p.text):wert>=.5?A('gold','Mitnehmen',p.text):A('grau','Kleinkram',p.text);
+ if(p?.kandidaten)return A('offen','Erst identifizieren',p.kandidaten.length?`kann ${p.kandidaten[0].name} sein (${p.kandidaten[0].preis})`:'');
+ const an=i?.status==='gruen'&&o.istTeil,frei=/leer|frei/.test(i?.titel||'');
+ if(teuer)return A('rot','Verkaufen',`${p.text}${an&&!frei?`. Für dich auch +${i.prozent} %`:''}`);
+ if(an)return A('gruen','Anziehen',(frei?'Platz ist frei':plus)+(wert>=5?`, Marktwert ${p.text}`:m?.stufe==='ja'?', auch am Markt interessant':''));
+ if(i?.status==='gelb'&&i.fehltStufe)return A('gruen','Aufheben',i.titel.replace(/^Aufheben: /,''));
+ if(i?.faelltAus&&i.prozent>0)return A('offen','Noch nicht anziehen',i.titel.replace(/^Noch nicht: /,''));
+ if(o.bastel&&(o.bastel.stufe==='ja'||m?.stufe!=='ja')&&!(o.bastel.stufe!=='ja'&&vw&&vw.haupt.v>=1))return A('blau','Behalten',o.bastel.art==='chance'?`Basis für ${o.bastel.chance.name}`:o.bastel.stufe==='ja'?'sehr gute Craft-Basis':'Craft-Basis, Preis prüfen');
+ if(m?.unid)return A('offen','Erst identifizieren');
+ if(p?.unsicher)return A('gold','Preis prüfen',p.text);
+ if(p&&wert===null)return A('gold','Preis prüfen','Preis unbekannt, nicht entzaubern');
+ const vielleicht=m&&o.istTeil&&m.stufe==='vielleicht';
+ if(vw&&vw.haupt.v>=(vielleicht?1:k.ab)&&(wert===null||wert<vw.haupt.v*2)&&m?.stufe!=='ja')return A('tuerkis',/^Zerl/.test(vw.haupt.t)?'Zerlegen':'Entzaubern',`bringt ca. ${n2(vw.haupt.v)} Erhabene`);
+ if(wert!==null)return wert>=1?A('gold','Verkaufen',p.text):A('grau','Liegen lassen','praktisch unverkäuflich');
+ if(o.istTeil&&m){if(m.stufe==='ja')return A('gold','Verkaufen','vorher im Markt den Preis prüfen');if(m.status==='blau'&&!k.kampagne)return A('blau','Craften','erst danach verkaufen');if(vielleicht)return A('goldrand','Vielleicht verkaufen','Versuch für 1 Erhabene Sphäre')}
+ if(o.istTeil)return A('grau','Liegen lassen',vw?`Schon im Inventar? ${vw.haupt.t}`:'');
+ // Alles andere: Juwelen, Flaeschchen, Wegsteine, Tafeln, Quest
+ if(o.art==='Map')return i?.status==='rot'?A('lila','Vorsicht',i.titel.replace(/^Vorsicht, /,'')):A('lila','Spielen',i?.status==='gelb'?'ein gefährlicher Modifikator':'keine gefährlichen Modifikatoren');
+ if(o.art==='Jewel'&&i?.status==='gruen')return A('gruen','Einsetzen','passt zu deinem Charakter');
+ if(m?.status==='gelb')return A('gold','Verkaufen','vorher im Markt den Preis prüfen');
+ if(o.art==='Jewel'&&i?.status==='gelb')return A('gruen','Einsetzen','brauchbar, wenn ein Platz frei ist');
+ if((o.art==='Flask'||o.art==='Charm')&&i?.status==='gelb')return A('gruen','Behalten',i.titel);
+ if(o.quest)return A('gruen','Behalten','Quest-Gegenstand');
+ if(o.art==='Flask'||o.art==='Charm'||o.art==='Jewel')return A('grau','Liegen lassen',o.art==='Jewel'?'bringt dir wenig':'nichts Besonderes');
+ if(o.gemme)return o.gemme.stark?A('gold','Preis prüfen',o.gemme.stark):A('grau','Normale Gemme','nur zum Benutzen, kaum handelbar');
+ if(/Barya|Ultimatum/.test(o.name))return A('lila','Spielen','Zugang zu einer Prüfung');
+ return A('offen','Preis prüfen','steht nicht in der Preisliste, nicht wegwerfen')}
+module.exports={entscheide,n2};

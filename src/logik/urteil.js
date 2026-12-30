@@ -1,5 +1,5 @@
 const C=require('./craft');const P=require('./pool');
-const B=require('./baum');
+const B=require('./baum');const SW=require('./spielweise');const SK=require('./skills');
 const {W,SLOTNAME,MARKT,RES,refVon,marktSlot}=require('./werte');
 const rund=(x,n=0)=>{const f=10**n;return Math.round(x*f)/f};
 const vz=x=>(x>0?'+':'−')+Math.abs(rund(x,Math.abs(x)<10?1:0)).toLocaleString('de-DE');
@@ -42,16 +42,16 @@ function vergleiche(neu,alt0,slot,char){
  // Warnungen
  for(const k of RES){const d=(neu.werte[k]||0)-(alt?.werte[k]||0);if(d<0&&need[k].fehlt-d>0){warn.push(`${vz(d)} % ${W[k][0]}, danach fehlen ${rund(need[k].fehlt-d)} %`);const i=schlechter.findIndex(x=>x.t.endsWith(W[k][0]));if(i>=0)schlechter.splice(i,1)}}
  if(alt?.runen.length)warn.push(runeWeg?`Fund hat ${neu.fassungen?'weniger Fassungen':'keine Fassung'}, du verlierst: ${alt.runen.map(m=>m.text).join(', ')}`:`Rune neu einsetzen: ${alt.runen.map(m=>m.text).join(', ')}`);
- const ohneAlt=k=>(char.attribute?.[k]||0)-(alt0?.werte[k]||0)-(alt0?.runenWerte?.[k]||0);let fehltAttr=0;
+ const ohneAlt=k=>(char.attribute?.[k]||0)-(alt0?.werte[k]||0)-(alt0?.runenWerte?.[k]||0);let fehltAttr=0,faelltAus=null;
  const nach={};for(const k of ['staerke','geschick','intelligenz'])nach[k]=(char.attribute?.[k]||0)+(neu.werte[k]||0)+(neu.runenWerte[k]||0)-(alt0?.werte[k]||0)-(alt0?.runenWerte?.[k]||0);
  if(neu.erfordert.stufe>char.stufe)warn.unshift(`Erst ab Stufe ${neu.erfordert.stufe}, du bist ${char.stufe}`);
  for(const k of ['staerke','geschick','intelligenz']){
   if(neu.erfordert[k]>ohneAlt(k)){fehltAttr=Math.max(fehltAttr,neu.erfordert[k]-ohneAlt(k));warn.unshift(`Braucht ${neu.erfordert[k]} ${W[k][0]}, du hast ohne das alte Teil ${ohneAlt(k)}`)}
-  for(const [s,it] of Object.entries(char.ausruestung))if(it&&s!==slot&&it.erfordert?.[k]>nach[k])warn.unshift(`${SLOTNAME[s]} fällt aus: braucht ${it.erfordert[k]} ${W[k][0]}, du hättest ${nach[k]}`);
+  for(const [s,it] of Object.entries(char.ausruestung))if(it&&s!==slot&&it.erfordert?.[k]>nach[k]&&it.erfordert[k]<=(char.attribute?.[k]||0)&&(faelltAus??=SLOTNAME[s]))warn.unshift(`${SLOTNAME[s]} fällt aus: braucht ${it.erfordert[k]} ${W[k][0]}, du hättest ${nach[k]}`);
  }
  // Falsche Verteidigungsart?
  if(neu.kopf.schild&&!g.schild&&!neu.kopf.ruestung&&!neu.kopf.ausweichen)warn.push('Reine Energieschild-Basis: davon hast du nichts');
- return{fehltAttr,fehltStufe:Math.max(0,neu.erfordert.stufe-char.stufe),slot,slotName:SLOTNAME[slot],prozent:rund(prozent),alt:alt?.name||null,besser,schlechter,warn};
+ return{faelltAus,fehltAttr,fehltStufe:Math.max(0,neu.erfordert.stufe-char.stufe),slot,slotName:SLOTNAME[slot],prozent:rund(prozent),alt:alt?.name||null,besser,schlechter,warn};
 }
 const NAHZWEI=['Two Hand Sword','Two Hand Axe','Two Hand Mace'];
 const riesenblut=char=>(char.belegt||[]).some(id=>B.K[id]&&/one hand/i.test(B.knoten(id,char.klasse).s.join(' '))&&/Two-Handed/i.test(B.knoten(id,char.klasse).s.join(' ')));
@@ -66,14 +66,16 @@ function fuerMich(it,char){
  const h=haendeFrei(it,char);if(h)return leer(h);
  const w=char.ausruestung.waffe;
  if(it.slot==='waffe'&&w&&w.art!==it.art&&!(NAHZWEI.includes(it.art)&&NAHZWEI.includes(w.art))){const d=Math.round(it.kopf.dps||0),e=Math.round(w.kopf?.dps||0);return leer(`Andere Waffenart: du spielst ${w.klasse}`,{warn:d>e&&d?[`Schaden pro Sekunde ${d} statt ${e}, aber Fertigkeiten und Baum passen nicht dazu`]:[]})}
+ if(it.slot==='waffe'&&w&&w.art!==it.art){const no=SK.brauchen(char,it.art);if(no)return leer(`Andere Waffenart: ${no.n} braucht ${w.klasse}`)}
  const slots=it.slot==='ring'?['ring1','ring2']:[it.slot];
  const v=slots.map(s=>vergleiche(it,char.ausruestung[s],s,char)).sort((a,b)=>b.prozent-a.prozent)[0];
  if(it.slot==='waffe'&&w&&w.art!==it.art)v.warn.unshift(`Andere Waffenart (${it.klasse}): deine Fertigkeiten müssen dazu passen`);
- if(/Einzigartig/.test(it.seltenheit)&&it.mods.some(m=>m.art==='X'&&!m.key))v.warn.push('Spezialeffekte des einzigartigen Items sind nicht eingerechnet');
+ if(/Einzigartig/.test(it.seltenheit)){const s=SW.pruefe(it,char);if(s){v.spielweise=s;v.warn.unshift(s.text)}}
  const p=v.prozent>100?'mehr als doppelt so gut':(v.prozent>0?'+':v.prozent<0?'−':'')+Math.abs(v.prozent)+' %';
  if(v.fehltAttr)return{...v,status:'grau',passtNicht:v.fehltAttr>8,titel:`Nicht tragbar: ${v.fehltAttr} Attributpunkte zu wenig`};
  const gut=v.prozent>=char.schwelle;
  if(v.fehltStufe)return{...v,status:gut?'gelb':'grau',titel:gut?`Aufheben: ab Stufe ${it.erfordert.stufe} besser (${p})`:`Ab Stufe ${it.erfordert.stufe}, bringt dir aber nichts`};
+ if(gut&&v.faelltAus)return{...v,status:'grau',titel:`Noch nicht: ${v.faelltAus} würde ausfallen`};
  const s=gut?'gruen':v.prozent>-char.schwelle?'grau':'rot';
  return{...v,status:s,titel:!v.alt&&v.slot!=='nebenhand'?`Platz „${v.slotName}“ ist leer: anziehen`:!v.alt?'Nebenhand ist frei: anziehen':s==='gruen'?`Anziehen: ${p}`:s==='grau'?`Etwa gleich gut (${p})`:`Schlechter: ${p}`};
 }
@@ -94,10 +96,11 @@ function markt(it,einst={}){
  let lv=0;if(it.ilvl<75){for(const [k,v] of Object.entries(it.werte)){if(!W[k]||!g[k])continue;const b=k==='dps'?refVon(k)*Math.pow(it.ilvl/80,1.6):['ruestung','ausweichen','schild'].includes(k)?refVon(k)*Math.pow(it.ilvl/80,1.3):P.besterWert(it,k)||refVon(k,slot);lv+=g[k]*Math.min(1.1,v/b)}}
  const pl=rund(Math.min(100,lv/ideal*100));const pot=C.potenzial(it,g);const max=pot===null?p:rund(Math.min(100,(s+pot)/ideal*100));const extra={roh:s,ideal,max,level:pl};
  let status='weg',titel='Nein, kaum gefragt';
- if(p>=sp){status='gelb';titel='Lohnt sich zu prüfen'}
+ if(/Normal/.test(it.seltenheit)){/* Eine leere Basis verkauft sich nur als Craft-Basis, das prueft basis.js */}
+ else if(p>=sp){status='gelb';titel='Lohnt sich zu prüfen'}
  else if(p>=sc&&it.frei&&max>=sp+10&&(extra.sieg=C.erfolg(it,g,s,ideal,sp))>=.25){status='blau';titel='Vielleicht: erst nach dem Craften'}
  else if(pl>=(ms==='waffe'?75:50)&&it.ilvl>=20&&!/Normal/.test(it.seltenheit)){status='gelb';titel='Vielleicht: für niedrige Stufen';extra.levelItem=true}
- const knapp=status==='weg'&&p>=sp-10;if(knapp)titel='Vielleicht: knapp unter der Grenze';
+ const knapp=status==='weg'&&p>=sp-10&&!/Normal/.test(it.seltenheit);if(knapp)titel='Vielleicht: knapp unter der Grenze';
  // Drei Stufen: ja, vielleicht, nein. p bleibt intern, weil es kein Preis ist.
  const stufe=status==='gelb'&&!extra.levelItem?'ja':status==='weg'&&!knapp?'nein':'vielleicht';
  return{p,status,stufe,titel,gut,schwach,...extra};

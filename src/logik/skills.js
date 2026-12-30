@@ -23,7 +23,7 @@ function erkenne(bild,start=null){const w=AUS.b+1,I=[0,1,2].map(()=>new Float64A
 const liste=char=>[...new Set((char.skills||[]).filter(Boolean))].map(id=>VON[id]).filter(Boolean);
 // Anteile deines Schadens, gemittelt ueber alle Angriffe ausser Standardangriff und Hilfsfertigkeiten
 function profil(char){const alle=liste(char);const l=alle.filter(x=>!x.std&&!x.hilf&&!(char.skillsAus||[]).includes(x.id));if(!l.length)return null;const an=f=>l.reduce((a,x)=>a+(f(x)||0),0)/l.length;
- const o={n:l.length,feuer:an(x=>x.el.feuer),kaelte:an(x=>x.el.kaelte),blitz:an(x=>x.el.blitz),blut:an(x=>x.blut),klingen:an(x=>x.klingen),bereit:an(x=>x.bereit),flaeche:an(x=>x.fl),zauber:an(x=>x.zauber),diener:an(x=>x.diener),wucht:an(x=>x.wucht),schrei:alle.some(x=>x.schrei)};o.ele=o.feuer+o.kaelte+o.blitz;o.phys=Math.max(0,1-o.ele);return o}
+ const o={n:l.length,feuer:an(x=>x.el.feuer),kaelte:an(x=>x.el.kaelte),blitz:an(x=>x.el.blitz),blut:an(x=>x.blut),klingen:an(x=>x.klingen),bereit:an(x=>x.bereit),flaeche:an(x=>x.fl),zauber:an(x=>x.zauber),diener:an(x=>x.diener),wucht:an(x=>x.wucht),schrei:alle.some(x=>x.schrei),...Object.fromEntries(['gift','totem','projektil','fluch','gestalt'].map(k=>[k,alle.some(x=>x[k])]))};o.ele=o.feuer+o.kaelte+o.blitz;o.phys=Math.max(0,1-o.ele);return o}
 function gewichte(char){const g=char.gewichte,p=profil(char);if(!p||!g.eleAngriff)return g;return{...g,eleAngriff:Math.round(g.eleAngriff*(.3+2.2*p.ele)*100)/100}}
 // Blick auf den Charakter fuer die Baumbewertung
 const sicht=char=>({v:char.vorlage,p:profil(char)});
@@ -38,4 +38,7 @@ function faktor(z,p){if(!p)return 1;let f=1;if(/Buried Blade/i.test(z)&&!p.kling
 const art=x=>{const a=[];const e={feuer:'Feuer',kaelte:'Kälte',blitz:'Blitz'};const s=Object.entries(x.el).filter(([,v])=>v>0);if(x.hilf)return x.diener?'Diener':'Hilfsfertigkeit';for(const [k] of s)a.push(e[k]);if(s.reduce((q,[,v])=>q+v,0)<1&&!x.zauber)a.unshift('Physisch');if(x.blut)a.push('Blutung');return a.join(', ')};
 const passendeVorlage=(char)=>{const p=profil(char);if(!p)return null;const w=char.ausruestung?.waffe;const v=p.zauber>.5?'Zauber':/Two Hand (Sword|Axe|Mace)/.test(w?.art||'')?'Zweihand-Nahkampf':/Bow|Crossbow|Spear|Warstaff/.test(w?.art||'')?'Angriff':null;return v&&v!==char.vorlage&&!(v==='Zauber'&&char.vorlage==='Energieschild')?v:null};
 const fuerAnzeige=char=>({liste:liste(char).map(x=>({id:x.id,n:x.n,art:x.std?'zählt nicht':art(x),std:!!x.std,aus:(char.skillsAus||[]).includes(x.id)})),profil:profil(char),vorlage:passendeVorlage(char)});
-module.exports={AUS,erkenne,liste,profil,gewichte,sicht,sonder,faktor,fuerAnzeige,VON};
+// Erste Fertigkeit, die mit dieser Waffenart nicht geht, sonst null
+const WART={Warstaff:'Quarterstaff'};
+const brauchen=(char,art)=>liste(char).find(x=>!x.std&&!(char.skillsAus||[]).includes(x.id)&&x.w?.length&&!x.w.includes(WART[art]||art))||null;
+module.exports={brauchen,AUS,erkenne,liste,profil,gewichte,sicht,sonder,faktor,fuerAnzeige,VON};

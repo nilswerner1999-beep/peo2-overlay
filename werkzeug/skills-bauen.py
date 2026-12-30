@@ -44,6 +44,9 @@ for f in('act_str','act_dex','act_int','other'):
         if 'Warcry'in ty:x['schrei']=1
         if 'Slam'in ty:x['wucht']=1
         if re.search(r'Bleeding|Blood Loss',d):x['blut']=1
+        if re.search(r'Poison',d):x['gift']=1
+        for a,b in(('SummonsTotem','totem'),('Projectile','projektil'),('AppliesCurse','fluch'),('Shapeshift','gestalt')):
+            if a in ty:x[b]=1
         if 'Buried Blade'in d:x['klingen']=1
         if 'Ready Stance'in d:x['bereit']=1
         if wt:x['w']=re.findall(r'\["([^"]+)"\]',wt[1])
