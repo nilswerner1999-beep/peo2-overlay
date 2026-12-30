@@ -189,3 +189,8 @@ test('Widerstände hochziehen: Runen zuerst, nichts Wichtiges raus, Karte bestä
  for(const x of p.teile)for(const l of [x.link,x.locker].filter(Boolean)){const q=JSON.parse(new URL(l).searchParams.get('q')).query;a.ok(q.stats[0].filters.length+q.stats[1].filters.length<=30);for(const s of q.stats)for(const f of s.filters){a.match(f.id,/^(explicit|implicit)\.stat_\d+$/);for(const v of Object.values(f.value))a.ok(v>0)}}
  const r=require('./widerstandtest')({char:c,n:4000});a.ok(Object.values(r.zahl).reduce((x,y)=>x+y,0)>50,JSON.stringify(r.zahl));a.deepEqual(r.falsch.slice(0,3),[]);
  const voll=WI.plan({...c,extra:{feuer:200,kaelte:200,blitz:200,chaos:200}});a.equal(voll.offen,false);a.equal(voll.runen.length+voll.teile.length,0)});
+test('Handelslinks: Attribut-Limit nur, wo jedes passende Teil das Attribut verlangt',()=>{const A=require('../src/logik/aufwerten'),M=require('../src/logik/markt'),c={...require('../src/daten/startprofil.json'),stufe:66};const o=(s,g,i)=>k=>({staerke:s,geschick:g,intelligenz:i})[k];
+ // Die Seite wirft sonst alles raus, was das Attribut gar nicht verlangt: Guertel, Ringe, reine Staerke-Helme
+ for(const art of ['Belt','Ring','Amulet','Quiver'])a.deepEqual(A.tragbar(c,art,o(0,0,0)),{lvl:{max:66}},art);
+ a.deepEqual(A.tragbar(c,'Helmet',o(200,20,10),'ruestung'),{lvl:{max:66}});a.deepEqual(A.tragbar(c,'Helmet',o(60,20,10),'ruestung'),{lvl:{max:66},str:{max:60}});
+ for(const typ of ['Belt','Ring','Amulet']){const q=JSON.parse(new URL(M.link({typ,werte:{leben:40},preis:5,waehrung:'exalted',tragbar:true,sofort:true,selten:'nonunique',treffer:0},c,'L',300)).searchParams.get('q')).query;a.deepEqual(Object.keys(q.filters.req_filters.filters),['lvl'])}});

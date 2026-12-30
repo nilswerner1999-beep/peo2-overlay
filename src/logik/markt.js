@@ -36,7 +36,7 @@ const AUTO=[0,1,2,3,3,3,4,4];const noetig=(n,t)=>{t=Number(t)||0;return t>0?Math
 function link(w,char,liga,exProDiv){const f={type_filters:{filters:{category:{option:KAT[TYP[w.typ]]}}}};if(w.selten)f.type_filters.filters.rarity={option:w.selten};const eq={},l=[];
  for(const [k,v] of Object.entries(w.werte)){const z=Number(v),wert=z>0?{min:z}:{};if(KOPF[k])eq[KOPF[k][0]]=z>0?wert:{min:1};else{const i=id(k);if(i)l.push({id:i,value:wert,disabled:false})}}
  if(Object.keys(eq).length)f.equipment_filters={filters:eq};
- if(w.tragbar){const i=jetziges(w.typ,char),ohne=k=>Math.max(0,(char.attribute?.[k]||0)-(i?.werte[k]||0)-(i?.runenWerte?.[k]||0));f.req_filters={filters:{lvl:{max:char.stufe}}};if(char.attribute)Object.assign(f.req_filters.filters,{str:{max:ohne('staerke')},dex:{max:ohne('geschick')},int:{max:ohne('intelligenz')}})}
+ if(w.tragbar){const i=jetziges(w.typ,char),ohne=k=>Math.max(0,(char.attribute?.[k]||0)-(i?.werte[k]||0)-(i?.runenWerte?.[k]||0));f.req_filters={filters:char.attribute?A.tragbar(char,w.typ,ohne,['ruestung','ausweichen','schild'].find(k=>k in w.werte)):{lvl:{max:char.stufe}}}}
  // Ohne Angabe einer Waehrung rechnet die Seite alle Preise in Erhabene um. So fehlen keine Angebote in Chaos
  const p=Number(w.preis);if(p>0)f.trade_filters={filters:{price:w.waehrung==='divine'?exProDiv?{max:Math.round(p*exProDiv)}:{option:'divine',max:p}:{max:p}}};
  const n=noetig(l.length,w.treffer);const stats=n<l.length?[{type:'count',value:{min:n},filters:l}]:[{type:'and',filters:l}];

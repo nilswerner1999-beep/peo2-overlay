@@ -20,6 +20,13 @@ function liste(char,liga,budget){const aus=[];
  return aus.sort((a,b)=>a.quote-b.quote)}
 // Welche Verteidigung traegst du? Danach richtet sich, welche Ruestung ueberhaupt in Frage kommt.
 function verteidigung(char){const s={ruestung:0,ausweichen:0,schild:0};for(const i of Object.values(char.ausruestung))for(const k in s)s[k]+=(i?.kopf?.[k]||0)*(k==='schild'?3:1);if(char.vorlage==='Bogen')s.ausweichen+=1;return Object.entries(s).sort((a,b)=>b[1]-a[1])[0][0]}
+// Was du tragen kannst. Achtung: Setzt man ein Attribut-Limit, wirft die Handelsseite alle Teile raus, die dieses Attribut gar nicht verlangen.
+// Darum nur begrenzen, wenn das Teil das Attribut sicher verlangt und du davon wirklich zu wenig hast. Schmuck, Koecher und Guertel verlangen nie Attribute
+const BED=require('../daten/bedarf.json'),TNAME={Warstaff:'Quarterstaff',TrapTool:'Trap'},HAUPT={ruestung:'str',ausweichen:'dex',schild:'int'};
+function tragbar(char,art,ohne,vert){const f={lvl:{max:char.stufe}},K=[['str','staerke'],['dex','geschick'],['int','intelligenz']];const st=Math.min(80,char.stufe),hoechst=l=>[1,2,3].map(i=>Math.max(0,...(l||[]).filter(x=>x[0]<=st).slice(-3).map(x=>x[i])));
+ if(['Helmet','Body Armour','Gloves','Boots'].includes(art)){const h=HAUPT[vert||verteidigung(char)],i=K.findIndex(x=>x[0]===h);if(hoechst(BED[art+'|'+h])[i]>ohne(K[i][1]))f[h]={max:ohne(K[i][1])}}
+ else{const l=(BED[TNAME[art]||art]||[]).filter(x=>x[0]<=st).slice(-3),n=hoechst(l);K.forEach(([k,a],i)=>{if(l.length&&l.every(x=>x[i+1]>0)&&n[i]>ohne(a))f[k]={max:ohne(a)}})}
+ return f}
 // Bewertete Suche: Die Handelsseite rechnet jeden Fund mit deinen Gewichten durch und stellt den besten nach oben.
 const IMPL=['alleres','feuer','kaelte','blitz','chaos','leben','mana'];
 const proEinheit=(char,slot,it)=>{const g=char.gewichte,o={};const rest=U.bedarf({...char,ausruestung:{...char.ausruestung,[slot]:null}});
@@ -35,7 +42,7 @@ function gewichtet(it,slot,char,sicher=0){const w=proEinheit(char,slot,it);const
  return{filter:fl,min:Math.max(1,Math.ceil((huerde(it,slot,char)-sicher)*100/gr))}}
 // muss: Werte, die der Fund auf jeden Fall haben soll
 function links(slot,char,liga,budget,muss=[]){const it=char.ausruestung[slot];const ohne=k=>Math.max(0,(char.attribute[k]||0)-(it.werte[k]||0)-(it.runenWerte?.[k]||0));
- const f={type_filters:{filters:{category:{option:H.KAT[it.art]},rarity:{option:'nonunique'}}},req_filters:{filters:{lvl:{max:char.stufe},str:{max:ohne('staerke')},dex:{max:ohne('geschick')},int:{max:ohne('intelligenz')}}},trade_filters:{filters:{price:{option:'exalted',max:budget}}}};
+ const f={type_filters:{filters:{category:{option:H.KAT[it.art]},rarity:{option:'nonunique'}}},req_filters:{filters:tragbar(char,it.art,ohne)},trade_filters:{filters:{price:{option:'exalted',max:budget}}}};
  const url=(stats,sort)=>'https://www.pathofexile.com/trade2/search/poe2/'+encodeURIComponent(liga)+'?q='+encodeURIComponent(JSON.stringify({query:{status:{option:'securable'},stats,filters:f},sort}));
  const und={type:'and',filters:muss.filter(m=>statId(m.k)).map(m=>({id:statId(m.k),value:{min:m.min},disabled:false}))};
  // Andere Teile duerfen durch den Tausch nicht ausfallen: fehlende Attribute muss der Fund mitbringen
@@ -46,4 +53,4 @@ function links(slot,char,liga,budget,muss=[]){const it=char.ausruestung[slot];co
  const g=gewichtet(it,slot,char,sicher);if(!g.filter.length)return{link:url([und],{price:'asc'}),billig:null};
  const summe={type:'weight',value:{min:g.min},filters:g.filter.map(([id,weight])=>({id,value:{weight},disabled:false}))};
  return{link:url([summe,und],{'statgroup.0':'desc'}),billig:url([summe,und],{price:'asc'})}}
-module.exports={verteidigung,liste,statId,links,gewichtet};
+module.exports={tragbar,verteidigung,liste,statId,links,gewichtet};
