@@ -61,3 +61,6 @@ body:has(.mu) #meldung{bottom:84px}
 .pz.pw{grid-template-columns:150px 1fr}
 #inhalt a{color:#5eb0ff;text-decoration:none}#inhalt a:hover{text-decoration:underline}
 @media(max-width:760px){.pz.pw{grid-template-columns:1fr}}
+.wv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 4px}.wv>div{background:#2a2a2e;border-radius:14px;padding:12px 14px;display:grid;gap:2px}.wv strong{font-size:17px;font-variant-numeric:tabular-nums}
+.wt{padding:12px 0;border-top:1px solid #ffffff12}.wt:first-child{border:0}.wk{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.wk strong{margin-left:auto}.wt dl{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;margin:8px 0 10px}.wt dt{color:#a1a1a8}.wt dd{margin:0}
+@media(max-width:760px){.wv{grid-template-columns:repeat(2,1fr)}}
