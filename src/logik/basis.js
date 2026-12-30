@@ -3,6 +3,11 @@ const T=require('../daten/texte.json');const L=require('../daten/craftbasen.json
 const A=new Set(L.a),B=new Set(L.b),CH=new Set(L.chance);const SCHMUCK=new Set(['ring','amulett','guertel']);
 const ziel=it=>['Wand','Staff'].includes(it.art)?80:82; // ab hier sind alle Spitzenstufen moeglich
 const fassMax=it=>it.zweihand||it.slot==='koerper'?2:1;
+// Zwei gleiche Runen fasst das Spiel in einer Zeile zusammen (+36 % sind zweimal +18 %). Zaehlt, wie viele Fassungen wirklich belegt sind.
+const STUFEN=[[/^#% to (Fire|Cold|Lightning) Resistance$/i,[10,14,18,22]],[/^# to maximum Life$/i,[30,60,75,90]],[/^# to maximum Mana$/i,[20,30,40,50]],[/^#% increased (Physical Damage|Armour.*|Evasion.*|Energy Shield)$/i,[14,16,18,20]],[/^Adds # to # Fire Damage$/i,[5,9,14.5,18.5]],[/^Adds # to # Cold Damage$/i,[4,8,12,18]],[/^Adds # to # Lightning Damage$/i,[5.5,10.5,15.5,20.5]]];
+function belegt(it){const l=it.runen||[];if(!l.length||l.length>=it.fassungen)return Math.min(l.length,it.fassungen||l.length);let n=0;for(const m of l){const s=STUFEN.find(([r])=>r.test(m.ref||''));
+  // Unbekannte Zeile: lieber keine freie Fassung versprechen als eine falsche
+  if(!s)return it.fassungen;n+=s[1].some(v=>Math.abs(v-m.wert)<.01)?1:s[1].some(v=>s[1].some(w=>Math.abs(v+w-m.wert)<.01))?2:it.fassungen}return Math.min(it.fassungen,n)}
 const name=en=>Object.entries(T.uniques).find(([,x])=>x===en)?.[0]||en;
 const STARK=/increased physical damage$|to level of all|increased movement speed$|to spirit$|increased spirit$|increased maximum life$|to maximum life$|increased spell damage$|critical damage bonus$|increased attack speed$|increased armour$|increased evasion rating$|increased energy shield$/i;
 // uniques: aktuelle Preisliste (n, b, div, z, c)
@@ -33,4 +38,4 @@ function chanceWeg(c,taste){const z=(x,n=0)=>x.toLocaleString('de-DE',{maximumFr
   ['Benutzen','Rechtsklick auf die Sphäre, dann Linksklick auf das Item.'],
   ['Ergebnis',`Treffer: ${c.andere?.length?`${c.name} oder ${c.andere.join(', ')}`:c.name}. Dann ${taste} drücken und verkaufen. Daneben: Item und Sphäre sind weg.`]],
   rat:v?`Lohnt sich nur, wenn mindestens 1 von ${z(v)} Versuchen trifft. Die echte Quote veröffentlicht GGG nicht. Benutz eine Sphäre, die du schon hast, aber kauf keine dafür.`:'Reines Glücksspiel: Die Trefferquote veröffentlicht GGG nicht.'}}
-module.exports={chanceWeg,pruefe,ziel,A:L.a,B:L.b,CHANCE:L.chance,fassMax};
+module.exports={chanceWeg,pruefe,ziel,A:L.a,B:L.b,CHANCE:L.chance,fassMax,belegt};

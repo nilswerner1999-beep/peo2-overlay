@@ -1,0 +1,41 @@
+// Was kann man an genau diesem Teil noch ergaenzen, was bringt es deinem Charakter, warum, und hast du das Material schon?
+const T=require('../daten/texte.json');const {W,ZAUBER}=require('./werte');const U=require('./urteil');const BA=require('./basis');const C=require('./craft');const P=require('./pool');
+// Runen in Kampfwaffen: [Kennung, ab Stufe, Art, Schaden im Mittel oder Prozent]
+const WAFFE=[['perfect-storm-rune',50,'Blitz',20.5],['perfect-desert-rune',50,'Feuer',18.5],['perfect-glacial-rune',50,'Kälte',18],['perfect-iron-rune',50,'phys',20],['greater-storm-rune',30,'Blitz',15.5],['greater-desert-rune',30,'Feuer',14.5],['greater-glacial-rune',30,'Kälte',12],['greater-iron-rune',30,'phys',18],['storm-rune',15,'Blitz',10.5],['desert-rune',15,'Feuer',9],['glacial-rune',15,'Kälte',8],['iron-rune',15,'phys',16],['lesser-storm-rune',0,'Blitz',5.5],['lesser-desert-rune',0,'Feuer',5],['lesser-glacial-rune',0,'Kälte',4],['lesser-iron-rune',0,'phys',14]];
+const SPUR={waffe:'crimson-iron',helm:'scarlet-hide',koerper:'scarlet-hide',handschuhe:'scarlet-hide',stiefel:'scarlet-hide',guertel:'scarlet-hide',amulett:'vermilion-gold',ring:'vermilion-gold'};
+const n=id=>T.waehrung[id]||id,rund=x=>Math.round(x),physDps=it=>it.dpsArt?.['Physischer Schaden']||0,elem=it=>(it.kopf.dps||0)-physDps(it);
+// Eigene lokale Prozente: Eine Eisenrune wird dazugezaehlt, nicht malgenommen
+const physProz=it=>[...it.mods,...it.runen].filter(m=>/^#% increased Physical Damage$/i.test(m.ref||'')).reduce((a,m)=>a+m.wert,0);
+const gewinn=(r,it,proz)=>r[2]==='phys'?physDps(it)*r[3]/(100+proz):r[3]*(it.aps||0);
+// Beste Rune fuer diese Waffe. Eine vorhandene mit mindestens 85 % der besten Wirkung geht vor. Zu teure werden nie verbaut
+function waffenRune(it,stufe,da,ex,budget,proz=physProz(it)){const l=WAFFE.filter(r=>r[1]<=stufe&&(ex(r[0])??0)<=budget).map(r=>({r,plus:gewinn(r,it,proz)})).sort((a,b)=>b.plus-a.plus);if(!l.length)return null;const b=l[0];return l.find(x=>da[x.r[0]]>0&&x.plus>=b.plus*.85)||l.filter(x=>x.plus>=b.plus*.93).sort((a,c)=>(ex(a.r[0])??9)-(ex(c.r[0])??9))[0]}
+// char: Charakter, in dem das Teil auf slot liegt oder dort hinkommt. o: {ex, da: Vorrat, budget, kampagne}
+function schritte(it,slot,char,{ex=()=>null,da={},budget=5,kampagne=false}={}){if(!it?.slot||it.verderbt||it.gespiegelt||it.unidentifiziert)return null;
+ const rest={...da},aus=[],mat=(id,k=1)=>{const v=Math.max(0,rest[id]||0),hast=Math.min(k,v);rest[id]=v-hast;const e=ex(id);return{id,name:n(id),n:k,hast,fehlt:k-hast,kosten:e===null||e===undefined?null:e*(k-hast)}};
+ const waffe=it.slot==='waffe'&&it.waffe&&!ZAUBER.has(it.art),ruest=['helm','koerper','handschuhe','stiefel','nebenhand'].includes(it.slot)&&(it.kopf.ruestung||it.kopf.ausweichen||it.kopf.schild);let dps=it.kopf.dps||0,nach=dps;
+ // 1. Fassungen und Runen
+ const leer=Math.max(0,it.fassungen-BA.belegt(it)),neu=waffe||ruest?Math.max(0,BA.fassMax(it)-it.fassungen):0,platz=leer+neu;
+ if((waffe||ruest)&&platz){const mats=[];let text='',plus='';const baue=()=>{if(neu)mats.unshift(mat('artificers',neu))};const wo=neu?`${neu===1?'Eine Fassung':`${neu} Fassungen`} ${leer?'fehlen':neu===1?'fehlt':'fehlen'} noch, ${n('artificers')} baut sie ein. `:`${leer===1?'Eine Fassung ist':`${leer} Fassungen sind`} leer. `;
+  if(waffe){let sum=0,proz=physProz(it);const wahl=[];for(let i=0;i<platz;i++){const w=waffenRune(it,char.stufe,rest,ex,budget,proz);if(!w)break;sum+=w.plus;wahl.push(w);mats.push(mat(w.r[0]))}
+   if(wahl.length){nach+=sum;plus=`+${rund(sum)} Schaden pro Sekunde`;const ph=wahl.some(w=>w.r[2]==='phys'),el=wahl.some(w=>w.r[2]!=='phys');text=wo+(ph&&el?'Eisenrune und Elementarrune bringen hier fast gleich viel.':ph?`Die Waffe macht viel physischen Schaden (${rund(physDps(it))} von ${rund(dps)} pro Sekunde), das verstärkt die Eisenrune am besten.`:`Nur ${rund(physDps(it))} von ${rund(dps)} Schaden pro Sekunde sind physisch. Zusätzlicher Elementarschaden bringt darum mehr als eine Eisenrune.`)}}
+  else{const V=require('./verbessern'),fehlt=Object.fromEntries(U.bedarf({...char,ausruestung:{...char.ausruestung,[slot]:it}}).filter(b=>b.k!=='chaos').map(b=>[b.k,b.fehlt]));const wirkt=[],warum=[];
+   for(let i=0;i<platz;i++){const k=Object.keys(fehlt).filter(x=>fehlt[x]>0).sort((a,b)=>fehlt[b]-fehlt[a])[0]||'leben';const l=V.RUNEN[k].filter(r=>(ex(r[0])??0)<=budget);if(!l.length)break;const r=V.wahl(l,char.stufe,rest);if(!r)break;mats.push(mat(r[0]));wirkt.push(`+${r[2]}${k==='leben'?'':' %'} ${W[k][0]}`);if(k==='leben')warum.push('Deine Elementarwiderstände reichen, darum Leben.');else{warum.push(`Dir fehlen noch ${rund(fehlt[k])} % ${W[k][0]}.`);fehlt[k]=Math.max(0,fehlt[k]-r[2])}}
+   plus=wirkt.join(', ');text=wo+[...new Set(warum)].join(' ')}
+  if(mats.length){baue();const zs=[];for(const m of mats){const a=zs.find(x=>x.id===m.id);if(a){a.n+=m.n;a.hast+=m.hast;a.fehlt+=m.fehlt;a.kosten=a.kosten===null||m.kosten===null?null:a.kosten+m.kosten}else zs.push(m)}aus.push({art:'rune',t:plus,warum:text,mats:zs})}}
+ // 2. Qualitaet
+ const q=it.qualitaet||0;if(q<20&&waffe){const plus=physDps(it)*(1.2/(1+q/100)-1);if(plus>=4){nach+=plus;aus.push({art:'qualitaet',t:`+${rund(plus)} Schaden pro Sekunde`,warum:`Qualität von ${q} auf 20 %. Sie verstärkt nur den physischen Teil (${rund(physDps(it))} von ${rund(dps)}). Du brauchst mehrere, bis 20 % erreicht sind.`,mats:[{...mat('whetstone'),mehrere:true}]})}}
+ if(q<20&&ruest){const [k,w]=[['ruestung','Rüstung'],['ausweichen','Ausweichwert'],['schild','Energieschild']].filter(([k])=>(char.gewichte[k]||0)>=1).map(([k,w])=>[w,it.kopf[k]||0]).sort((a,b)=>b[1]-a[1])[0]||['',0],plus=rund(w*(1.2/(1+q/100)-1));if(plus>=(k==='Energieschild'?8:25))aus.push({art:'qualitaet',t:`+${plus} ${k}`,warum:`Qualität von ${q} auf 20 %. Du brauchst mehrere, bis 20 % erreicht sind.`,mats:[{...mat('scrap'),mehrere:true}]})}
+ // 3. Modifikatoren. In der Kampagne lohnt sich das nicht, das Teil ist zu schnell ersetzt
+ const selten=/Selten/.test(it.seltenheit),magisch=/Magisch/.test(it.seltenheit);const fertig=()=>aus.length?{schritte:aus,dps:waffe&&nach>dps+3?[rund(dps),rund(nach)]:null}:null;if(kampagne||!it.erweitert||!(selten||magisch))return fertig();
+ const f=C.offen(it),frei=f.P+f.S,z=C.ziele(it,char.gewichte,true);
+ if(frei&&z){const gut=[...(f.P?z.P:[]),...(f.S?z.S:[])].filter(x=>x.gut).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>x.w.map(w=>({alleres:'Alle Elementarwiderstände',alleattr:'Alle Attribute'})[w.key]||W[w.key]?.[0]).find(Boolean)).filter(Boolean);
+  if(selten)aus.push({art:'mod',t:`${frei} zufällige${frei===1?'r':''} Modifikator${frei===1?'':'en'} mehr`,warum:`Noch frei: ${it.freiText}. Es kann nichts verloren gehen, nur Unnützes dazukommen.${gut.length?` Gut wäre: ${[...new Set(gut)].join(', ')}.`:''}`,mats:[mat('exalted',frei)]});
+  else aus.push({art:'mod',t:'Selten machen, 1 Modifikator mehr',warum:'Magische Teile haben höchstens 2 Modifikatoren, seltene bis zu 6. Die vorhandenen bleiben.',mats:[mat('regal')]})}
+ // 4. Alles voll: den nutzlosesten Modifikator austauschen
+ else if(selten&&!frei&&z&&it.ilvl<=64&&!it.mods.some(m=>m.bruechig)&&SPUR[it.slot]&&(ex(SPUR[it.slot])??99)<=budget*2){
+  const einzel=it.mods.filter(m=>m.art==='P'||m.art==='S').map(m=>{const lokal=waffe&&/^(Adds # to # (Physical|Fire|Cold|Lightning) Damage|#% increased (Physical Damage|Attack Speed)|#% increased Critical Hit Chance)$/i.test(m.ref||'')||ruest&&/armou?r|evasion|energy shield/i.test(m.ref||'');let v=99;if(!lokal){v=m.key?U.punkte({[m.key]:m.wert},char.gewichte,slot,char).sum:m.ref&&/all (elemental|attributes)|resistances/i.test(m.ref)?99:0}return{m,v}});
+  // Ein Modifikator kann zwei Zeilen haben. Er geht nur als Ganzes weg
+  const l=[];for(const x of einzel){const y=l.at(-1);if(y&&y.m.gruppe&&y.m.gruppe===x.m.gruppe&&y.m.art===x.m.art&&y.m.level===x.m.level){y.v+=x.v;y.t+=' und '+x.m.text}else l.push({...x,t:x.m.text})}l.sort((a,b)=>a.v-b.v);
+  const s=l[0],top=Math.max(...[...z.P,...z.S].map(x=>x.v),.01);if(s&&s.v<top*.2)aus.push({art:'tausch',t:`„${s.t}“ austauschen`,warum:'Das bringt dir von allen Modifikatoren am wenigsten. Damit markieren, dann an der Umschmiedebank umschmieden. Was dafür kommt, ist Zufall, und es geht nur einmal.',mats:[mat(SPUR[it.slot])]})}
+ return fertig()}
+module.exports={schritte,waffenRune,WAFFE};

@@ -35,7 +35,7 @@ function punkte(werte,gew,slot,char){
 }
 function vergleiche(neu,alt0,slot,char){
  // Passt die alte Rune nicht mehr in den Fund, zaehlt ihr Wert zum alten Teil
- const runeWeg=!!alt0&&alt0.runen.length>neu.fassungen;let alt=alt0;if(runeWeg){const w={...alt0.werte};for(const [k,v] of Object.entries(alt0.runenWerte||{}))w[k]=(w[k]||0)+v;alt={...alt0,werte:w,runenWerte:{}}}
+ const runeWeg=!!alt0&&require('./basis').belegt(alt0)>neu.fassungen;let alt=alt0;if(runeWeg){const w={...alt0.werte};for(const [k,v] of Object.entries(alt0.runenWerte||{}))w[k]=(w[k]||0)+v;alt={...alt0,werte:w,runenWerte:{}}}
  const g=char.gewichte;const a=alt?punkte(alt.werte,g,slot,char):{sum:0,aus:{}},b=punkte(neu.werte,g,slot,char);
  const prozent=alt?(a.sum>0.2?(b.sum-a.sum)/a.sum*100:b.sum>a.sum?100:0):100;
  const besser=[],schlechter=[],warn=[];const PR=require('./probleme');const need=Object.fromEntries(bedarf(char).map(x=>[x.k,x]));
