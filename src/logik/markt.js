@@ -24,23 +24,25 @@ function hat(k,i){if(!i)return null;const w=x=>(i.werte[x]||0)+(i.runenWerte?.[x
 // Alles, was die Seite zum Zeichnen braucht: je Wert Name, Vorschlag, was du hast und was hoechstens geht
 function felder(typ,char){const m=moeglich(typ,Math.min(82,Math.max(20,char.stufe+4))),i=jetziges(typ,char);const kopf=RUEST.has(typ)?['ruestung','ausweichen','schild','fassungen']:IST_WAFFE.has(typ)&&!ZAUBER.has(typ)?['dps','pdps','kritW','aps','fassungen']:[];
  const gibt=k=>KOPF[k]?kopf.includes(k):k==='ele'?!!(m.feuer&&m.kaelte&&m.blitz):k==='schildMod'?!RUEST.has(typ)&&!!m[k]:!!m[k]&&!!id(k)&&!(IST_WAFFE.has(typ)&&!ZAUBER.has(typ)&&['krit','angrifftempo'].includes(k));
- const start=(k,h)=>{if(k==='fassungen')return SLOT[typ]==='koerper'||SLOT[typ]==='waffe'?2:1;if(k==='kritW')return 7;if(k==='aps')return 1.4;if(k==='dps'||k==='pdps'){const d=i?.kopf.dps||300*Math.pow(Math.min(80,char.stufe)/80,1.6);return Math.round(d*(k==='dps'?1.15:1)/10)*10}if(KOPF[k])return h?Math.round(h/10)*10:Math.round(U_ref(k,typ)*Math.pow(Math.min(80,char.stufe)/80,1.3)*.5/10)*10;if(k==='ele')return 40;const v=m[k].max*.55;return v>=20?Math.round(v/5)*5:Math.max(1,Math.floor(v))};
+ const start=(k,h)=>{if(k==='fassungen')return SLOT[typ]==='koerper'||SLOT[typ]==='waffe'?2:1;if(k==='kritW')return 7;if(k==='aps')return 1.4;if(k==='dps'||k==='pdps'){const d=i?.kopf.dps||300*Math.pow(Math.min(80,char.stufe)/80,1.6);return Math.round(d*(k==='dps'?1.15:1)/10)*10}if(KOPF[k])return h?Math.max(10,Math.round(h*.75/10)*10):Math.round(U_ref(k,typ)*Math.pow(Math.min(80,char.stufe)/80,1.3)*.5/10)*10;if(k==='ele')return 30;const v=m[k].max*.4;return v>=20?Math.round(v/5)*5:Math.max(1,Math.floor(v))};
  return{typ,name:NAME[typ],teil:i?.name||null,gruppen:GRUPPEN.map(([n,l])=>({name:n,felder:l.filter(gibt).map(k=>{const h=hat(k,i);return{k,name:name(k),e:einheit(k),min:start(k,h),hat:h?rund(h):null,max:m[k]?rund(m[k].max):null,art:KOPF[k]||k==='ele'?null:m[k]?.s||null}})})).filter(g=>g.felder.length)}}
 const U_ref=(k,typ)=>require('./werte').refVon(k,SLOT[typ]);
 // "Was mir fehlt": offene Widerstaende ohne das jetzige Teil, Leben und was das Teil jetzt an Schutz bringt
 function fehlt(typ,char){const f=felder(typ,char),alle=Object.fromEntries(f.gruppen.flatMap(g=>g.felder).map(x=>[x.k,x])),o={};const s=SLOT[typ];const rest=U.bedarf({...char,ausruestung:{...char.ausruestung,[s]:null}}).filter(r=>RES.includes(r.k)&&r.fehlt>0&&alle[r.k]).sort((a,b)=>(a.k==='chaos')-(b.k==='chaos')||b.fehlt-a.fehlt).slice(0,2);
  for(const r of rest)o[r.k]=Math.max(5,Math.min(Math.ceil(r.fehlt),alle[r.k].min));if(alle.leben)o.leben=alle.leben.min;if(alle.tempo)o.tempo=Math.max(10,alle.tempo.hat||0);if(alle.dps)o.dps=alle.dps.min;if(RUEST.has(typ)){const d=A.verteidigung(char);if(alle[d])o[d]=alle[d].min}return o}
-// w: {typ, werte:{key:min}, preis, waehrung, tragbar, sofort, selten:'nonunique'|'rare'|'unique'|'', treffer: 0 = alle, sonst mindestens so viele}
+// Wie viele der angekreuzten Werte ein Fund haben muss. 0 = automatisch: Vier und mehr Wuensche auf einem Teil gibt es bezahlbar fast nie
+const AUTO=[0,1,2,3,3,3,4,4];const noetig=(n,t)=>{t=Number(t)||0;return t>0?Math.min(n,t):AUTO[n]??Math.ceil(n*.55)};
+// w: {typ, werte:{key:min}, preis, waehrung, tragbar, sofort, selten:'nonunique'|'rare'|'unique'|'', treffer: 0 = automatisch, sonst mindestens so viele}
 function link(w,char,liga,exProDiv){const f={type_filters:{filters:{category:{option:KAT[TYP[w.typ]]}}}};if(w.selten)f.type_filters.filters.rarity={option:w.selten};const eq={},l=[];
  for(const [k,v] of Object.entries(w.werte)){const z=Number(v),wert=z>0?{min:z}:{};if(KOPF[k])eq[KOPF[k][0]]=z>0?wert:{min:1};else{const i=id(k);if(i)l.push({id:i,value:wert,disabled:false})}}
  if(Object.keys(eq).length)f.equipment_filters={filters:eq};
  if(w.tragbar){const i=jetziges(w.typ,char),ohne=k=>Math.max(0,(char.attribute?.[k]||0)-(i?.werte[k]||0)-(i?.runenWerte?.[k]||0));f.req_filters={filters:{lvl:{max:char.stufe}}};if(char.attribute)Object.assign(f.req_filters.filters,{str:{max:ohne('staerke')},dex:{max:ohne('geschick')},int:{max:ohne('intelligenz')}})}
  // Ohne Angabe einer Waehrung rechnet die Seite alle Preise in Erhabene um. So fehlen keine Angebote in Chaos
  const p=Number(w.preis);if(p>0)f.trade_filters={filters:{price:w.waehrung==='divine'?exProDiv?{max:Math.round(p*exProDiv)}:{option:'divine',max:p}:{max:p}}};
- const n=Number(w.treffer)||0;const stats=n>0&&n<l.length?[{type:'count',value:{min:n},filters:l}]:[{type:'and',filters:l}];
+ const n=noetig(l.length,w.treffer);const stats=n<l.length?[{type:'count',value:{min:n},filters:l}]:[{type:'and',filters:l}];
  return'https://www.pathofexile.com/trade2/search/poe2/'+encodeURIComponent(liga)+'?q='+encodeURIComponent(JSON.stringify({query:{status:{option:w.sofort?'securable':'available'},stats,filters:f},sort:{price:'asc'}}))}
 // Passt das zusammen auf ein Teil? Mehr als drei Praefixe oder Suffixe gibt es nicht
-function pruefe(w,char){const f=felder(w.typ,char).gruppen.flatMap(g=>g.felder),an=f.filter(x=>x.k in w.werte),aus=[];const n=Number(w.treffer)||0,l=an.filter(x=>!KOPF[x.k]);
- if(!(n>0&&n<l.length))for(const [a,t] of [['P','Präfixe'],['S','Suffixe']]){const z=an.filter(x=>x.art===a);if(z.length>3)aus.push(`Das sind ${z.length} ${t} (${z.map(x=>x.name).join(', ')}). Auf ein Teil passen nur 3. Nimm einen Haken raus oder stell auf „mindestens“.`)}
+function pruefe(w,char){const f=felder(w.typ,char).gruppen.flatMap(g=>g.felder),an=f.filter(x=>x.k in w.werte),aus=[];const l=an.filter(x=>!KOPF[x.k]),n=noetig(l.length,w.treffer);
+ if(n>=l.length)for(const [a,t] of [['P','Präfixe'],['S','Suffixe']]){const z=an.filter(x=>x.art===a);if(z.length>3)aus.push(`Das sind ${z.length} ${t} (${z.map(x=>x.name).join(', ')}). Auf ein Teil passen nur 3. Nimm einen Haken raus oder stell auf „mindestens“.`)}
  for(const x of an)if(x.max&&x.k!=='ele'&&Number(w.werte[x.k])>x.max*1.3)aus.push(`${x.name} ${w.werte[x.k]} ist für deine Stufe sehr hoch, ein einzelner Modifikator bringt höchstens ${String(x.max).replace('.',',')}.`);return aus}
-module.exports={TEILE,WAFFEN,NEBEN,felder,fehlt,link,pruefe,TYP};
+module.exports={noetig,TEILE,WAFFEN,NEBEN,felder,fehlt,link,pruefe,TYP,KOPF};

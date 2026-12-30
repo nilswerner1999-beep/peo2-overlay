@@ -103,7 +103,7 @@ module.exports=function(datei){
   marktArten:()=>({teile:MA.TEILE.map(x=>x.slice(0,2)),waffen:MA.WAFFEN,neben:MA.NEBEN,meine:Object.entries(MA.TYP).find(([,a])=>a===char().ausruestung.waffe?.art)?.[0]||null}),
   marktFelder:typ=>MA.felder(typ,spieler()),
   marktFehlt:typ=>MA.fehlt(typ,spieler()),
-  marktLink:w=>({link:MA.link(w,spieler(),daten?.liga||'Conquerors of Wraeclast',daten?.raten.exalted),hinweise:MA.pruefe(w,spieler())}),
+  marktLink:w=>({link:MA.link(w,spieler(),daten?.liga||'Conquerors of Wraeclast',daten?.raten.exalted),hinweise:MA.pruefe(w,spieler()),n:Object.keys(w.werte).filter(k=>!MA.KOPF[k]).length,noetig:MA.noetig(Object.keys(w.werte).filter(k=>!MA.KOPF[k]).length,w.treffer)}),
   // ---- Kurse
   daten:d=>{if(d&&d.kurse&&d.raten)daten=d;return !!daten},
   kurse,
