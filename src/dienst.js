@@ -17,6 +17,8 @@ module.exports=function(datei){
  try{const g=JSON.parse(fs.readFileSync(datei,'utf8'));s={...VORGABE(),...g};if(!g.erfahrung)s.erfahrung=(s.rueck||[]).filter(x=>x.p!=null).map(({stufe,p,slot})=>({stufe,p,slot}))}catch(e){if(e.code!=='ENOENT'){try{fs.copyFileSync(datei,datei+'.defekt')}catch{}}}
  // Gespeicherte Teile mit dem aktuellen Leser neu einlesen, damit Updates greifen
  for(const p of s.profile)for(const [k,i] of Object.entries(p.ausruestung||{}))if(i?.roh){const n=lies(i.roh);if(n)p.ausruestung[k]=n}
+ // Werte, die eine neue Version dazulernt, bekommen das Gewicht der gewaehlten Vorlage
+ for(const p of s.profile){const v=VORLAGEN[p.vorlage]||VORLAGEN['Zweihand-Nahkampf'];if(p.gewichte)for(const k of ['raub','manaregen'])p.gewichte[k]??=v[k]||0}
  const haende=c=>{const n=c.ausruestung.nebenhand;if(n&&U.haendeFrei(n,c))delete c.ausruestung.nebenhand};s.profile.forEach(haende);
  const sichern=()=>{const t=datei+'.neu';fs.writeFileSync(t,JSON.stringify(s));fs.renameSync(t,datei)};
  const char=()=>s.profile[s.aktiv]||s.profile[0];

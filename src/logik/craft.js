@@ -1,5 +1,5 @@
 // Craft-Plan fuer genau dieses Item. Haeufigkeiten der Modifikatoren veroeffentlicht GGG nicht: Chancen nehmen an, dass alle gleich oft kommen.
-const {refVon:refStart,marktSlot}=require('./werte');const P=require('./pool');const T=require('../daten/texte.json');
+const {refIch:refStart,marktSlot}=require('./werte');const P=require('./pool');const T=require('../daten/texte.json');
 const nameVon=id=>T.waehrung[id]||id;
 function modWert(w,g,it,ich){const refVon=k=>ich?refStart(k,it.slot):P.refFuer(it,k);if(w.key==='alleres')return ['feuer','kaelte','blitz'].reduce((a,k)=>a+(g[k]||0)*w.wert/refVon(k,it.slot),0);if(w.key==='alleattr')return ['staerke','geschick','intelligenz'].reduce((a,k)=>a+(g[k]||0)*w.wert/refVon(k,it.slot),0);
  if(!w.key||!g[w.key])return 0;if(w.lokal)return g[w.key]*w.lokal*.4;return g[w.key]*Math.min(1.2,w.wert/refVon(w.key,it.slot))}

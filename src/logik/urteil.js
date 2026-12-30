@@ -1,6 +1,6 @@
 const C=require('./craft');const P=require('./pool');
 const B=require('./baum');const SW=require('./spielweise');const SK=require('./skills');
-const {W,SLOTNAME,MARKT,RES,refVon,marktSlot}=require('./werte');
+const {W,SLOTNAME,MARKT,RES,refVon,refIch,marktSlot}=require('./werte');
 const rund=(x,n=0)=>{const f=10**n;return Math.round(x*f)/f};
 const vz=x=>(x>0?'+':'−')+Math.abs(rund(x,Math.abs(x)<10?1:0)).toLocaleString('de-DE');
 const einheit=k=>W[k][3]||'';
@@ -18,11 +18,13 @@ function verstaerkung(char){const b=char.belegt;if(b&&speicher.has(b))return spe
  for(const id of b||[]){const n=B.K[id]&&B.knoten(id,char.klasse);for(const z of n?.s||[]){let m;if(m=z.match(/^(\d+)% increased Armour from Equipped Body Armour$/i))v.koerper+=+m[1];else if(m=z.match(/^(\d+)% increased (.*)$/i)){const t=m[2].toLowerCase();if(/^armour( and evasion( rating)?)?$/.test(t)||/^armour and energy shield$/.test(t))v.ruestung+=+m[1];if(/^(armour and )?evasion( rating)?$/.test(t))v.ausweichen+=+m[1];if(/energy shield$/.test(t)&&/^(armour and |evasion and |maximum )?energy shield$/.test(t))v.schild+=+m[1]}}}
  if(b)speicher.set(b,v);return v}
 const faktor=(k,slot,char)=>{const v=verstaerkung(char);return k in v&&k!=='koerper'?1+(v[k]+(k==='ruestung'&&slot==='koerper'?v.koerper:0))/100:1};
+// Verteidigungsarten, von denen du kaum etwas hast, bringen auch einzeln kaum etwas. Gibt die Art zurueck, von der du lebst
+function hauptArt(k,slot,char){if(!['ruestung','ausweichen','schild'].includes(k))return null;const s={ruestung:0,ausweichen:0,schild:0};for(const [sl,i] of Object.entries(char.ausruestung||{}))if(i&&sl!==slot)for(const x in s)s[x]+=(i.werte?.[x]||0)*(x==='schild'?3:1);const [h,m]=Object.entries(s).sort((a,b)=>b[1]-a[1])[0];return h!==k&&m>300&&s[k]<m*.2?h:null}
 function punkte(werte,gew,slot,char){
  const aus={};let sum=0;const rest=summe(char.ausruestung,slot);
  for(const [k,v] of Object.entries(werte)){if(!W[k]||!gew[k])continue;let n=v*faktor(k,slot,char);
   if(RES.includes(k)){const luecke=Math.max(0,75+(k==='chaos'?0:char.zielAbzug)-(rest[k]||0)-(char.extra?.[k]||0));n=Math.min(v,luecke)}
-  aus[k]=gew[k]*n/refVon(k,slot);sum+=aus[k]}
+  aus[k]=gew[k]*n/refIch(k,slot)*(hauptArt(k,slot,char)?.25:1);sum+=aus[k]}
  return{sum,aus};
 }
 function vergleiche(neu,alt0,slot,char){
@@ -35,12 +37,12 @@ function vergleiche(neu,alt0,slot,char){
   if(!W[k])continue;const d=(neu.werte[k]||0)-(alt?.werte[k]||0);if(Math.abs(d)<.05)continue;
   const gewicht=Math.abs((b.aus[k]||0)-(a.aus[k]||0));let t=`${vz(d)}${einheit(k)} ${W[k][0]}`;
   if(need[k]&&d>0&&need[k].fehlt)t+=` (dir fehlen noch ${rund(need[k].fehlt)} %)`;
-  const fa=faktor(k,slot,char);if(fa>1.05&&g[k])t+=` (mit deinem Baum ca. ${vz(d*fa)})`;if(!g[k])t+=' (nützt deinem Charakter nicht)';
+  const fa=faktor(k,slot,char),ha=hauptArt(k,slot,char);if(ha&&g[k])t+=` (bringt dir fast nichts: du lebst von ${W[ha][0]})`;else if(fa>1.05&&g[k])t+=` (mit deinem Baum ca. ${vz(d*fa)})`;if(!g[k])t+=' (nützt deinem Charakter nicht)';
   (d>0?besser:schlechter).push({t,gewicht});
  }
  besser.sort((x,y)=>y.gewicht-x.gewicht);schlechter.sort((x,y)=>y.gewicht-x.gewicht);
  // Warnungen
- for(const k of RES){const d=(neu.werte[k]||0)-(alt?.werte[k]||0);if(d<0&&need[k].fehlt-d>0){warn.push(`${vz(d)} % ${W[k][0]}, danach fehlen ${rund(need[k].fehlt-d)} %`);const i=schlechter.findIndex(x=>x.t.endsWith(W[k][0]));if(i>=0)schlechter.splice(i,1)}}
+ for(const k of RES){const d=(neu.werte[k]||0)-(alt?.werte[k]||0);const nach=need[k].ziel-need[k].hat-d;if(d<0&&nach>.5){warn.push(`${vz(d)} % ${W[k][0]}, danach fehlen ${rund(nach)} %`);const i=schlechter.findIndex(x=>x.t.endsWith(W[k][0]));if(i>=0)schlechter.splice(i,1)}}
  if(alt?.runen.length)warn.push(runeWeg?`Fund hat ${neu.fassungen?'weniger Fassungen':'keine Fassung'}, du verlierst: ${alt.runen.map(m=>m.text).join(', ')}`:`Rune neu einsetzen: ${alt.runen.map(m=>m.text).join(', ')}`);
  const ohneAlt=k=>(char.attribute?.[k]||0)-(alt0?.werte[k]||0)-(alt0?.runenWerte?.[k]||0);let fehltAttr=0,faelltAus=null;
  const nach={};for(const k of ['staerke','geschick','intelligenz'])nach[k]=(char.attribute?.[k]||0)+(neu.werte[k]||0)+(neu.runenWerte[k]||0)-(alt0?.werte[k]||0)-(alt0?.runenWerte?.[k]||0);
