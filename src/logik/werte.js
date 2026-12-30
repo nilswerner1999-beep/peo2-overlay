@@ -44,11 +44,11 @@ const SLOTNAME={waffe:'Waffe',helm:'Helm',koerper:'Körperrüstung',handschuhe:'
 const DEFREF={koerper:1,helm:.4,handschuhe:.32,stiefel:.32,nebenhand:.75};
 // Vorlagen fuer "Fuer mich"
 const VORLAGEN={
- 'Zweihand-Nahkampf':{dps:12,leben:4,lebenProz:3,feuer:3,kaelte:3,blitz:3,chaos:1.5,tempo:4,ruestung:2.5,ausweichen:.5,staerke:1,geschick:.6,regen:1.2,angrifftempo:2.5,flachPhys:2.5,flachEle:1.5,eleAngriff:1,nahkampfStufe:4,krit:.7,kritSchaden:.7,mana:.7,genauigkeit:0,wille:1.5,seltenheit:.7,betaeubung:.5,lebenTreffer:.6,raub:2.5,manaregen:.5,manaraub:1,manaKill:.3},
+ 'Zweihand-Nahkampf':{dps:12,leben:4,lebenProz:3,feuer:3,kaelte:3,blitz:3,chaos:1.5,tempo:4,ruestung:2.5,ausweichen:.5,staerke:1,geschick:.6,regen:1.2,angrifftempo:2.5,flachPhys:2.5,flachEle:1.5,eleAngriff:1,nahkampfStufe:4,krit:.7,kritSchaden:.7,mana:.7,genauigkeit:1,wille:1.5,seltenheit:.7,betaeubung:.5,lebenTreffer:.6,raub:2.5,manaregen:.5,manaraub:1,manaKill:.3},
  'Leben + Resistenz':{dps:8,leben:5,lebenProz:4,feuer:4,kaelte:4,blitz:4,chaos:2.5,tempo:4,ruestung:2,ausweichen:2,regen:1.5,staerke:.7,geschick:.7,intelligenz:.7,mana:1,wille:1.5,betaeubung:.7,raub:1.5,manaregen:.5,manaraub:1,manaKill:.3},
  'Energieschild':{schild:5,intelligenz:1.5,feuer:3,kaelte:3,blitz:3,chaos:3,tempo:4,mana:2,wille:2.5,zauberStufe:4,zauberSchaden:2.5,zauberTempo:2.5,manaregen:1},
  'Zauber':{zauberStufe:5,zauberSchaden:4,zauberTempo:3,leben:3,schild:3,mana:2,manaregen:1.5,feuer:3,kaelte:3,blitz:3,chaos:1.5,tempo:4,wille:2.5,krit:1.5,kritSchaden:1.5,intelligenz:1},
- 'Angriff':{dps:12,flachPhys:3,flachEle:3,angrifftempo:3,krit:2.5,kritSchaden:2.5,leben:3.5,feuer:3,kaelte:3,blitz:3,chaos:1.5,tempo:4,ausweichen:2,ruestung:1,geschick:1,genauigkeit:1.2,wille:1.5,raub:2,manaregen:.5,manaraub:1,manaKill:.3},
+ 'Angriff':{dps:12,flachPhys:3,flachEle:3,angrifftempo:3,krit:2.5,kritSchaden:2.5,leben:3.5,feuer:3,kaelte:3,blitz:3,chaos:1.5,tempo:4,ausweichen:2,ruestung:1,geschick:1,genauigkeit:1,wille:1.5,raub:2,manaregen:.5,manaraub:1,manaKill:.3},
 };
 // Markt-Gewichte je Slot. Startschaetzung, wird ueber die Preis-Rueckmeldung nachjustiert.
 const G={leben:4,feuer:2.5,kaelte:2.5,blitz:2.5,chaos:2.5};

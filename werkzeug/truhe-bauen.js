@@ -1,0 +1,7 @@
+// Baut src/daten/truhe.json aus rohen Symbolausschnitten (69 x 69, RGB): node werkzeug/truhe-bauen.js roh.json
+const fs=require('fs'),L=require('../src/logik/truhelesen');const D=JSON.parse(fs.readFileSync(process.argv[2]));const F32=a=>Float32Array.from(a);
+const pack=v=>{let m=0;for(const x of v)m=Math.max(m,Math.abs(x));return Buffer.from(Int8Array.from(v,x=>Math.round(x/m*127)).buffer).toString('base64')};const stufe=n=>n.includes('-')?n.split('-')[0]:'normal',art=n=>n.split('-').pop();
+const st={};for(const r of D.runen)if(r.q==='echt'){const m=L.muster(F32(r.c)),k=st[stufe(r.n)]??=new Float32Array(m.length);m.forEach((x,i)=>k[i]+=x)}
+const zi={};for(const [n,c] of D.zahl){const l=L.teile(F32(c)).filter(t=>t.y1-t.y0>=10&&t.y1-t.y0<=18&&t.x1-t.x0<=12&&t.y0<=12);const s=String(n);let e=null;const g=[];for(const t of l){if(e===null?t.x0>14:t.x0-e<1||t.x0-e>6)continue;g.push(t);e=t.x1;if(g.length===s.length)break}if(g.length===s.length)g.forEach((t,i)=>zi[s[i]]??=[...L.bild(t)])}
+const aus={stufen:Object.fromEntries(Object.entries(st).map(([k,v])=>[k,pack(v)])),runen:D.runen.map(r=>({art:art(r.n),stufe:stufe(r.n),z:pack(L.zeichen(F32(r.c),stufe(r.n)))})),dinge:Object.fromEntries(Object.entries(D.dinge).map(([k,c])=>[k,pack(L.muster(F32(c)))])),ziffern:Object.entries(zi)};
+fs.writeFileSync(__dirname+'/../src/daten/truhe.json',JSON.stringify(aus));console.log(Object.keys(aus.stufen),aus.runen.length,'Runen, Ziffern',Object.keys(zi).join(''));

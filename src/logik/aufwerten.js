@@ -25,7 +25,7 @@ const IMPL=['alleres','feuer','kaelte','blitz','chaos','leben','mana'];
 const proEinheit=(char,slot,it)=>{const g=char.gewichte,o={};const rest=U.bedarf({...char,ausruestung:{...char.ausruestung,[slot]:null}});
  // Ein Widerstand zaehlt nur, wenn auch ein sehr guter Fund noch ganz in die Luecke passt. Sonst verspricht die Suche zu viel
  const voll=Object.fromEntries(rest.map(r=>[r.k,r.fehlt<Math.max(15,P.besterWert({...it,ilvl:char.stufe},r.k)||0)]));
- for(const k of Object.keys(W)){if(DEF.includes(k)||!g[k]||voll[k])continue;o[k]=g[k]/refIch(k,slot)}const e=['feuer','kaelte','blitz'].reduce((a,k)=>a+(o[k]||0),0);if(e)o.alleres=e;const at=['staerke','geschick','intelligenz'].reduce((a,k)=>a+(o[k]||0),0);if(at)o.alleattr=at;return o};
+ for(const k of Object.keys(W)){if(DEF.includes(k)||!g[k]||voll[k])continue;if(k==='genauigkeit'){const p=g[k]*U.trefferPunkte(char,slot,250,g)/250;if(p>1e-4)o[k]=p;continue}o[k]=g[k]/refIch(k,slot)}const e=['feuer','kaelte','blitz'].reduce((a,k)=>a+(o[k]||0),0);if(e)o.alleres=e;const at=['staerke','geschick','intelligenz'].reduce((a,k)=>a+(o[k]||0),0);if(at)o.alleattr=at;return o};
 // Was dein jetziges Teil auf der Karte wert ist, Runen eingerechnet, und was ein Fund mindestens erreichen muss, damit dort „Anziehen“ steht
 const huerde=(it,slot,char)=>{const w={...it.werte};for(const [k,v] of Object.entries(it.runenWerte||{}))w[k]=(w[k]||0)+v;return U.punkte(w,char.gewichte,slot,char).sum*(1+(char.schwelle+1)/100)};
 // Nur Werte, die es auf diesem Platz gibt. Die Seite nimmt hoechstens etwa 30 Filter an. sicher: Punkte, die der Fund schon durch die verlangte Ruestung mitbringt

@@ -55,6 +55,6 @@ function sofort(p,char){const a=char.ausruestung||{},l=[],z=(t,x='')=>l.push({t,
  if(p==='heilung'){if(!h('raub').length)z('Du hast keinen Lebensraub auf der Ausrüstung','Den gibt es auf Ringen, Handschuhen und Waffen');z('Das höchste Lebensfläschchen nehmen, das du tragen kannst','')}
  if(p==='element'||p==='chaos'){const U=require('./urteil');const b=U.bedarf(char).filter(x=>x.fehlt>0&&(p==='chaos')===(x.k==='chaos')).sort((x,y)=>y.fehlt-x.fehlt);if(b[0])z(`${b[0].name}: ${Math.round(b[0].jetzt)} %, dir fehlen ${Math.round(b[0].fehlt)} %`,p==='chaos'?'In der Kampagne reicht oft weniger, in Maps wird es wichtig':'Damit anfangen. Runen dafür stehen unter „Aufwerten“');else z('Hier fehlt dir nichts','Dann sind eher Leben oder Rüstung das Problem')}
  if(p==='betaeubt')z('Mehr Leben hilft mit','Die Betäubungsschwelle richtet sich nach deinem maximalen Leben');
- if(p==='verfehlt'){const s=teile(char).reduce((x,[,i])=>x+hat(i,'genauigkeit'),0);z(`Deine Ausrüstung gibt ${Math.round(s)} Treffgenauigkeit`,'Geschick erhöht sie ebenfalls')}
+ if(p==='verfehlt'){const T2=require('./treffer'),q=Math.round(T2.chance(char)*100);z(`Errechnete Trefferchance: ${q} %`,q>=98?'Daran liegt es kaum. Verfehlst du trotzdem, steht der Gegner meist zu weit weg: Mit Abstand sinkt die Trefferchance':`Nötig sind bei deiner Stufe etwa ${Math.round(1.2*1.2*T2.AUSW[Math.min(99,char.stufe-1)]/.871)} Treffgenauigkeit, du hast ${Math.round(T2.wert(char))}. Geschick erhöht sie auch`)}
  return l}
 module.exports={LISTE,MAX,an,gewichte,zu,baum,stand,plaetze,muss,runen,sofort};

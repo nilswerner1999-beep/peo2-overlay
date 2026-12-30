@@ -59,7 +59,10 @@ function plaetze(bild,PLATZ){const {K,gleich}=require('./logik/plaetze'),I=requi
  const o={};for(const [k,[a,p,b,u]] of Object.entries(PLATZ)){const v=patch([a+8,p+8,b-8,u-8]);if(v)o[k]=v}return o}
 // Ist der Passivbaum offen? Gibt den neuen Punktestand zurueck, sonst {fehlt}
 let baumW=null,baumNr=0;const baumWarten=new Map();
-function baum(bild,alt,start){if(zu)return Promise.resolve({fehlt:'ende'});if(!baumW){const {Worker}=require('worker_threads');baumW=new Worker(path.join(__dirname,'baumarbeiter.js'));baumW.unref();baumW.on('message',({nr,r})=>{baumWarten.get(nr)?.(r);baumWarten.delete(nr)});baumW.on('error',()=>{for(const f of baumWarten.values())f({fehlt:'fehler'});baumWarten.clear();baumW=null})}
- const g=bild.getSize(),nr=++baumNr;return Promise.race([new Promise(f=>{baumWarten.set(nr,f);baumW.postMessage({nr,px:new Uint8Array(bild.toBitmap()),w:g.width,h:g.height,alt,start})}),new Promise(f=>setTimeout(()=>f({fehlt:'zeit'}),15000))])}
+function faden(d){if(zu)return Promise.resolve({fehlt:'ende'});if(!baumW){const {Worker}=require('worker_threads');baumW=new Worker(path.join(__dirname,'baumarbeiter.js'));baumW.unref();baumW.on('message',({nr,r})=>{baumWarten.get(nr)?.(r);baumWarten.delete(nr)});baumW.on('error',()=>{for(const f of baumWarten.values())f({fehlt:'fehler'});baumWarten.clear();baumW=null})}
+ const nr=++baumNr;return Promise.race([new Promise(f=>{baumWarten.set(nr,f);baumW.postMessage({nr,...d})}),new Promise(f=>setTimeout(()=>f({fehlt:'zeit'}),15000))])}
+const baum=(bild,alt,start)=>{const g=bild.getSize();return faden({art:'baum',px:new Uint8Array(bild.toBitmap()),w:g.width,h:g.height,alt,start})};
+// Offenes Truhenfach, links oben. Andere Aufloesungen werden auf 1440 Pixel Hoehe gebracht
+function truhe(bild,hoehe=bild.getSize().height){const {BREIT,HOCH}=require('./logik/truhelesen'),s=hoehe/1440,g=bild.getSize(),w=Math.round(BREIT*s),h=Math.round(HOCH*s);if(w>g.width||h>g.height)return Promise.resolve({fehlt:'klein'});let t=bild.crop({x:0,y:0,width:w,height:h});if(s!==1)t=t.resize({width:BREIT,height:HOCH,quality:'best'});const z=t.getSize();return faden({art:'truhe',px:new Uint8Array(t.toBitmap()),w:z.width,h:z.height})}
 async function ende(){zu=true;baumW?.terminate();baumW=null;await hoechstens(arbeit,2000);const o=ocr;ocr=null;if(o)await hoechstens(o.then(w=>w.terminate()),2000)}
-module.exports={baum,plaetze,leiste,ende,aufnahme,ausBild,start};
+module.exports={baum,truhe,plaetze,leiste,ende,aufnahme,ausBild,start};

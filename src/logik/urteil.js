@@ -20,12 +20,16 @@ function verstaerkung(char){const b=char.belegt;if(b&&speicher.has(b))return spe
 const faktor=(k,slot,char)=>{const v=verstaerkung(char);return k in v&&k!=='koerper'?1+(v[k]+(k==='ruestung'&&slot==='koerper'?v.koerper:0))/100:1};
 // Verteidigungsarten, von denen du kaum etwas hast, bringen auch einzeln kaum etwas. Gibt die Art zurueck, von der du lebst
 function hauptArt(k,slot,char){if(!['ruestung','ausweichen','schild'].includes(k))return null;const s={ruestung:0,ausweichen:0,schild:0};for(const [sl,i] of Object.entries(char.ausruestung||{}))if(i&&sl!==slot)for(const x in s)s[x]+=(i.werte?.[x]||0)*(x==='schild'?3:1);const [h,m]=Object.entries(s).sort((a,b)=>b[1]-a[1])[0];return h!==k&&m>300&&s[k]<m*.2?h:null}
+const TR=require('./treffer');
+const trefferPunkte=(char,slot,v,gew)=>{const dps=char.ausruestung?.waffe?.kopf?.dps||0;return(TR.chance(char,slot,v)-TR.chance(char,slot))*(gew.dps||8)*Math.max(dps,150)/650*1.5};
 // Je mehr Ruestung du schon traegst, desto weniger bringt jeder weitere Punkt
 const satt=(k,slot,char)=>{if(k!=='ruestung'&&k!=='ausweichen')return 1;let r=0;for(const [s,i] of Object.entries(char.ausruestung||{}))if(i&&s!==slot)r+=i.werte?.[k]||0;return Math.min(1,1500/Math.max(1,r))};
 function punkte(werte,gew,slot,char){
  const aus={};let sum=0;const rest=summe(char.ausruestung,slot);
  for(const [k,v] of Object.entries(werte)){if(!W[k]||!gew[k])continue;let n=v*faktor(k,slot,char);
   if(RES.includes(k)){const luecke=Math.max(0,75+(k==='chaos'?0:char.zielAbzug)-(rest[k]||0)-(char.extra?.[k]||0));n=Math.min(v,luecke)}
+  // Treffgenauigkeit: so viel wert wie der Schaden, den sie wirklich bringt
+  if(k==='genauigkeit'){aus[k]=gew[k]*trefferPunkte(char,slot,v,gew);sum+=aus[k];continue}
   aus[k]=gew[k]*n/refIch(k,slot)*(hauptArt(k,slot,char)?.25:satt(k,slot,char));sum+=aus[k]}
  return{sum,aus};
 }
@@ -39,7 +43,7 @@ function vergleiche(neu,alt0,slot,char){
   if(!W[k])continue;const d=(neu.werte[k]||0)-(alt?.werte[k]||0);if(Math.abs(d)<.05)continue;
   const gewicht=Math.abs((b.aus[k]||0)-(a.aus[k]||0));let t=`${vz(d)}${einheit(k)} ${W[k][0]}`;const zs=[];const pb=PR.zu(k,char);if(pb.length&&!(need[k]&&!need[k].fehlt&&d>0))zs.push(d>0?`hilft gegen „${PR.LISTE[pb[0]].n}“`:`verschlimmert „${PR.LISTE[pb[0]].n}“`);
   if(need[k]&&d>0&&need[k].fehlt)zs.push(`dir fehlen noch ${rund(need[k].fehlt)} %`);
-  const fa=faktor(k,slot,char),ha=hauptArt(k,slot,char);if(ha&&g[k])zs.push(`bringt dir fast nichts: du lebst von ${W[ha][0]}`);else if(fa>1.05&&g[k])zs.push(`mit deinem Baum ca. ${vz(d*fa)}`);if(!g[k])zs.push('nützt deinem Charakter nicht');if(zs.length)t+=` (${zs.join(', ')})`;
+  const fa=faktor(k,slot,char),ha=hauptArt(k,slot,char);if(k==='genauigkeit'&&g[k]){const vor=TR.chance(char,slot,(alt?.werte[k]||0)+(alt?.runenWerte?.[k]||0)),nach=TR.chance(char,slot,neu.werte[k]||0);zs.push(Math.abs(vor-nach)<.005?`egal: du triffst trotzdem zu ${Math.round(nach*100)} %`:`Trefferchance ${Math.round(nach*100)} % statt ${Math.round(vor*100)} %`)}else if(ha&&g[k])zs.push(`bringt dir fast nichts: du lebst von ${W[ha][0]}`);else if(fa>1.05&&g[k])zs.push(`mit deinem Baum ca. ${vz(d*fa)}`);if(!g[k])zs.push('nützt deinem Charakter nicht');if(zs.length)t+=` (${zs.join(', ')})`;
   (d>0?besser:schlechter).push({t,gewicht});
  }
  besser.sort((x,y)=>y.gewicht-x.gewicht);schlechter.sort((x,y)=>y.gewicht-x.gewicht);
@@ -109,4 +113,4 @@ function markt(it,einst={}){
  const stufe=status==='gelb'&&!extra.levelItem?'ja':status==='weg'&&!knapp?'nein':'vielleicht';
  return{p,status,stufe,titel,gut,schwach,...extra};
 }
-module.exports={haendeFrei,verstaerkung,summe,bedarf,fuerMich,markt,punkte,vergleiche};
+module.exports={trefferPunkte,haendeFrei,verstaerkung,summe,bedarf,fuerMich,markt,punkte,vergleiche};

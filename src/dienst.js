@@ -19,8 +19,8 @@ module.exports=function(datei){
  for(const p of s.profile)for(const [k,i] of Object.entries(p.ausruestung||{}))if(i?.roh){const n=lies(i.roh);if(n)p.ausruestung[k]=n}
  // Werte, die eine neue Version dazulernt, bekommen das Gewicht der gewaehlten Vorlage
  for(const p of s.profile){const v=VORLAGEN[p.vorlage]||VORLAGEN['Zweihand-Nahkampf'];if(p.gewichte)for(const k of ['raub','manaregen','manaraub','manaKill'])p.gewichte[k]??=v[k]||0}
- // Ab 1.13: Treffgenauigkeit zaehlt bei Zweihand-Nahkampf nur, wenn du es selbst willst oder „Ich verfehle oft“ ankreuzt
- for(const p of s.profile)if(!p.ohneTreff){p.ohneTreff=1;if(p.vorlage==='Zweihand-Nahkampf'&&p.gewichte?.genauigkeit===1)p.gewichte.genauigkeit=0}
+ // Treffgenauigkeit wird seit 1.14 aus der Trefferchance berechnet, das Gewicht ist nur noch ein Faktor
+ for(const p of s.profile)if(p.ohneTreff!==2){p.ohneTreff=2;if(p.gewichte&&['Zweihand-Nahkampf','Angriff'].includes(p.vorlage))p.gewichte.genauigkeit=1}
  const haende=c=>{const n=c.ausruestung.nebenhand;if(n&&U.haendeFrei(n,c))delete c.ausruestung.nebenhand};s.profile.forEach(haende);
  const sichern=()=>{const t=datei+'.neu';fs.writeFileSync(t,JSON.stringify(s));fs.renameSync(t,datei)};
  const char=()=>s.profile[s.aktiv]||s.profile[0];
@@ -75,10 +75,16 @@ module.exports=function(datei){
   platzfelder:()=>PLATZ,
   verwertung:()=>V.uebersicht(exWert),attributRat:()=>AT.rat(char()),
   // Was du schon hast, kostet nichts und steht oben
-  verbessern:()=>{const frei=Object.fromEntries(Object.entries(s.vorrat||{}).map(([k,v])=>[k,v.n]));const l=VB.liste(spieler(),exWert,Object.fromEntries(A.aufwerten().map(x=>[x.slot,x.quote])));
-   for(const x of l){if(!x.ids?.length||x.bald)continue;const fehlt=[];for(const i of x.ids)if(frei[i]>0)frei[i]--;else fehlt.push(i);x.hast=!fehlt.length;x.teilweise=fehlt.length&&fehlt.length<x.ids.length;if(fehlt.length<x.ids.length){const k=fehlt.map(exWert);x.kosten=k.some(y=>y===null)?null:k.reduce((a,b)=>a+b,0)}}
-   return l.sort((a,b)=>(b.hast?1:0)-(a.hast?1:0))},
-  vorrat:()=>({liste:Object.entries(s.vorrat||{}).map(([id,v])=>({id,name:T.waehrung[id]||id,...v})).sort((a,b)=>a.name.localeCompare(b.name,'de')),brauch:[...new Set(VB.liste(spieler(),exWert).slice(0,6).flatMap(x=>x.ids||[]))].filter(i=>!(s.vorrat||{})[i]).map(i=>T.waehrung[i]||i)}),
+  verbessern:()=>{const frei=Object.fromEntries(Object.entries(s.vorrat||{}).map(([k,v])=>[k,v.n]));const l=VB.liste(spieler(),exWert,Object.fromEntries(A.aufwerten().map(x=>[x.slot,x.quote])),frei);
+   for(const x of l){if(!x.ids?.length)continue;if(x.ids[0]==='scrap'||x.ids[0]==='whetstone'){x.menge=frei[x.ids[0]]||0;continue}const fehlt=[];for(const i of x.ids)if(frei[i]>0)frei[i]--;else fehlt.push(i);x.hast=!fehlt.length;x.teilweise=fehlt.length&&fehlt.length<x.ids.length;if(fehlt.length<x.ids.length){const k=fehlt.map(exWert);x.kosten=k.some(y=>y===null)?null:k.reduce((a,b)=>a+b,0)}}
+   return l.sort((a,b)=>(b.hast&&!b.bald?1:0)-(a.hast&&!a.bald?1:0))},
+  vorrat:()=>({erhabene:(s.vorrat||{}).exalted?.n||0,budget:s.budget,liste:Object.entries(s.vorrat||{}).map(([id,v])=>({id,name:T.waehrung[id]||id,nutzt:VB.NUTZT.has(id),teuer:(exWert(id)||0)>=5&&(daten?.kurse.find(k=>k.id===id)?.vol||0)>=5?exWert(id):null,...v})).sort((a,b)=>a.name.localeCompare(b.name,'de')),brauch:[...new Set(VB.liste(spieler(),exWert).slice(0,6).flatMap(x=>x.ids||[]))].filter(i=>!(s.vorrat||{})[i]).map(i=>T.waehrung[i]||i)}),
+  // r: Ergebnis aus truhelesen. Ein Fach mit Runen ersetzt alle bisher gelesenen Runen, das Waehrungsfach seine festen Plaetze
+  truheGelesen:r=>{const jetzt=Date.now(),v={...(s.vorrat||{})},l=Object.entries(r.vorrat);const nRune=l.filter(([k])=>/-rune$/.test(k)).length;
+   if(r.fach==='raster'&&!l.length)return{fehler:r.unklar?'Die Runen in diesem Fach erkenne ich nicht sicher. Maus darauf und '+s.tasteItem+' geht immer.':'In diesem Fach ist nichts, was zum Verbessern taugt. Öffne das Fach mit Runen oder das Währungsfach.'};
+   if(nRune>=2)for(const k in v)if(/-rune$/.test(k))delete v[k];for(const [k,n] of l)if(n>0)v[k]={n,zeit:jetzt};else delete v[k];s.vorrat=v;sichern();
+   const st=l.filter(([k])=>/-rune$/.test(k)).reduce((a,[,n])=>a+n,0),t=[st?`${st} Runen`:'',...l.filter(([k,n])=>n>0&&!/-rune$/.test(k)).map(([k,n])=>`${n} ${T.waehrung[k]||k}`)].filter(Boolean);
+   return{ok:`Truhe gelesen: ${t.join(', ')}${r.unklar?`. ${r.unklar} Symbole nicht sicher erkannt`:''}`}},
   vorratWeg:id=>{if(id==='*')s.vorrat={};else delete s.vorrat?.[id];sichern();return true},
   // ---- Kurse
   daten:d=>{if(d&&d.kurse&&d.raten)daten=d;return !!daten},
