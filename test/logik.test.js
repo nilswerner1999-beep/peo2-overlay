@@ -194,3 +194,9 @@ test('Handelslinks: Attribut-Limit nur, wo jedes passende Teil das Attribut verl
  for(const art of ['Belt','Ring','Amulet','Quiver'])a.deepEqual(A.tragbar(c,art,o(0,0,0)),{lvl:{max:66}},art);
  a.deepEqual(A.tragbar(c,'Helmet',o(200,20,10),'ruestung'),{lvl:{max:66}});a.deepEqual(A.tragbar(c,'Helmet',o(60,20,10),'ruestung'),{lvl:{max:66},str:{max:60}});
  for(const typ of ['Belt','Ring','Amulet']){const q=JSON.parse(new URL(M.link({typ,werte:{leben:40},preis:5,waehrung:'exalted',tragbar:true,sofort:true,selten:'nonunique',treffer:0},c,'L',300)).searchParams.get('q')).query;a.deepEqual(Object.keys(q.filters.req_filters.filters),['lvl'])}});
+test('Build Blitzpfeil: Stufe 29 vollständig, Punkte wie im Guide gezählt',()=>{const BU=require('../src/logik/build'),b=BU.VON.blitzpfeil,T=require('../src/daten/texte.json').gemmen;const c={build:'blitzpfeil',klasse:'Ranger',stufe:29,attribute:{staerke:25,geschick:87,intelligenz:19},ausruestung:{},belegt:[],skills:[]};
+ // Der Guide zaehlt einen Waffensatz-Punkt einmal, nicht je Satz
+ a.deepEqual([29,41,60].map(s=>BU.plan({...c,stufe:s}).frei),[50,65,90]);const s=BU.seite(c,null,'F3','F4');a.equal(s.punkte,50);
+ for(const x of b.stufen)for(const f of x.f)a.ok(f.wozu||f.n==='Bogenschuss',f.n);a.match(s.f.find(f=>f.n==='Blitzrute').hinweis,/Mehrfachschuss I/);
+ for(let i=0;i<5;i++)for(const y of BU.seite(c,i).spiel.filter(y=>y.tausch)){const [weg,neu]=[...y.tausch.matchAll(/„([^“]+)“/g)].map(m=>m[1]);a.ok(b.stufen[i].f[0].u.includes(weg),i+' '+weg);a.ok(T[neu])}
+ a.ok(BU.seite(c,2).spiel.some(y=>y.tausch));a.ok(BU.seite(c,2).satz2);a.equal(BU.seite(c,1).satz2,null);a.doesNotMatch(JSON.stringify([b.bogenbau,b.tipps]),/undefined|null/)});
