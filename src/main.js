@@ -21,12 +21,12 @@ async function lesenLaut(){const auf=()=>{panel.setOpacity(durch?.8:1);karte.set
   // Einmal in Ruhe nachfassen: Manchmal ist das erste Bild noch im Uebergang
   if(r?.fehler&&!/passt nicht|Startpunkt|geskillten/.test(r.fehler)){panel.setOpacity(0);karte.setOpacity(0);await new Promise(f=>setTimeout(f,600));try{b=await aufnahme()}finally{auf()}r=await charakterLesen(b,true)}return r}
 async function panelZeigen(){
- if(panel._geht)panelAus();let bildNeu=null;
+ if(panel._geht)panelAus();let bildNeu=null;const ziel=inselAn?.ziel;
  // Angepinnt: F3 liest nur ab, das Fenster bleibt stehen
  if(panel.isVisible()&&dienst._s().angepinnt){if(liestGerade)return;liestGerade=true;try{const r=await lesenLaut();panel.webContents.send('pinmeldung',r?.fehler||r?.ok||'')}catch{}finally{liestGerade=false}return}
  if(panel.isVisible())return panelWeg();
  if(spielHwnd&&win.vorne()===spielHwnd){try{const b=bildNeu=await aufnahme();charakterLesen(b,false)}catch{}if(panel.isVisible())return}
- miniWeg();panel.setBounds(masse());panel.setOpacity(1);grund(bildNeu);panel.webContents.send('zeigen');panel.show();panel.focus();updateSuchen();P.beiBedarf()}
+ miniWeg();panel.setBounds(masse());panel.setOpacity(1);grund(bildNeu);panel.webContents.send('zeigen',ziel||null);panel.show();panel.focus();updateSuchen();P.beiBedarf()}
 // Schmale Leiste am Rand, breit nur fuer Baum und Tabellen. Gemerkt wird die Kante, an der sie haengt
 const SCHMAL=500,WEIT=980; // samt 10 Pixel Rand rundum fuer den weichen Schatten
 function masse(){const {seite,leiste:l}=dienst._s(),re=seite==='rechts';const da=l&&screen.getAllDisplays().find(({workArea:a})=>l.kante>=a.x-20&&l.kante<=a.x+a.width+20&&l.y>=a.y-10&&l.y<a.y+a.height-100);const d=(da||screen.getDisplayNearestPoint(screen.getCursorScreenPoint())).workArea;
@@ -42,13 +42,13 @@ function miniWeg(){if(inselAn)return inselWeg();if(mini?.isVisible())mini.hide()
 // Das kleine Symbol darf nie auf dem Bild sein, das gelesen wird: Es koennte ein Truhenfach verdecken
 async function aufnahme(){const an=mini?.isVisible();if(an){miniWeg();await new Promise(f=>setTimeout(f,90))}try{return await lesen.aufnahme()}finally{if(an)miniZeigen()}}
 // Die Insel: Das kleine Symbol klappt fuer eine Meldung auf und wird dann wieder klein. Klicks gehen dabei ins Spiel
-const INSEL={b:420,h:210};let inselZeit=null,inselAn=null;const schlange=[];
+const INSEL={b:420,h:262};let inselZeit=null,inselAn=null;const schlange=[];
 function inselOrt(){const m=dienst._s().mini||{},d=screen.getPrimaryDisplay().workArea,da=m.an&&m.x!==undefined&&screen.getAllDisplays().find(({workArea:a})=>m.x>=a.x-5&&m.x<a.x+a.width-20&&m.y>=a.y-5&&m.y<a.y+a.height-20),w=da?da.workArea:d;
  if(!m.an)return{x:Math.round(d.x+d.width/2-INSEL.b/2),y:d.y+14,seite:'mitte'};const x=da?m.x:d.x+8,y=da?m.y:d.y+Math.round(d.height*.3),re=x+MINI/2>w.x+w.width/2;return{x:re?x+MINI-INSEL.b:x,y:Math.min(y,w.y+w.height-INSEL.h),seite:re?'rechts':'links'}}
 function meldung(m){if(!m)return;const art=dienst._s().meldungen||'alle';if(art==='aus'||art==='wichtig'&&(m.w||1)<2)return;dienst.meldungMerken(m);if(panel.isVisible()){panel.webContents.send('hinweis',m);return}if(!spielHwnd||win.vorne()!==spielHwnd)return;
  if(schlange.length>3)schlange.shift();schlange.push(m);if(!inselAn)inselNaechste()}
 function inselNaechste(){clearTimeout(inselZeit);const m=schlange.shift();if(!m){if(inselAn){inselAn=null;mini.webContents.send('insel',null);inselZeit=setTimeout(()=>{if(inselAn)return;mini.hide();mini.setIgnoreMouseEvents(false);miniZeigen()},420)}return}
- const o=inselOrt();inselAn=m;mini.setIgnoreMouseEvents(true);mini.setBounds({x:o.x,y:o.y,width:INSEL.b,height:INSEL.h});const ms=m.w>=3?8500:m.l?.length?7000:5000;mini.webContents.send('insel',{...m,seite:o.seite,ms});if(!mini.isVisible())mini.showInactive();inselZeit=setTimeout(inselNaechste,ms)}
+ const o=inselOrt();inselAn=m;mini.setIgnoreMouseEvents(true);mini.setBounds({x:o.x,y:o.y,width:INSEL.b,height:INSEL.h});const ms=m.w>=3?8500:m.l?.length?7000:5000;mini.webContents.send('insel',{...m,seite:o.seite,ms,taste:m.ziel?dienst._s().tastePanel:null});if(!mini.isVisible())mini.showInactive();inselZeit=setTimeout(inselNaechste,ms)}
 function inselWeg(){clearTimeout(inselZeit);if(inselAn){inselAn=null;mini.webContents.send('insel',null)}mini.setIgnoreMouseEvents(false);if(mini.isVisible())mini.hide()}
 // Glas, Schriftgroesse und Bewegung gelten fuer alle Fenster
 function aussehen(){const s=dienst._s(),x={glas:s.glas??84,schrift:s.schrift||'normal',bewegung:s.bewegung!==false};for(const w of [panel,karte,mini])w?.webContents.send('aussehen',x);return x}

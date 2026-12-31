@@ -8,7 +8,7 @@ const sucheZu=()=>{$('#such').hidden=true};
 const suchen=async()=>{const q=$('#sq').value,n=++sNr,w=kl(q.trim());if(w.length<2){if(!w)sucheAuf();return}const l=await R('suche',q);if(n!==sNr)return;const se=ORTE.filter(([k,t,x])=>(k!=='gemmen'&&k!=='build'&&k!=='umbau'||Z.build)&&(kl(t).split(' ').some(y=>y.startsWith(w))||kl(t).includes(w)&&w.length>2||x.split(' ').some(y=>y.startsWith(w)))).slice(0,4);
  $('#serg').innerHTML=`${se.length?`<h2>Seiten</h2>${nav(se.map(([k,t])=>[k,'tempo','blau',t]))}`:''}${l.length?`<h2>Gegenstände</h2><div class="nav">${l.map(x=>`<button data-ding="${esc(x.n)}">${dingIk(x.f)}<div>${esc(x.n)}<small>${esc(x.art)}</small></div><em>${esc(x.preis||'')}</em></button>`).join('')}</div>`:''}${se.length||l.length?'':'<p class="leise" style="padding:6px 4px">Nichts gefunden. Versuch es mit einem Teil des Namens.</p>'}`};
 $('#lp').onclick=sucheAuf;$('#sx').onclick=sucheZu;$('#sq').oninput=suchen;$('#sq').onkeydown=e=>{if(e.key==='Enter')$('#serg button')?.click()};
-$('#serg').onclick=e=>{const b=e.target.closest('button');if(!b)return;sucheZu();if(b.dataset.geh)tab(b.dataset.geh);if(b.dataset.ding)tab('ding',{ding:b.dataset.ding})};
+$('#serg').onclick=e=>{const b=e.target.closest('button');if(!b)return;sucheZu();if(b.dataset.geh)tab(b.dataset.geh);if(b.dataset.ding)dingPop(b.dataset.ding)};
 Object.assign(SEITEN,{
 async ding(){const d=await R('ding',dingName);if(!d){H.innerHTML='<p>Dazu habe ich nichts gefunden.</p>';return}const jetzt=Z.kampagne?'kampagne':'endgame';
  H.innerHTML=`<div class="bh">${dingIk(d.fam||(d.art==='Einzigartig'?'unikat':'gemme'))}<div><b>${esc(d.n)}</b><p>${esc(d.art)}${d.stufe?`, ab Stufe ${d.stufe}`:''}</p></div></div>
