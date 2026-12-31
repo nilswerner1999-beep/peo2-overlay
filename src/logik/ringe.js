@@ -7,5 +7,5 @@ function rat(c){const a=c.ausruestung||{},an=['ring1','ring2'].find(k=>a[k]?.nam
  const roh=Object.fromEntries(U.bedarf(ohne).map(b=>[b.k,b.roh]));if(!an)roh.kaelte+=KALT;const fehlt=Object.keys(E).map(k=>({k,n:E[k][0],v:Math.max(0,Math.ceil(75-roh[k]))})).sort((x,y)=>y.v-x.v);
  // Mehr als etwa 65 % vom Grundelement und 40 % von den anderen gibt kein bezahlbarer Ring her
  const min=Object.fromEntries(fehlt.filter(x=>x.v>=4).map((x,i)=>[x.k,Math.min(x.v,i?40:65)]));
- return{an,weg:an?null:a[weg]?.name||null,zweit:a[zweit]?.name||null,fehlt:fehlt.filter(x=>x.v>0),min,basis:E[fehlt[0].k][1],reicht:fehlt.every(x=>!x.v||x.v<=(x===fehlt[0]?65:40))}}
-module.exports={rat,NAME};
+ return{an,platz:weg,weg:an?null:a[weg]?.name||null,zweit:a[zweit]?.name||null,fehlt:fehlt.filter(x=>x.v>0),min,basis:E[fehlt[0].k][1],reicht:fehlt.every(x=>!x.v||x.v<=(x===fehlt[0]?65:40))}}
+module.exports={rat,NAME,platz:c=>rat(c).platz};

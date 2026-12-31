@@ -76,10 +76,15 @@ function fuerMich(it,char){
  const w=char.ausruestung.waffe;if(it.slot==='waffe'&&!w&&char.vorlage==='Bogen'&&it.art!=='Bow')return leer('Andere Waffenart: du spielst mit dem Bogen');
  if(it.slot==='waffe'&&w&&w.art!==it.art&&!(NAHZWEI.includes(it.art)&&NAHZWEI.includes(w.art))){const d=Math.round(it.kopf.dps||0),e=Math.round(w.kopf?.dps||0);return leer(`Andere Waffenart: du spielst ${w.klasse}`,{warn:d>e&&d?[`Schaden pro Sekunde ${d} statt ${e}, aber Fertigkeiten und Baum passen nicht dazu`]:[]})}
  if(it.slot==='waffe'&&w&&w.art!==it.art){const no=SK.brauchen(char,it.art);if(no)return leer(`Andere Waffenart: ${no.n} braucht ${w.klasse}`)}
- const slots=it.slot==='ring'?['ring1','ring2']:[it.slot];
+ let slots=it.slot==='ring'?['ring1','ring2']:[it.slot];
+ // Was der Build verlangt, bleibt an. Verglichen wird mit dem anderen Ring, oder bei einem zweiten Stueck mit sich selbst
+ const FE=require('./fest'),fest=FE.plaetze(char),dabei=fest.filter(s=>slots.includes(s)),gleich=dabei.filter(s=>char.ausruestung[s].name===it.name);
+ if(gleich.length)slots=gleich;else if(dabei.length){slots=slots.filter(s=>!dabei.includes(s));if(!slots.length)return leer(`„${char.ausruestung[dabei[0]].name}“ bleibt an: Dein Build braucht es`,{passtNicht:false})}
  const v=slots.map(s=>vergleiche(it,char.ausruestung[s],s,char)).sort((a,b)=>b.prozent-a.prozent)[0];
+ if(dabei.length&&!gleich.length){v.bleibt=char.ausruestung[dabei[0]].name;v.warn.unshift(`„${v.bleibt}“ bleibt an, dein Build braucht es. Verglichen mit ${v.alt?`„${v.alt}“`:'dem leeren Platz'}`)}
+ if(!gleich.length&&/Einzigartig/.test(it.seltenheit)&&FE.namen(char).has(it.name)&&!v.fehltAttr&&!v.fehltStufe){const RI=require('./ringe'),ziel=it.slot==='ring'&&it.name===RI.NAME?RI.platz(char):v.slot,x=ziel===v.slot?v:vergleiche(it,char.ausruestung[ziel],ziel,char);return{...x,status:'gruen',build:'gehört zu deinem Build',titel:'Anziehen: gehört zu deinem Build'}}
  if(it.slot==='waffe'&&w&&w.art!==it.art)v.warn.unshift(`Andere Waffenart (${it.klasse}): deine Fertigkeiten müssen dazu passen`);
- if(/Einzigartig/.test(it.seltenheit)){const s=SW.pruefe(it,char);if(s){v.spielweise=s;v.warn.unshift(s.text)}}
+ if(/Einzigartig/.test(it.seltenheit)&&!FE.namen(char).has(it.name)){const s=SW.pruefe(it,char);if(s){v.spielweise=s;v.warn.unshift(s.text)}}
  const p=v.prozent>100?'mehr als doppelt so gut':(v.prozent>0?'+':v.prozent<0?'−':'')+Math.abs(v.prozent)+' %';
  if(v.fehltAttr)return{...v,status:'grau',passtNicht:v.fehltAttr>8,titel:`Nicht tragbar: ${v.fehltAttr} Attributpunkte zu wenig`};
  const gut=v.prozent>=char.schwelle;

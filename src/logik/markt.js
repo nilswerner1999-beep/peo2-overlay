@@ -18,7 +18,9 @@ const deB={};for(const [d,e] of Object.entries(T.basen))deB[e]??=d;
 // Hoechstwert und Art (Praefix/Suffix) je Wert, ueber alle Grundarten dieses Typs
 const merk={};
 function moeglich(typ,ilvl){return merk[typ+ilvl]??=(()=>{const o={},da=new Set();for(const [en,b] of Object.entries(P.M.basen)){if(b.t!==typ||!deB[en]||da.has(b.g.join()))continue;da.add(b.g.join());for(const g of P.pool({basis:deB[en],ilvl})?.gruppen||[])for(const w of g.w){if(!w.key||w.lokal||!(w.wert>0))continue;for(const k of w.key==='alleres'?['feuer','kaelte','blitz']:w.key==='alleattr'?['staerke','geschick','intelligenz']:[w.key==='schild'?'schildMod':w.key]){const x=o[k]??={max:0,s:g.s};if(w.wert>x.max){x.max=w.wert;if(w.key===k||k==='schildMod')x.s=g.s}}}}return o})()}
-const jetziges=(typ,char)=>{const s=SLOT[typ],i=char.ausruestung[s];return i&&(s!=='waffe'&&s!=='nebenhand'||TYP[typ]===i.art)?i:null};
+// Steckt im ersten Ringplatz ein Teil, das der Build verlangt, geht es um den anderen
+const platz=(typ,char)=>SLOT[typ]==='ring1'&&require('./fest').plaetze(char).includes('ring1')?'ring2':SLOT[typ];
+const jetziges=(typ,char)=>{const s=platz(typ,char),i=char.ausruestung[s];return i&&(s!=='waffe'&&s!=='nebenhand'||TYP[typ]===i.art)?i:null};
 const rund=x=>x>=10?Math.round(x):Math.round(x*10)/10;
 function hat(k,i){if(!i)return null;const w=x=>(i.werte[x]||0)+(i.runenWerte?.[x]||0);if(k==='ele')return w('feuer')+w('kaelte')+w('blitz');if(k==='schildMod')return w('schild');if(k==='ruestung'||k==='ausweichen'||k==='schild'||k==='dps')return i.kopf[k]||0;if(k==='fassungen')return i.fassungen||0;if(k==='pdps'||k==='kritW'||k==='aps')return null;return w(k)}
 // Alles, was die Seite zum Zeichnen braucht: je Wert Name, Vorschlag, was du hast und was hoechstens geht
@@ -28,7 +30,7 @@ function felder(typ,char){const m=moeglich(typ,Math.min(82,Math.max(20,char.stuf
  return{typ,name:NAME[typ],teil:i?.name||null,gruppen:GRUPPEN.map(([n,l])=>({name:n,felder:l.filter(gibt).map(k=>{const h=hat(k,i);return{k,name:name(k),e:einheit(k),min:start(k,h),hat:h?rund(h):null,max:m[k]?rund(m[k].max):null,art:KOPF[k]||k==='ele'?null:m[k]?.s||null}})})).filter(g=>g.felder.length)}}
 const U_ref=(k,typ)=>require('./werte').refVon(k,SLOT[typ]);
 // "Was mir fehlt": offene Widerstaende ohne das jetzige Teil, Leben und was das Teil jetzt an Schutz bringt
-function fehlt(typ,char){const f=felder(typ,char),alle=Object.fromEntries(f.gruppen.flatMap(g=>g.felder).map(x=>[x.k,x])),o={};const s=SLOT[typ];const rest=U.bedarf({...char,ausruestung:{...char.ausruestung,[s]:null}}).filter(r=>RES.includes(r.k)&&r.fehlt>0&&alle[r.k]).sort((a,b)=>(a.k==='chaos')-(b.k==='chaos')||b.fehlt-a.fehlt).slice(0,2);
+function fehlt(typ,char){const f=felder(typ,char),alle=Object.fromEntries(f.gruppen.flatMap(g=>g.felder).map(x=>[x.k,x])),o={};const s=platz(typ,char);const rest=U.bedarf({...char,ausruestung:{...char.ausruestung,[s]:null}}).filter(r=>RES.includes(r.k)&&r.fehlt>0&&alle[r.k]).sort((a,b)=>(a.k==='chaos')-(b.k==='chaos')||b.fehlt-a.fehlt).slice(0,2);
  for(const r of rest)o[r.k]=Math.max(5,Math.min(Math.ceil(r.fehlt),alle[r.k].min));if(alle.leben)o.leben=alle.leben.min;if(alle.tempo)o.tempo=Math.max(10,alle.tempo.hat||0);if(alle.dps)o.dps=alle.dps.min;if(RUEST.has(typ)){const d=A.verteidigung(char);if(alle[d])o[d]=alle[d].min}return o}
 // Wie viele der angekreuzten Werte ein Fund haben muss. 0 = automatisch: Vier und mehr Wuensche auf einem Teil gibt es bezahlbar fast nie
 const AUTO=[0,1,2,3,3,3,4,4];const noetig=(n,t)=>{t=Number(t)||0;return t>0?Math.min(n,t):AUTO[n]??Math.ceil(n*.55)};

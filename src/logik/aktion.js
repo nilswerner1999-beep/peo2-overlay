@@ -6,7 +6,7 @@ function entscheide(o,k){const i=o.ich,m=o.markt,p=o.preis,vw=o.verwerten,A=(far
  if(o.angelegt||o.fehler)return null;
  if(/trägst/.test(i?.titel||''))return A('grau','Angelegt','trägst du gerade');
  const wert=p&&p.wert!==null&&p.wert!==undefined&&!p.unsicher?p.wert:null,teuer=wert!==null&&wert>=k.div/4;
- const plus=i?.prozent>100?'mehr als doppelt so gut':i?.prozent!==undefined?`+${i.prozent} % für dich`:'';
+ const plus=i?.build?i.build:i?.prozent>100?'mehr als doppelt so gut':i?.prozent!==undefined?`+${i.prozent} % für dich`:'';
  if(o.gemme?.wohin&&!teuer){const w=o.gemme.wohin,f=w.find(x=>!x.ok);return f?A('gruen','Einbauen',`in „${f.f}“`):A('grau','Schon drin',`in „${w[0].f}“`)}
  if(p?.boerse)return teuer?A('rot','Mitnehmen',p.text):wert>=.5?A('gold','Mitnehmen',p.text):A('grau','Kleinkram',p.text);
  if(p?.kandidaten)return A('offen','Erst identifizieren',p.kandidaten.length?`kann ${p.kandidaten[0].name} sein (${p.kandidaten[0].preis})`:'');

@@ -5,8 +5,8 @@ const idVon={};for(const [n,[ref]] of Object.entries(T.mods)){const id=T.ids[n];
 const HAND={alleres:idVon['#% to all elemental resistances'],alleattr:idVon['# to all attributes'],seltenheit:T.ids['#% erhöhte seltenheit gefundener gegenstände']};
 const statId=k=>HAND[k]||(W[k]?.[2]||[]).map(r=>idVon[r.toLowerCase()]).find(Boolean)||null;
 const dpsZiel=st=>650*Math.pow(Math.min(80,st)/80,1.6)*.8;
-function liste(char,liga,budget){const aus=[];
- for(const [slot,it] of Object.entries(char.ausruestung)){if(!it||!it.slot)continue;
+function liste(char,liga,budget){const aus=[],fest=require('./fest').plaetze(char);
+ for(const [slot,it] of Object.entries(char.ausruestung)){if(!it||!it.slot||fest.includes(slot))continue;
   // Widerstaende zaehlen nur, soweit sie ohne dieses Teil noch fehlen
   const rest=U.bedarf({...char,ausruestung:{...char.ausruestung,[slot]:null}});const g={...char.gewichte};for(const r of rest)if(r.fehlt<=0)g[r.k]=0;
   let jetzt,soll,wunsch=[];
