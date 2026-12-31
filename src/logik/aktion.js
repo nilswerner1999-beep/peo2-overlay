@@ -9,7 +9,7 @@ function entscheide(o,k){const i=o.ich,m=o.markt,p=o.preis,vw=o.verwerten,A=(far
  const plus=i?.prozent>100?'mehr als doppelt so gut':i?.prozent!==undefined?`+${i.prozent} % für dich`:'';
  if(p?.boerse)return teuer?A('rot','Mitnehmen',p.text):wert>=.5?A('gold','Mitnehmen',p.text):A('grau','Kleinkram',p.text);
  if(p?.kandidaten)return A('offen','Erst identifizieren',p.kandidaten.length?`kann ${p.kandidaten[0].name} sein (${p.kandidaten[0].preis})`:'');
- const an=i?.status==='gruen'&&o.istTeil,frei=/leer|frei/.test(i?.titel||'');
+ const an=i?.status==='gruen'&&(o.istTeil||o.flasche),frei=/leer|frei/.test(i?.titel||'');
  if(teuer)return A('rot','Verkaufen',`${p.text}${an&&!frei?`. Für dich auch +${i.prozent} %`:''}`);
  if(an)return A('gruen','Anziehen',(frei?'Platz ist frei':plus)+(wert>=5?`, Marktwert ${p.text}`:m?.stufe==='ja'?', auch am Markt interessant':''));
  if(i?.status==='gelb'&&i.fehltStufe)return A('gruen','Aufheben',i.titel.replace(/^Aufheben: /,''));
@@ -29,6 +29,7 @@ function entscheide(o,k){const i=o.ich,m=o.markt,p=o.preis,vw=o.verwerten,A=(far
  if(o.art==='Jewel'&&i?.status==='gruen')return A('gruen','Einsetzen','passt zu deinem Charakter');
  if(m?.status==='gelb')return A('gold','Verkaufen','vorher im Markt den Preis prüfen');
  if(o.art==='Jewel'&&i?.status==='gelb')return A('gruen','Einsetzen','brauchbar, wenn ein Platz frei ist');
+ if(o.flasche&&i.status==='offen')return A('offen','Erst vergleichen',i.titel);if(o.flasche)return A('grau','Liegen lassen',i.titel);
  if((o.art==='Flask'||o.art==='Charm')&&i?.status==='gelb')return A('gruen','Behalten',i.titel);
  if(o.quest)return A('gruen','Behalten','Quest-Gegenstand');
  if(o.art==='Flask'||o.art==='Charm'||o.art==='Jewel')return A('grau','Liegen lassen',o.art==='Jewel'?'bringt dir wenig':'nichts Besonderes');
