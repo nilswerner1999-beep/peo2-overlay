@@ -1,3 +1,3 @@
 // Rechnet in einem eigenen Faden, damit Overlay und Karte beim Lesen von Baum und Truhe nicht haengen
 const {parentPort}=require('worker_threads');const L=require('./logik/baumlesen'),T=require('./logik/truhelesen');
-parentPort.on('message',({nr,art,px,w,h,alt,start,gelernt})=>{let r;try{r=art==='truhe'?T.lies(px,w,h,false,gelernt):L.lies(px,w,h,alt,start)}catch(e){r={fehlt:'fehler: '+e.message}}parentPort.postMessage({nr,r})});
+parentPort.on('message',({nr,art,px,w,h,alt,start,gelernt,bilder})=>{let r;try{r=art==='truhe'?T.lies(px,w,h,false,gelernt,bilder):L.lies(px,w,h,alt,start)}catch(e){r={fehlt:'fehler: '+e.message}}parentPort.postMessage({nr,r})});

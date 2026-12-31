@@ -52,12 +52,15 @@ function besetzt(c){if(belegt(c))return true;let n=0,g=0;for(let y=14;y<58;y+=2)
 // Gelernte Symbole: Farbmuster als Text, damit sie in den Speicher passen
 const packe=m=>Buffer.from(Int8Array.from(m,v=>Math.max(-127,Math.min(127,Math.round(v*600)))).buffer).toString('base64');
 const pack0=s=>{const b=Buffer.from(s,'base64'),o=new Float32Array(G*G*3);let q=0;for(let i=0;i<o.length;i++){o[i]=b.readInt8(i);q+=o[i]*o[i]}q=Math.sqrt(q)||1;for(let i=0;i<o.length;i++)o[i]/=q;return o};
-function lies(px,W,Hh,rgb,gelernt){const kenne=Object.entries(gelernt||{}).flatMap(([id,l])=>l.map(x=>[id,pack0(x)])),fremd=[];if(W<BREIT||Hh<HOCH)return{fehlt:'klein'};px=klar(px);const d=laden(),o={};let unklar=0;
+// Muster aus den offiziellen Bildern, nur wenn deren Selbstpruefung bestanden ist. Die Datei wird je Stand einmal gelesen
+let bildM=null;function bilder(datei){if(!datei)return null;try{const z=require('fs').statSync(datei).mtimeMs;if(bildM?.datei!==datei||bildM.z!==z){const j=JSON.parse(require('fs').readFileSync(datei,'utf8'));bildM={datei,z,s:j.schwelle,a:j.abstand,l:j.aktiv?Object.entries(j.m).map(([id,m])=>[id,pack0(m[0]),pack0(m[1])]):[]}}return bildM}catch{return null}}
+function ausBild(m,b){if(!b?.l.length)return null;let e=[null,-1],z=-1;for(const [id,n,h] of b.l){const p=Math.max(punkt(m,n),punkt(m,h));if(p>e[1]){z=e[1];e=[id,p]}else if(p>z)z=p}return e[1]>=b.s&&e[1]-z>=b.a&&e[0][0]!=='~'?e[0]:null}
+function lies(px,W,Hh,rgb,gelernt,bildDatei){const offiziell=bilder(bildDatei);const kenne=Object.entries(gelernt||{}).flatMap(([id,l])=>l.map(x=>[id,pack0(x)])),fremd=[];if(W<BREIT||Hh<HOCH)return{fehlt:'klein'};px=klar(px);const d=laden(),o={};let unklar=0;
  let fest=0;const da={};for(const [id,[x,y]] of Object.entries(FEST)){const c=zelle(px,W,x,y,rgb),p=punkt(muster(c),d.dinge.find(z=>z[0]===id)[1]);if(p>.55)fest++;const n=p>.8?menge(c):0;/* Zahl nicht lesbar: alten Stand behalten */if(n!==null)da[id]=n}
  if(fest>=3){for(const [id,[x,y]] of Object.entries(PLATZ)){const c=zelle(px,W,x,y,rgb);if(!belegt(c)){da[id]=0;continue}const n=menge(zelle(px,W,x+(FEST[id]?4:0),y+(FEST[id]?3:0),rgb))??menge(c);if(n!==null)da[id]=n;else{delete da[id];unklar++}}return{fach:'waehrung',vorrat:da,unklar}}
  const r=raster(px,W);if(r<.4)return{fehlt:'raster',r};
  const wo=[];for(let j=0;j<12;j++)for(let i=0;i<12;i++){const c=zelle(px,W,X0+i*TEIL,Y0+j*TEIL,rgb);const x=gemme(c)||rune(c);if(x?.unklar){unklar++;wo.push([i+1,j+1]);continue}if(x){o[x.id]=(o[x.id]||0)+(menge(c)??1);continue}
   const m=muster(c);let da=false;for(const [id,v] of d.dinge)if(punkt(m,v)>.88){o[id]=(o[id]||0)+(menge(c)??1);da=true}if(da||!besetzt(c))continue;
-  const k=kenne.map(([id,v])=>[id,punkt(m,v)]).sort((a,b)=>b[1]-a[1]),z=k.find(q=>q[0]!==k[0][0]);if(k[0]?.[1]>.88&&(!z||k[0][1]-z[1]>.03)){o[k[0][0]]=(o[k[0][0]]||0)+(menge(c)??1);continue}fremd.push({x:i+1,y:j+1,m:packe(m)})}
+  const k=kenne.map(([id,v])=>[id,punkt(m,v)]).sort((a,b)=>b[1]-a[1]),z=k.find(q=>q[0]!==k[0][0]);if(k[0]?.[1]>.88&&(!z||k[0][1]-z[1]>.03)){o[k[0][0]]=(o[k[0][0]]||0)+(menge(c)??1);continue}const bi=ausBild(m,offiziell);if(bi){o[bi]=(o[bi]||0)+(menge(c)??1);continue}fremd.push({x:i+1,y:j+1,m:packe(m)})}
  return{fach:'raster',vorrat:o,unklar,wo,r,fremd:fremd.length<=24?fremd:[]}}
 module.exports={besetzt,packe,klar,lies,zelle,muster,zeichen,teile,bild,passung,rune,menge,gemme,glyphen,belegt,FEST,PLATZ,BREIT,HOCH,F,G,H,X0,Y0,TEIL};

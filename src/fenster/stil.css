@@ -44,3 +44,4 @@ input[type=range]{appearance:none;padding:0;height:20px;background:none;border:0
 
 /* Kacheln leuchten in ihrer eigenen Farbe */
 .ka[class*="k-"]:not(.k-grau){background-image:linear-gradient(145deg,rgba(255,255,255,.42),rgba(255,255,255,.04) 48%,rgba(0,0,0,.14));box-shadow:0 2px 11px color-mix(in srgb,var(--k,#0000) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.4)}
+.k-x{background-color:var(--k)}
