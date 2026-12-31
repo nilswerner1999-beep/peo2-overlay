@@ -16,7 +16,7 @@ async function charakterLesen(bild,laut,ohneBilder){try{await new Promise(f=>set
  const r=dienst.ablesen(w);r.verdeckt=!!w.verdeckt;r.neu.push(...dazu);panel.webContents.send('gelesen',r);return r}catch(e){return{fehler:'Ablesen fehlgeschlagen: '+e.message}}}
 async function panelZeigen(){
  if(panel.isVisible())return panelWeg();
- if(spielHwnd&&win.vorne()===spielHwnd){try{const b=await lesen.aufnahme();charakterLesen(b,false)}catch{}if(panel.isVisible())return}
+ if(spielHwnd&&win.vorne()===spielHwnd){try{const b=await aufnahme();charakterLesen(b,false)}catch{}if(panel.isVisible())return}
  miniWeg();panel.setBounds(masse());panel.setOpacity(dienst._s().deckkraft/100);panel.show();panel.focus();panel.webContents.send('zeigen');updateSuchen();P.beiBedarf()}
 // Schmale Leiste am Rand, breit nur fuer Baum und Tabellen. Gemerkt wird die Kante, an der sie haengt
 const SCHMAL=480,WEIT=960;
@@ -30,6 +30,8 @@ function setzeDurch(an){durch=an;panel.setIgnoreMouseEvents(an);panel.setOpacity
 // Kleines Symbol: ein Klick oeffnet die Leiste, ziehen verschiebt es
 const MINI=54;function miniZeigen(){const m=dienst._s().mini;if(!m?.an||panel.isVisible()||mini.isVisible())return;const d=screen.getPrimaryDisplay().workArea,ok=m.x!==undefined&&screen.getAllDisplays().some(({workArea:a})=>m.x>=a.x-5&&m.x<a.x+a.width-20&&m.y>=a.y-5&&m.y<a.y+a.height-20);mini.setBounds({x:ok?m.x:d.x+8,y:ok?m.y:d.y+Math.round(d.height*.3),width:MINI,height:MINI});try{const n=dienst.heute({protokollDa:!!log.pfad}).hinweise.filter(x=>x.w>=5).length;mini.webContents.send('stand',{n,fest:!!m.fest})}catch{}mini.showInactive()}
 function miniWeg(){if(mini?.isVisible())mini.hide()}
+// Das kleine Symbol darf nie auf dem Bild sein, das gelesen wird: Es koennte ein Truhenfach verdecken
+async function aufnahme(){const an=mini?.isVisible();if(an){miniWeg();await new Promise(f=>setTimeout(f,90))}try{return await lesen.aufnahme()}finally{if(an)miniZeigen()}}
 // Kurze Meldung oben in der Mitte, nimmt dem Spiel nie die Tasten weg
 let meldZeit=null;function meldung(m){if(!m||panel.isVisible()||karte.isVisible())return;const d=screen.getPrimaryDisplay().workArea;karte._maus={x:Math.round(d.x+d.width/2-228),y:d.y+80};karte._meldung=true;karte.webContents.send('item',{meldung:m});clearTimeout(meldZeit);meldZeit=setTimeout(()=>{if(karte._meldung)karteWeg()},7000)}
 function panelWeg(){if(durch)setzeDurch(false);panel.hide();miniZeigen();if(spielHwnd)win.nachVorne(spielHwnd)}
@@ -44,7 +46,7 @@ async function itemPruefen(){
   win.kopiere(); // genau ein Tastendruck pro Hotkey
   for(let i=0;i<30&&win.ablageNr()===nr;i++)await new Promise(f=>setTimeout(f,20));
   let o;if(win.ablageNr()===nr)o={fehler:'Nichts kopiert. Maus direkt aufs Item halten. Läuft das Spiel als Administrator, starte auch das Overlay als Administrator.'};
-  else{await new Promise(f=>setTimeout(f,30));const t=await clipboard.readText();const d=screen.getDisplayNearestPoint(maus).bounds;o=dienst.bewerte(t,{rechts:(d.x+d.width-maus.x)/d.height,oben:(maus.y-d.y)/d.height});if(o.angelegt){panel.webContents.send('neu');lesen.aufnahme().then(b=>charakterLesen(b,false,true)).catch(()=>{})}await clipboard.writeText(vorher)}
+  else{await new Promise(f=>setTimeout(f,30));const t=await clipboard.readText();const d=screen.getDisplayNearestPoint(maus).bounds;o=dienst.bewerte(t,{rechts:(d.x+d.width-maus.x)/d.height,oben:(maus.y-d.y)/d.height});if(o.angelegt){panel.webContents.send('neu');aufnahme().then(b=>charakterLesen(b,false,true)).catch(()=>{})}await clipboard.writeText(vorher)}
   karteZeigen(o,maus);return o;
  }finally{laeuft=false}}
 function karteZeigen(o,maus){karte._maus=maus;karte._meldung=false;karte.webContents.send('item',o);globalShortcut.register('Escape',karteWeg)}
@@ -64,7 +66,7 @@ function logSchauen(){if(!log.pfad)return;try{const n=fs.statSync(log.pfad).size
 const regelDatei=()=>path.join(app.getPath('userData'),'regeln.json');
 async function regelnHolen(){try{const r=await fetch('https://raw.githubusercontent.com/nilswerner1999-beep/peo2-overlay/daten/regeln.json',{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)return;const t=await r.text();if(t.length>3e6)return;if(dienst.regelnNeu(JSON.parse(t)).ok){fs.writeFileSync(regelDatei(),t);if(dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();panel.webContents.send('neu')}}catch{}}
 // Bild und Stand in eine Datei. Der GitHub-Zugang ist nie dabei
-async function problem(){const b=dienst.problemBericht();const an=panel.isVisible();let bild=null;try{if(an)panel.setOpacity(0);miniWeg();await new Promise(f=>setTimeout(f,200));bild=await lesen.aufnahme()}catch{}finally{if(an)panel.setOpacity(dienst._s().deckkraft/100)}
+async function problem(){const b=dienst.problemBericht();const an=panel.isVisible();let bild=null;try{if(an)panel.setOpacity(0);miniWeg();await new Promise(f=>setTimeout(f,200));bild=await aufnahme()}catch{}finally{if(an)panel.setOpacity(dienst._s().deckkraft/100)}
  const n=new Date().toISOString().slice(0,16).replace(/[:T]/g,'-'),f=path.join(app.getPath('downloads'),`PoE2-Overlay-Problem-${n}.json`);fs.writeFileSync(f,JSON.stringify({version:app.getVersion(),...b,protokollGefunden:!!log.pfad,bild:bild?'data:image/jpeg;base64,'+bild.toJPEG(82).toString('base64'):null}));if(!TEST)shell.showItemInFolder(f);return{ok:true,datei:f}}
 function filterSchreiben(){const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2');fs.mkdirSync(o,{recursive:true});const f=path.join(o,'PoE2-Overlay.filter');fs.writeFileSync(f,dienst.filterText());return f}
 // Neue Versionen laden im Hintergrund, installiert wird erst auf Klick
@@ -99,7 +101,7 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='protokollStand')return!dienst._s().protokoll?.an?{text:'Ausgeschaltet.'}:log.pfad?{gut:true,text:'Gefunden: '+log.pfad}:{text:'Client.txt nicht gefunden. Sie liegt im Spielordner unter „logs“.'};
  if(k==='protokollWahl'){const r=await dialog.showOpenDialog(panel,{title:'Client.txt im Ordner „logs“ von Path of Exile 2 wählen',filters:[{name:'Client.txt',extensions:['txt']}],properties:['openFile']});if(r.canceled)return{};const f=r.filePaths[0];if(!/client\.txt$/i.test(f))return{fehler:'Das ist nicht die Client.txt.'};dienst.setze('protokoll',{an:true,pfad:f});logStart();return{ok:true}}
  if(k==='heute')return dienst.heute({protokollDa:!!log.pfad});
- if(k==='lesen'){karteWeg();panel.setOpacity(0);await new Promise(f=>setTimeout(f,180));let b;try{b=await lesen.aufnahme()}finally{panel.setOpacity(dienst._s().deckkraft/100)}return charakterLesen(b,true)}
+ if(k==='lesen'){karteWeg();panel.setOpacity(0);await new Promise(f=>setTimeout(f,180));let b;try{b=await aufnahme()}finally{panel.setOpacity(dienst._s().deckkraft/100)}return charakterLesen(b,true)}
  if(k==='fest'){karte._fest=!karte._fest;return karte._fest}
  if(k==='craften'){karteWeg();if(!panel.isVisible())panelZeigen();panel.webContents.send('reiter',a[0]==='rezepte'?'rezepte':'craft');return}
  if(k==='setze'&&['goldKnapp','modus','filterStrenge'].includes(a[0])){dienst.setze(...a);if(dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();return true}
