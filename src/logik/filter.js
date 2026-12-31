@@ -6,9 +6,9 @@ const WAFFE={'Two Hand Sword':'Two Hand Swords','Two Hand Mace':'Two Hand Maces'
 const ALLE=['Helmets','Body Armours','Gloves','Boots','Rings','Amulets','Belts','Two Hand Swords','Two Hand Maces','One Hand Swords','One Hand Maces','Quarterstaves','Bows','Crossbows','Staves','Talismans','Spears','Daggers','Wands','Sceptres','Quivers','Bucklers','Targes','Crest Shields','Tower Shields','Foci'];
 const BA=require('./basis');
 const q=l=>l.map(x=>`"${x}"`).join(' ');
-// Fuenf Signale. Dieselben Farben wie auf der Karte: rot Geld, gold Preis pruefen, gruen fuer dich, blau Craft-Basis, grau nur bei Zeit. Karten sind lila.
+// Fuenf Signale. Dieselben Farben wie auf der Karte: rot Geld, gold Preis pruefen, gruen fuer dich, blau Craft-Basis, grau nur bei Zeit. Karten sind lila, Fruchtkeime tuerkis.
 // Leuchtend: dunkle Flaeche in der Signalfarbe, Rand in voller Farbe. Toene gibt es nur drei: viel Geld, Preis pruefen, fuer dich
-const SIG={geld:[224,53,43],pruef:[255,194,46],ich:[79,215,111],bau:[60,140,255],zeit:[139,133,121],karte:[170,95,235]};
+const SIG={geld:[224,53,43],pruef:[255,194,46],ich:[79,215,111],bau:[60,140,255],zeit:[139,133,121],karte:[170,95,235],keim:[60,205,215]};
 const stil=(s,gr,{hell=.42,deck=225,rand=255,text=[255,255,255,255],ton,strahl,punkt}={})=>['SetFontSize '+gr,'SetTextColor '+text.join(' '),`SetBorderColor ${SIG[s].join(' ')} ${rand}`,`SetBackgroundColor ${SIG[s].map(x=>Math.round(x*hell)).join(' ')} ${deck}`,...(ton?['PlayAlertSound '+ton]:[]),...(strahl?['PlayEffect '+strahl]:[]),...(punkt?['MinimapIcon '+punkt]:[])];
 const STIL={
  viel:stil('geld',45,{hell:.8,deck:250,ton:'6 300',strahl:'Red',punkt:'0 Red Star'}),
@@ -25,6 +25,9 @@ const STIL={
  karte5:stil('karte',45,{hell:.6,deck:245,ton:'2 260',strahl:'Purple',punkt:'0 Purple Hexagon'}),
  karte:stil('karte',40,{strahl:'Purple Temp',punkt:'1 Purple Square'}),
  karteK:stil('karte',34,{hell:.25,rand:150}),
+ keim5:stil('keim',44,{hell:.5,deck:245,ton:'2 260',strahl:'Cyan',punkt:'0 Cyan Raindrop'}),
+ keim:stil('keim',38,{strahl:'Cyan Temp',punkt:'1 Cyan Raindrop'}),
+ keimK:stil('keim',34,{hell:.25,rand:170,punkt:'2 Cyan Raindrop'}),
  zeit:stil('zeit',34,{hell:.3,rand:200}),
  schrott:stil('zeit',27,{hell:0,deck:120,rand:0,text:[165,160,150,190]}),
 };
@@ -46,6 +49,8 @@ function baue({kurse,uniques,exProDiv,char,streng,stand,gold=true,ex=null,kampag
   s('Chaos ab Stufe 75, 10 Raeume, bis 6 Punkte',UL,75,'karte5');s('Chaos ab Stufe 65, starke Seelenkerne',UL,65,'karte');s('Chaos, kurz',UL,0,kampagne?'karte5':'karteK');
   s('besondere Barya',['Test of Cunning Barya','Test of Strength Barya','Test of Time Barya','Test of Will Barya'],0,'karte5');
   block('Relikte fuer die Pruefung der Sekhemas',['Rarity Normal Magic',`BaseType == ${q(['Amphora Relic','Coffer Relic','Incense Relic','Seal Relic','Tapestry Relic','Urn Relic','Vase Relic'])}`],'karteK')}
+ // Fruchtkeime aus Rissen. Der Reiche waechst zu Waehrung und Katalysatoren und ist selbst gut handelbar
+ {const s=(t,b,stl,l)=>block(`Fruchtkeim: ${t}`,[...(l?['ItemLevel >= '+l]:[]),`BaseType == ${q(b)}`],stl),R=['Banded Wombgift','Ornate Wombgift','Signet Wombgift'];s('Reich, wird zu Waehrung',['Lavish Wombgift'],'keim5');s('Offenbarend, wird zu einem Bruchstein',['Revelatory Wombgift'],'keim');s('Ring, Amulett oder Guertel mit Spitzenstufen',R,'keim',82);s('Ring, Amulett oder Guertel',R,'keimK')}
  const ub={};for(const u of uniques)if(EN.has(u.b)&&!u.c&&u.div>=.5&&(u.z||0)>=5)ub[u.b]=1;const ul=Object.keys(ub).sort();if(ul.length)block('Einzigartig, kann viel wert sein',['Rarity Unique',`BaseType == ${q(ul)}`],'viel');
  const maps=!kampagne,scharf=maps&&st!=='entspannt',spitze=st==='spitze',ab65='AreaLevel >= 65';
  if(scharf){const j={};for(const u of uniques)if(EN.has(u.b)&&!u.c)(j[u.b]??=[]).push(u);const l=Object.keys(j).filter(b=>j[b].every(u=>u.div*exProDiv<1&&(u.z||0)>=20)).sort();if(l.length)block('Einzigartig, fast nichts wert',[ab65,'Rarity Unique',`BaseType == ${q(l)}`],'zeit')}
