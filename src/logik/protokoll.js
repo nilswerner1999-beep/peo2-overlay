@@ -3,7 +3,10 @@
 const GEBIET=/Generating level (\d+) area "([^"]{1,60})"(?: with seed (\d+))?/,STUFE=/\] : (\S{1,40}) \(([^)]{1,60})\) .{0,30}\b(?:Stufe|level) (\d{1,3})\b/i;
 const TOD=/\] : (\S{1,40}) (?:has been slain|wurde (?:getötet|erschlagen|besiegt|niedergestreckt|umgebracht))\b/i,PUNKT=/\] : (?!\S+: )[^:]{0,60}(Passiv\S*punkt|Passive Skill Point|Waffensatz\S*punkt)/i;
 const ORTE=[...new Set(require('../daten/kampagne.json').map(k=>k.ort))].sort((a,b)=>b.length-a.length);
-function zeile(z){let m=z.match(GEBIET);if(m)return{art:'gebiet',stufe:+m[1],id:m[2],karte:/^Map/.test(m[2])&&!/Hideout/.test(m[2]),akt:+(m[2].match(/^G(\d)_/)||[])[1]||null,...(m[3]?{saat:m[3]}:{})};m=z.match(STUFE);if(m&&+m[3]>=2&&+m[3]<=100)return{art:'stufe',name:m[1],klasse:m[2],stufe:+m[3]};
+// Jede Zeile beginnt mit der Uhrzeit des Spiels. Damit stimmen Dauer und Zahl der Karten auch nach einem Neustart des Overlays
+const uhr=z=>{const m=z.match(/^(\d{4})\/(\d\d)\/(\d\d) (\d\d):(\d\d):(\d\d) /);return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+m[6]).getTime():null};
+const zeile=z=>{const e=lesZeile(z),t=e&&uhr(z);return t?{...e,zeit:t}:e};
+function lesZeile(z){let m=z.match(GEBIET);if(m)return{art:'gebiet',stufe:+m[1],id:m[2],karte:/^Map/.test(m[2])&&!/Hideout/.test(m[2]),akt:+(m[2].match(/^G(\d)_/)||[])[1]||null,...(m[3]?{saat:m[3]}:{})};m=z.match(STUFE);if(m&&+m[3]>=2&&+m[3]<=100)return{art:'stufe',name:m[1],klasse:m[2],stufe:+m[3]};
  m=z.match(TOD);if(m)return{art:'tod',name:m[1]};if(PUNKT.test(z))return{art:'punkt'};
  const s=(z.match(/\] : (.{3,90})$/)||[])[1];if(s&&/betreten|entered/i.test(s)){const o=ORTE.find(x=>s.toLowerCase().includes(x.toLowerCase().replace(/^(das|die|der) /,'')));if(o)return{art:'ort',ort:o}}return null}
 // Alles in einem Textstueck, in Reihenfolge

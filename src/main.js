@@ -70,7 +70,7 @@ async function itemPruefen(){
   win.kopiere(); // genau ein Tastendruck pro Hotkey
   for(let i=0;i<30&&win.ablageNr()===nr;i++)await new Promise(f=>setTimeout(f,20));
   let o;if(win.ablageNr()===nr)o={fehler:'Nichts kopiert. Maus direkt aufs Item halten. Läuft das Spiel als Administrator, starte auch das Overlay als Administrator.'};
-  else{await new Promise(f=>setTimeout(f,30));const t=await clipboard.readText();const d=screen.getDisplayNearestPoint(maus).bounds;o=dienst.bewerte(t,{links:(maus.x-d.x)/d.height,rechts:(d.x+d.width-maus.x)/d.height,oben:(maus.y-d.y)/d.height});if(o.angelegt){panel.webContents.send('neu');aufnahme().then(b=>charakterLesen(b,false,true)).catch(()=>{})}await clipboard.writeText(vorher)}
+  else{await new Promise(f=>setTimeout(f,30));const t=await clipboard.readText();const d=screen.getDisplayNearestPoint(maus).bounds;o=dienst.bewerte(t,{links:(maus.x-d.x)/d.height,rechts:(d.x+d.width-maus.x)/d.height,oben:(maus.y-d.y)/d.height});if(o.gelernt)panel.webContents.send('neu');if(o.angelegt){panel.webContents.send('neu');aufnahme().then(b=>charakterLesen(b,false,true)).catch(()=>{})}await clipboard.writeText(vorher)}
   karteZeigen(o,maus);return o;
  }finally{laeuft=false}}
 function karteZeigen(o,maus){karte._maus=maus;karte.webContents.send('item',{...o,_fest:!!karte._fest});globalShortcut.register('Escape',karteWeg)}
@@ -85,7 +85,7 @@ function logLesen(von,bis){const h=fs.openSync(log.pfad,'r');try{const b=Buffer.
 function logEreignis(e,still){const r=dienst.protokollEreignis(e,still);if(!r)return;if(r.stufe&&dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();if(!still){if(r.hinweis)meldung(r.hinweis);if(r.stufe||r.neu)panel.webContents.send('neu')}}
 function logStart(){log.pfad=logFinden();log.rest='';if(!log.pfad)return;try{log.pos=fs.statSync(log.pfad).size;
   // Zum Start nur das letzte Gebiet, damit nichts Altes gemeldet wird
-  const l=PK.lies(logLesen(Math.max(0,log.pos-262144),log.pos)),g=l.filter(x=>x.art==='gebiet').at(-1);if(g)logEreignis(g,true)}catch{log.pfad=null}}
+  const l=PK.lies(logLesen(Math.max(0,log.pos-6291456),log.pos));dienst.protokollRueckblick(l);const g=l.filter(x=>x.art==='gebiet').at(-1);if(g)logEreignis(g,true)}catch{log.pfad=null}}
 function logSchauen(){if(!log.pfad)return;try{const n=fs.statSync(log.pfad).size;if(n<log.pos){log.pos=n;log.rest='';return}if(n===log.pos)return;const von=Math.max(log.pos,n-1048576),t=log.rest+logLesen(von,n);log.pos=n;const i=t.lastIndexOf('\n');log.rest=t.slice(i+1).slice(-4000);for(const e of PK.lies(t.slice(0,i+1)))logEreignis(e)}catch{}}
 // Regeln (Filter-Raenge, Rezepte, Kampagne, Builds) kommen wie die Preise von GitHub, ohne neue Version
 const regelDatei=()=>path.join(app.getPath('userData'),'regeln.json');
@@ -144,7 +144,7 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='preisstand')return{...prStand,zugang:fs.existsSync(zugangDatei())};
  if(k==='build'){const b=dienst.buildDatei();const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2','BuildPlanner');fs.mkdirSync(o,{recursive:true});const f=path.join(o,b.name+'.build');fs.writeFileSync(f,b.inhalt);return f}
  if(k==='mitte'){dienst.setze('leiste',null);panel.setBounds(masse());return}
- if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||k==='skillsLesen'||k==='bilderPruefen'||k==='urteile'||k==='protokollEreignis'||k==='meldungMerken'||k==='preisMeldungen'||k==='regelnNeu'||k==='problemBericht'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
+ if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||k==='skillsLesen'||k==='bilderPruefen'||k==='urteile'||k==='protokollEreignis'||k==='protokollRueckblick'||k==='meldungMerken'||k==='preisMeldungen'||k==='regelnNeu'||k==='problemBericht'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
  let vor=null;if(k==='setze'&&/^taste/.test(a[0])){vor=true;tasten(false)}
  const r=await dienst[k](...a);if(vor)waechter();if(k==='setze'&&['glas','schrift','bewegung'].includes(a[0]))aussehen();
  if(k==='setze'&&a[0]==='protokoll')logStart();if(k==='setze'&&a[0]==='mini'&&!a[1]?.an)miniWeg();
