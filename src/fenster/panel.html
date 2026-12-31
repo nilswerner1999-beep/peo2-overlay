@@ -1,14 +1,12 @@
 <!doctype html><html lang="de"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data:"><title>PoE2-Overlay</title>
 <link rel="stylesheet" href="stil.css"><link rel="stylesheet" href="panel.css">
-<div id="leiste"><nav id="tabs">
-<button data-t="kurse"><span class="ka k-gruen" data-ik="muenze"></span><span>Kurse</span></button>
-<button data-t="verlauf"><span class="ka k-blau" data-ik="schild"></span><span>Items</span></button>
-<button data-t="truhe"><span class="ka k-orange" data-ik="truhe"></span><span>Truhe</span></button>
-<button data-t="markt"><span class="ka k-gold" data-ik="lupe"></span><span>Markt</span></button>
-<button data-t="filter"><span class="ka k-lila" data-ik="trichter"></span><span>Filter</span></button>
+<header><nav id="tabs" aria-label="Bereiche">
+<button data-t="heute"><span class="ka k-blau" data-ik="haken"></span><span>Heute</span></button>
+<button data-t="items"><span class="ka k-gruen" data-ik="schild"></span><span>Items</span></button>
+<button data-t="beute"><span class="ka k-orange" data-ik="truhe"></span><span>Beute</span></button>
+<button data-t="markt"><span class="ka k-gold" data-ik="muenze"></span><span>Markt</span></button>
 <button data-t="charakter"><span class="ka k-rosa" data-ik="person"></span><span>Charakter</span></button>
-<button data-t="baum"><span class="ka k-tuerkis" data-ik="baum"></span><span>Baum</span></button>
-<button data-t="einst"><span class="ka k-grau" data-ik="regler"></span><span>Einstellungen</span></button>
-</nav><button id="upd" class="haupt" hidden></button><div id="stand" class="leise"></div></div>
-<header><h1 id="titel"></h1><div id="unter" class="wahl" hidden></div><button id="zu" class="still" title="Schließen (Esc)" aria-label="Schließen"><svg viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></header>
-<main id="inhalt"></main><div id="meldung" role="status"></div><script src="farben.js"></script><script src="panel.js"></script></html>
+</nav><div id="werk"><button id="zahnrad" data-t="einst" title="Einstellungen" aria-label="Einstellungen"><i data-ik="regler"></i></button><button id="klein" title="Zum Symbol verkleinern" aria-label="Zum Symbol verkleinern"><svg viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"><path d="M2 11h10"/></svg></button><button id="zu" title="Schließen (Esc)" aria-label="Schließen"><svg viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"><path d="M2 2l10 10M12 2L2 12"/></svg></button></div></header>
+<div id="kopf"><h1 id="titel"></h1><button id="upd" class="haupt klein" hidden></button><div id="unter" hidden></div></div>
+<main id="inhalt"></main><footer id="stand" class="leise"></footer><div id="meldung" role="status"></div>
+<script src="farben.js"></script><script src="panel.js"></script><script src="seiten/heute.js"></script><script src="seiten/umbau.js"></script><script src="seiten/geld.js"></script><script src="seiten/rezepte.js"></script><script src="seiten/filter.js"></script><script src="seiten/items.js"></script><script src="seiten/beute.js"></script><script src="seiten/markt.js"></script><script src="seiten/werte.js"></script><script src="seiten/build.js"></script><script src="seiten/baum.js"></script><script src="seiten/einst.js"></script><script src="start.js"></script></html>

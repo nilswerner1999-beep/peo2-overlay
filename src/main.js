@@ -1,4 +1,4 @@
-const {app,BrowserWindow,globalShortcut,ipcMain,clipboard,screen,shell,Tray,Menu,nativeImage,safeStorage}=require('electron');
+const {app,BrowserWindow,globalShortcut,ipcMain,clipboard,screen,shell,dialog,Tray,Menu,nativeImage,safeStorage}=require('electron');
 const path=require('path'),fs=require('fs');const lesen=require('./lesen');
 const {autoUpdater}=require('electron-updater');
 const TEST=process.argv.includes('--selbsttest');
@@ -6,7 +6,7 @@ const SPIEL='Path of Exile 2';
 if(TEST)app.setPath('userData',path.join(app.getPath('temp'),'poe2-overlay-test-'+Date.now()));
 if(!TEST&&!app.requestSingleInstanceLock())app.quit();
 const win=process.platform==='win32'?require('./win'):{vorne:()=>0,titel:()=>'',nachVorne(){},ablageNr:()=>0,kopiere:()=>false,tasten:()=>false};
-let panel,karte,tray,dienst,spielHwnd=0,tastenAn=false,laeuft=false;
+let panel,karte,mini,durch=false,weit=false,tray,dienst,spielHwnd=0,tastenAn=false,laeuft=false;
 const seite=(w,n)=>w.loadFile(path.join(__dirname,'fenster',n));
 const opt={frame:false,show:false,skipTaskbar:true,alwaysOnTop:true,fullscreenable:false,maximizable:false,minimizable:false,backgroundColor:'#1c1c1f',webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true,contextIsolation:true}};
 function sicher(w){w.setAlwaysOnTop(true,'screen-saver');w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault())}
@@ -17,14 +17,25 @@ async function charakterLesen(bild,laut,ohneBilder){try{await new Promise(f=>set
 async function panelZeigen(){
  if(panel.isVisible())return panelWeg();
  if(spielHwnd&&win.vorne()===spielHwnd){try{const b=await lesen.aufnahme();charakterLesen(b,false)}catch{}if(panel.isVisible())return}
- const p=dienst._s().panelPos;const d=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
- let g=p&&screen.getAllDisplays().some(({workArea:a})=>p.x>=a.x-50&&p.x<a.x+a.width-80&&p.y>=a.y-10&&p.y<a.y+a.height-60)?p:null;
- if(!g){const b=Math.min(940,d.width-40),h=Math.min(700,d.height-60);g={x:Math.round(d.x+(d.width-b)/2),y:d.y,width:b,height:h}}
- panel.setBounds(g);panel.setOpacity(dienst._s().deckkraft/100);panel.show();panel.focus();panel.webContents.send('zeigen');updateSuchen();P.beiBedarf()}
-function panelWeg(){panel.hide();if(spielHwnd)win.nachVorne(spielHwnd)}
+ miniWeg();panel.setBounds(masse());panel.setOpacity(dienst._s().deckkraft/100);panel.show();panel.focus();panel.webContents.send('zeigen');updateSuchen();P.beiBedarf()}
+// Schmale Leiste am Rand, breit nur fuer Baum und Tabellen. Gemerkt wird die Kante, an der sie haengt
+const SCHMAL=480,WEIT=960;
+function masse(){const {seite,leiste:l}=dienst._s(),re=seite==='rechts';const da=l&&screen.getAllDisplays().find(({workArea:a})=>l.kante>=a.x-20&&l.kante<=a.x+a.width+20&&l.y>=a.y-10&&l.y<a.y+a.height-100);const d=(da||screen.getDisplayNearestPoint(screen.getCursorScreenPoint())).workArea;
+ const b=Math.min(d.width-20,Math.max(420,(weit?l?.w:l?.s)||(weit?WEIT:SCHMAL))),h=Math.min(d.height,(da&&l.h)||Math.round(d.height*.88)),k=da?l.kante:re?d.x+d.width:d.x;
+ return{x:Math.round(Math.max(d.x,Math.min(d.x+d.width-b,re?k-b:k))),y:Math.max(d.y,Math.min(da?l.y:d.y,d.y+d.height-h)),width:Math.round(b),height:h}}
+function masseMerken(){if(!panel.isVisible()||TEST)return;const b=panel.getBounds(),{seite,leiste:l}=dienst._s();dienst.setze('leiste',{...l,kante:seite==='rechts'?b.x+b.width:b.x,y:b.y,h:b.height,[weit?'w':'s']:b.width})}
+// Durchklicken: Die Leiste bleibt sichtbar, die Maus geht ins Spiel
+function durchklicken(){if(!panel.isVisible())return;setzeDurch(!durch);if(durch&&spielHwnd)win.nachVorne(spielHwnd)}
+function setzeDurch(an){durch=an;panel.setIgnoreMouseEvents(an);panel.setOpacity(dienst._s().deckkraft/100*(an?.8:1));panel.webContents.send('durch',an)}
+// Kleines Symbol: ein Klick oeffnet die Leiste, ziehen verschiebt es
+const MINI=54;function miniZeigen(){const m=dienst._s().mini;if(!m?.an||panel.isVisible()||mini.isVisible())return;const d=screen.getPrimaryDisplay().workArea,ok=m.x!==undefined&&screen.getAllDisplays().some(({workArea:a})=>m.x>=a.x-5&&m.x<a.x+a.width-20&&m.y>=a.y-5&&m.y<a.y+a.height-20);mini.setBounds({x:ok?m.x:d.x+8,y:ok?m.y:d.y+Math.round(d.height*.3),width:MINI,height:MINI});try{const n=dienst.heute({protokollDa:!!log.pfad}).hinweise.filter(x=>x.w>=5).length;mini.webContents.send('stand',{n,fest:!!m.fest})}catch{}mini.showInactive()}
+function miniWeg(){if(mini?.isVisible())mini.hide()}
+// Kurze Meldung oben in der Mitte, nimmt dem Spiel nie die Tasten weg
+let meldZeit=null;function meldung(m){if(!m||panel.isVisible()||karte.isVisible())return;const d=screen.getPrimaryDisplay().workArea;karte._maus={x:Math.round(d.x+d.width/2-228),y:d.y+80};karte._meldung=true;karte.webContents.send('item',{meldung:m});clearTimeout(meldZeit);meldZeit=setTimeout(()=>{if(karte._meldung)karteWeg()},7000)}
+function panelWeg(){if(durch)setzeDurch(false);panel.hide();miniZeigen();if(spielHwnd)win.nachVorne(spielHwnd)}
 // Karte schliesst sich von selbst, sobald die Maus Item und Karte verlaesst
-let folge=null;function verfolge(){clearInterval(folge);let weg=0;folge=setInterval(()=>{if(!karte.isVisible()||karte._fest)return;const p=screen.getCursorScreenPoint(),m=karte._maus,b=karte.getBounds(),r=45;const nah=Math.abs(p.x-m.x)<r&&Math.abs(p.y-m.y)<r||p.x>b.x-r&&p.x<b.x+b.width+20&&p.y>b.y-20&&p.y<b.y+b.height+20;weg=nah?0:weg+1;if(weg>=3)karteWeg()},80)}
-function karteWeg(){clearInterval(folge);karte._fest=false;if(karte.isVisible())karte.hide();globalShortcut.unregister('Escape')}
+let folge=null;function verfolge(){clearInterval(folge);let weg=0;folge=setInterval(()=>{if(!karte.isVisible()||karte._fest||karte._meldung)return;const p=screen.getCursorScreenPoint(),m=karte._maus,b=karte.getBounds(),r=45;const nah=Math.abs(p.x-m.x)<r&&Math.abs(p.y-m.y)<r||p.x>b.x-r&&p.x<b.x+b.width+20&&p.y>b.y-20&&p.y<b.y+b.height+20;weg=nah?0:weg+1;if(weg>=3)karteWeg()},80)}
+function karteWeg(){clearInterval(folge);karte._meldung=false;karte._fest=false;if(karte.isVisible())karte.hide();globalShortcut.unregister('Escape')}
 async function itemPruefen(){
  if(laeuft)return;if(karte.isVisible()){const p=screen.getCursorScreenPoint(),m=karte._maus;const gleich=Math.hypot(p.x-m.x,p.y-m.y)<12;karteWeg();if(gleich)return}
  laeuft=true;
@@ -36,10 +47,25 @@ async function itemPruefen(){
   else{await new Promise(f=>setTimeout(f,30));const t=await clipboard.readText();const d=screen.getDisplayNearestPoint(maus).bounds;o=dienst.bewerte(t,{rechts:(d.x+d.width-maus.x)/d.height,oben:(maus.y-d.y)/d.height});if(o.angelegt){panel.webContents.send('neu');lesen.aufnahme().then(b=>charakterLesen(b,false,true)).catch(()=>{})}await clipboard.writeText(vorher)}
   karteZeigen(o,maus);return o;
  }finally{laeuft=false}}
-function karteZeigen(o,maus){karte._maus=maus;karte.webContents.send('item',o);globalShortcut.register('Escape',karteWeg)}
+function karteZeigen(o,maus){karte._maus=maus;karte._meldung=false;karte.webContents.send('item',o);globalShortcut.register('Escape',karteWeg)}
 function karteLegen(h){const m=karte._maus||{x:0,y:0};const d=screen.getDisplayNearestPoint(m).workArea;const b=400;h=Math.min(Math.ceil(h),d.height-20);
  let x=m.x+28;if(x+b>d.x+d.width)x=m.x-b-28;const y=Math.max(d.y+8,Math.min(m.y-60,d.y+d.height-h-8));
  karte.setBounds({x:Math.max(d.x,Math.round(x)),y:Math.round(y),width:b,height:h});if(!karte.isVisible()){karte.showInactive();verfolge()}}
+// Spielprotokoll: nur lesen, nur neue Zeilen, nur Stufe und Gebiet. Alle zwei Sekunden ein Blick auf die Dateigroesse
+const PK=require('./logik/protokoll');const log={pfad:null,pos:0,rest:''};
+function logFinden(){const p=dienst._s().protokoll;if(!p?.an)return null;if(p.pfad&&fs.existsSync(p.pfad))return p.pfad;let b=null;for(const f of PK.PFADE)try{const m=fs.statSync(f).mtimeMs;if(!b||m>b.m)b={f,m}}catch{}return b?.f||null}
+function logLesen(von,bis){const h=fs.openSync(log.pfad,'r');try{const b=Buffer.alloc(bis-von);fs.readSync(h,b,0,b.length,von);return b.toString('utf8')}finally{fs.closeSync(h)}}
+function logEreignis(e,still){const r=dienst.protokollEreignis(e);if(!r)return;if(r.stufe&&dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();if(!still){if(r.hinweis)meldung(r.hinweis);if(r.stufe)panel.webContents.send('neu')}}
+function logStart(){log.pfad=logFinden();log.rest='';if(!log.pfad)return;try{log.pos=fs.statSync(log.pfad).size;
+  // Zum Start nur das letzte Gebiet, damit nichts Altes gemeldet wird
+  const l=PK.lies(logLesen(Math.max(0,log.pos-262144),log.pos)),g=l.filter(x=>x.art==='gebiet').at(-1);if(g)logEreignis(g,true)}catch{log.pfad=null}}
+function logSchauen(){if(!log.pfad)return;try{const n=fs.statSync(log.pfad).size;if(n<log.pos){log.pos=n;log.rest='';return}if(n===log.pos)return;const von=Math.max(log.pos,n-1048576),t=log.rest+logLesen(von,n);log.pos=n;const i=t.lastIndexOf('\n');log.rest=t.slice(i+1).slice(-4000);for(const e of PK.lies(t.slice(0,i+1)))logEreignis(e)}catch{}}
+// Regeln (Filter-Raenge, Rezepte, Kampagne, Builds) kommen wie die Preise von GitHub, ohne neue Version
+const regelDatei=()=>path.join(app.getPath('userData'),'regeln.json');
+async function regelnHolen(){try{const r=await fetch('https://raw.githubusercontent.com/nilswerner1999-beep/peo2-overlay/daten/regeln.json',{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)return;const t=await r.text();if(t.length>3e6)return;if(dienst.regelnNeu(JSON.parse(t)).ok){fs.writeFileSync(regelDatei(),t);if(dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();panel.webContents.send('neu')}}catch{}}
+// Bild und Stand in eine Datei. Der GitHub-Zugang ist nie dabei
+async function problem(){const b=dienst.problemBericht();const an=panel.isVisible();let bild=null;try{if(an)panel.setOpacity(0);miniWeg();await new Promise(f=>setTimeout(f,200));bild=await lesen.aufnahme()}catch{}finally{if(an)panel.setOpacity(dienst._s().deckkraft/100)}
+ const n=new Date().toISOString().slice(0,16).replace(/[:T]/g,'-'),f=path.join(app.getPath('downloads'),`PoE2-Overlay-Problem-${n}.json`);fs.writeFileSync(f,JSON.stringify({version:app.getVersion(),...b,protokollGefunden:!!log.pfad,bild:bild?'data:image/jpeg;base64,'+bild.toJPEG(82).toString('base64'):null}));if(!TEST)shell.showItemInFolder(f);return{ok:true,datei:f}}
 function filterSchreiben(){const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2');fs.mkdirSync(o,{recursive:true});const f=path.join(o,'PoE2-Overlay.filter');fs.writeFileSync(f,dienst.filterText());return f}
 // Neue Versionen laden im Hintergrund, installiert wird erst auf Klick
 // Gesucht wird beim Start, beim Oeffnen des Panels (hoechstens alle 10 Minuten) und auf Klick in den Einstellungen
@@ -59,43 +85,53 @@ const P=require('./preise')({hole:(...a)=>fetch(...a),warte:ms=>new Promise(f=>s
  neu:d=>{dienst.daten(d);fs.writeFileSync(cacheDatei(),JSON.stringify(d));if(dienst._s().filterAuto)filterSchreiben();panel.webContents.send('neu')},melde:m=>{prStand=m;panel.webContents.send('preisstand',m)}});
 async function preiseStart(){try{const d=JSON.parse(fs.readFileSync(cacheDatei(),'utf8'));if(P.gueltig(d)){dienst.daten(d);P.merke(d);if(dienst._s().filterAuto)filterSchreiben();panel.webContents.send('neu')}}catch{}
  const p=P.aktualisieren(false);if(TEST)await p;setInterval(()=>P.beiBedarf(),30*60e3)}
-function tasten(an){if(an===tastenAn)return;tastenAn=an;const s=dienst._s();for(const [t,f] of [[s.tastePanel,panelZeigen],[s.tasteItem,itemPruefen]])try{an?globalShortcut.register(t,f):globalShortcut.unregister(t)}catch{}
+function tasten(an){if(an===tastenAn)return;tastenAn=an;const s=dienst._s();for(const [t,f] of [[s.tastePanel,panelZeigen],[s.tasteItem,itemPruefen],[s.tasteDurch,durchklicken]])try{an?globalShortcut.register(t,f):globalShortcut.unregister(t)}catch{}
  if(!an)karteWeg()}
-function waechter(){const h=win.vorne();const istSpiel=h&&win.titel(h)===SPIEL;if(istSpiel)spielHwnd=h;tasten(!!istSpiel||!!BrowserWindow.getFocusedWindow())}
+function waechter(){const h=win.vorne();const istSpiel=h&&win.titel(h)===SPIEL;if(istSpiel)spielHwnd=h;const an=!!istSpiel||!!BrowserWindow.getFocusedWindow();if(!an)miniWeg();else if(istSpiel)miniZeigen();tasten(an)}
 ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='kopieren'){await clipboard.writeText(String(a[0]));return true}
  if(k==='zu')return e.sender===karte.webContents?karteWeg():panelWeg();
+ if(k==='breit'){if(weit!==!!a[0]){weit=!!a[0];if(panel.isVisible())panel.setBounds(masse())}return true}
+ if(k==='klein'){dienst.setze('mini',{...dienst._s().mini,an:true});panelWeg();return true}
+ if(k==='auf'){if(!panel.isVisible())panelZeigen();return true}
+ if(k==='ziehen'){const m=dienst._s().mini;if(m.fest)return;const c=screen.getCursorScreenPoint();if(a[0]==='los')mini._zug={x:c.x-mini.getBounds().x,y:c.y-mini.getBounds().y};else if(mini._zug){const x=c.x-mini._zug.x,y=c.y-mini._zug.y;mini.setBounds({x,y,width:MINI,height:MINI});if(a[0]==='ende'){mini._zug=null;dienst.setze('mini',{...m,x,y})}}return}
+ if(k==='problem')return problem().catch(e=>({fehler:'Speichern fehlgeschlagen: '+e.message}));
+ if(k==='protokollStand')return!dienst._s().protokoll?.an?{text:'Ausgeschaltet.'}:log.pfad?{gut:true,text:'Gefunden: '+log.pfad}:{text:'Client.txt nicht gefunden. Sie liegt im Spielordner unter „logs“.'};
+ if(k==='protokollWahl'){const r=await dialog.showOpenDialog(panel,{title:'Client.txt im Ordner „logs“ von Path of Exile 2 wählen',filters:[{name:'Client.txt',extensions:['txt']}],properties:['openFile']});if(r.canceled)return{};const f=r.filePaths[0];if(!/client\.txt$/i.test(f))return{fehler:'Das ist nicht die Client.txt.'};dienst.setze('protokoll',{an:true,pfad:f});logStart();return{ok:true}}
+ if(k==='heute')return dienst.heute({protokollDa:!!log.pfad});
  if(k==='lesen'){karteWeg();panel.setOpacity(0);await new Promise(f=>setTimeout(f,180));let b;try{b=await lesen.aufnahme()}finally{panel.setOpacity(dienst._s().deckkraft/100)}return charakterLesen(b,true)}
  if(k==='fest'){karte._fest=!karte._fest;return karte._fest}
- if(k==='craften'){karteWeg();if(!panel.isVisible())panelZeigen();panel.webContents.send('reiter','craft');return}
- if(k==='setze'&&['goldKnapp','modus','filterArt'].includes(a[0])){dienst.setze(...a);if(dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();return true}
+ if(k==='craften'){karteWeg();if(!panel.isVisible())panelZeigen();panel.webContents.send('reiter',a[0]==='rezepte'?'rezepte':'craft');return}
+ if(k==='setze'&&['goldKnapp','modus','filterStrenge'].includes(a[0])){dienst.setze(...a);if(dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();return true}
  if(k==='filter'){const f=filterSchreiben();dienst.setze('filterAuto',true);return f}
  if(k==='version')return{version:app.getVersion(),update,stand:upStand};
  if(k==='updatesuchen')return updateSuchen(true);
  if(k==='updaten'){if(!update)return false;await lesen.ende();app.beendet=true;autoUpdater.quitAndInstall(true,true);return true}
  if(k==='hoehe')return karteLegen(a[0]);
- if(k==='oeffnen'){const u=new URL(a[0]);if(u.protocol==='https:'&&['poe2db.tw','www.poe2wiki.net','www.pathofexile.com','duckduckgo.com','poe2.re','github.com','mobalytics.gg'].includes(u.host))shell.openExternal(u.href);return}
+ if(k==='oeffnen'){const u=new URL(a[0]);if(u.protocol==='https:'&&['poe2db.tw','www.poe2wiki.net','www.pathofexile.com','duckduckgo.com','poe2.re','github.com','mobalytics.gg','poe.ninja'].includes(u.host))shell.openExternal(u.href);return}
  if(k==='aktualisieren')return P.aktualisieren(true);
  if(k==='zugang')return zugangSetzen(a[0]);
  if(k==='preisstand')return{...prStand,zugang:fs.existsSync(zugangDatei())};
  if(k==='build'){const b=dienst.buildDatei();const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2','BuildPlanner');fs.mkdirSync(o,{recursive:true});const f=path.join(o,b.name+'.build');fs.writeFileSync(f,b.inhalt);return f}
- if(k==='mitte'){dienst.setze('panelPos',null);panel.hide();panelZeigen();return}
- if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||k==='skillsLesen'||k==='bilderPruefen'||k==='urteile'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
+ if(k==='mitte'){dienst.setze('leiste',null);panel.setBounds(masse());return}
+ if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||k==='skillsLesen'||k==='bilderPruefen'||k==='urteile'||k==='protokollEreignis'||k==='regelnNeu'||k==='problemBericht'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
  let vor=null;if(k==='setze'&&/^taste/.test(a[0])){vor=true;tasten(false)}
  const r=await dienst[k](...a);if(vor)waechter();if(k==='setze'&&a[0]==='deckkraft')panel.setOpacity(a[1]/100);
+ if(k==='setze'&&a[0]==='protokoll')logStart();if(k==='setze'&&a[0]==='mini'&&!a[1]?.an)miniWeg();
  if(k==='anlegen'||k==='zurueck')panel.webContents.send('neu');return r});
 app.on('second-instance',()=>panel&&!panel.isVisible()&&panelZeigen());
 app.on('window-all-closed',()=>{});
 app.whenReady().then(async()=>{
  dienst=require('./dienst')(path.join(app.getPath('userData'),'speicher.json'));
- panel=new BrowserWindow({...opt,width:940,height:700,minWidth:640,minHeight:420,title:'PoE2-Overlay'});karte=new BrowserWindow({...opt,width:400,height:300,resizable:false,title:'PoE2-Overlay Karte'});
+ try{dienst.regelnNeu(JSON.parse(fs.readFileSync(regelDatei(),'utf8')))}catch{}
+ panel=new BrowserWindow({...opt,backgroundColor:'#12171b',width:SCHMAL,height:800,minWidth:420,minHeight:420,title:'PoE2-Overlay'});mini=new BrowserWindow({...opt,width:MINI,height:MINI,resizable:false,transparent:true,backgroundColor:'#00000000',focusable:false,hasShadow:false,title:'PoE2-Overlay Symbol'});sicher(mini);await seite(mini,'mini.html');karte=new BrowserWindow({...opt,width:400,height:300,resizable:false,title:'PoE2-Overlay Karte'});
  sicher(panel);sicher(karte);await seite(panel,'panel.html');await seite(karte,'karte.html');
- const merk=()=>{if(panel.isVisible()&&!TEST)dienst.setze('panelPos',panel.getBounds())};panel.on('moved',merk);panel.on('resized',merk);
+ panel.on('moved',masseMerken);panel.on('resized',masseMerken);mini.on('close',e=>{if(!app.beendet)e.preventDefault()});
  panel.on('close',e=>{if(!app.beendet){e.preventDefault();panelWeg()}});karte.on('close',e=>{if(!app.beendet){e.preventDefault();karteWeg()}});
  app.on('before-quit',e=>{if(app.beendet)return;app.beendet=true;e.preventDefault();setTimeout(()=>process.kill(process.pid),6000);lesen.ende().finally(()=>app.quit())});
- tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'fenster','symbol.png')));tray.setToolTip('PoE2-Overlay: F3 Panel, F4 Item');
- tray.setContextMenu(Menu.buildFromTemplate([{label:'Panel öffnen',click:panelZeigen},{label:'Mit Windows starten',type:'checkbox',checked:app.getLoginItemSettings().openAtLogin,click:m=>app.setLoginItemSettings({openAtLogin:m.checked})},{type:'separator'},{label:'Beenden',click:()=>app.quit()}]));tray.on('click',panelZeigen);
- setInterval(waechter,300);lesen.start().catch(()=>{});await preiseStart();
- if(TEST)require('./selbsttest')({app,panel,karte,win,dienst,screen,clipboard,SPIEL});else{updates();panelZeigen()}
+ tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'fenster','symbol.png')));tray.setToolTip('PoE2-Overlay: F3 Leiste, F4 Item');
+ tray.setContextMenu(Menu.buildFromTemplate([{label:'Leiste öffnen',click:panelZeigen},{label:'Mit Windows starten',type:'checkbox',checked:app.getLoginItemSettings().openAtLogin,click:m=>app.setLoginItemSettings({openAtLogin:m.checked})},{type:'separator'},{label:'Beenden',click:()=>app.quit()}]));tray.on('click',panelZeigen);
+ setInterval(waechter,300);logStart();setInterval(logSchauen,2000);setInterval(()=>{if(!log.pfad)logStart()},60e3);lesen.start().catch(()=>{});await preiseStart();
+ if(TEST)require('./selbsttest')({app,panel,karte,mini,log:{ereignis:logEreignis},problem,win,dienst,screen,clipboard,SPIEL});else{updates();panelZeigen();regelnHolen();setInterval(regelnHolen,3*3600e3)}
 });
 app.on('will-quit',()=>globalShortcut.unregisterAll());

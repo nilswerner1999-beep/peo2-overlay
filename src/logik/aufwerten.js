@@ -53,4 +53,4 @@ function links(slot,char,liga,budget,muss=[]){const it=char.ausruestung[slot];co
  const g=gewichtet(it,slot,char,sicher);if(!g.filter.length)return{link:url([und],{price:'asc'}),billig:null};
  const summe={type:'weight',value:{min:g.min},filters:g.filter.map(([id,weight])=>({id,value:{weight},disabled:false}))};
  return{link:url([summe,und],{'statgroup.0':'desc'}),billig:url([summe,und],{price:'asc'})}}
-module.exports={tragbar,verteidigung,liste,statId,links,gewichtet};
+module.exports={tragbar,verteidigung,liste,statId,links,gewichtet,idVon};

@@ -2,19 +2,28 @@
 
 Ruhiges Ingame-Panel für Path of Exile 2 (deutscher Client).
 
-- **F3** Panel: Kurse, Truhen-Berater und Suche, Marktsuche zum Ankreuzen, Charakter, Baum, Einstellungen
-- **F4** Item unter der Maus bewerten: für mich, für den Markt und was man sonst damit tut. Auf ein angelegtes Teil im Inventar gedrückt, aktualisiert es deine Ausrüstung
-- **Craften**: Schritt-für-Schritt-Plan mit Kosten und Trefferchance
-- **Aufwerten**: welches Teil sich zu ersetzen lohnt, mit fertiger Trade-Suche
-- **Geprüft**: die letzten 40 Items zum Vergleichen
-- **Filter**: erzeugt einen Itemfilter aus aktuellen Preisen und deinem Charakter
+- **F3** Leiste am Rand: Heute, Items, Beute, Markt, Charakter. Baum und Tabellen klappen breit auf
+- **F4** Item unter der Maus bewerten, ein großes Wort und ein Satz. Auf einem angelegten Teil speichert es deine Ausrüstung
+- **F6** Durchklicken: Die Leiste bleibt offen, die Maus geht ins Spiel
+- **Heute**: nächster Schritt, was du vergessen hast, was du verkaufen kannst
+- **Umbau**: den Build Schritt für Schritt umbauen
+- **Filter**: Itemfilter aus aktuellen Preisen und deinem Charakter, drei Strengestufen, fünf Signale, Vorschau
+- **Rezepte**: Craften mit aktuellen Kosten und Stopp-Regel
+- **Geld erklärt**: Kurse in einfachen Worten, Rechner, Tauschen im Spiel
 
 **Download:** unter [Releases](../../releases/latest) die Datei `PoE2-Overlay-Setup.exe`. Windows warnt, weil das Programm nicht signiert ist: „Weitere Informationen“, dann „Trotzdem ausführen“. PoE2 muss im randlosen Fenstermodus laufen.
 
 ## Was das Tool im Spiel tut
 Nur eines: Pro Druck auf F4 sendet es einmal Strg+Alt+C und liest danach einmal die Zwischenablage. Bei F3 und beim Knopf „Vom Spiel ablesen“ macht es ein einzelnes Bild vom Bildschirm und liest daraus Stufe, Attribute und Widerstände, falls das Charakterfenster offen ist. Das Bild bleibt auf dem PC und wird nicht gespeichert. Es liest keinen Spielspeicher, verändert keine Spieldateien und klickt nichts. Der Filter-Knopf schreibt `PoE2-Overlay.filter` in den Spielordner unter Dokumente, der dafür vorgesehen ist. Der Baum-Export schreibt auf Knopfdruck eine `.build`-Datei in den dafür vorgesehenen Ordner `BuildPlanner`. Preise kommen von GitHub, dein PC fragt weder GGG noch poe.ninja ab. Neue Versionen lädt das Overlay aus den Releases dieses Repos und installiert sie erst auf Klick.
 
+Zusätzlich liest es auf Wunsch die Textdatei „Client.txt“, die das Spiel selbst schreibt: nur Stufe und Gebiet, der Chat wird übersprungen. Abschalten geht in den Einstellungen. Es klickt nichts für dich und liest keinen Speicher.
+
+## Regeln ohne neue Version ändern
+`src/daten/raenge.json`, `rezepte.json`, `kampagne.json` oder die Builds ändern, `src/daten/regelstand.json` auf die aktuelle Zeit setzen, pushen. Der Preis-Lauf legt sie als `regeln.json` in den Zweig `daten`, das Overlay holt sie sich.
+
 ## Quellen
+- Kampagnen-Belohnungen: [P4wnyhof Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), Route nach ExileXP, beide MIT-Lizenz
+- Bilder: [poe2wiki.net](https://www.poe2wiki.net/), CC BY-NC 3.0
 - Passivbaum: [grindinggear/poe2-skilltree-export](https://github.com/grindinggear/poe2-skilltree-export)
 - Preise: poe.ninja, Gegenprobe über GGGs Währungsbörsen-API
 - Deutsche Texte: [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), MIT-Lizenz (siehe `LICENSE-EE2-Textdaten.txt`)

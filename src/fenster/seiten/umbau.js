@@ -1,0 +1,16 @@
+// Umbau-Assistent: immer nur ein Schritt gross, mit nummerierten Klicks
+let umWahl=null;
+Object.assign(SEITEN,{
+async umbau(){const u=await R('umbau');if(!u)return tab('build');const n=u.schritte.length;if(u.fertig>=n)umWahl??=null;const i=umWahl??u.jetzt,x=u.schritte[i];
+ if(i<0||!x){H.innerHTML=`<section class="dran"><small>${esc(u.name)}</small><b>Umbau geschafft</b><p>Ab jetzt zeigt dir „Build“, was auf deiner Stufe als Nächstes kommt.</p><button class="haupt" data-zi="build">Zum Build</button></section>`;H.onclick=e=>{const z=e.target.dataset.zi;if(z)tab(z)};return}
+ const alle=x.liste?.every(g=>g.ok);
+ H.innerHTML=`<section class="dran"><small>Schritt ${i+1} von ${n}${x.ok?', geschafft':x.spaeter?', verschoben':''}</small><b>${esc(x.t)}</b><div class="fort"><i style="width:${u.fertig/n*100}%"></i></div><p>${esc(x.z.replace(/ (Suchen kannst du ihn unten|Welche in welche)[^.]*\./,''))}${x.preis?` Kostet gerade <b>${EX(x.preis)}</b>.`:''}</p></section>
+ <h2>So geht es</h2><ol class="schr">${(x.so||[]).map(s=>`<li><div><p>${esc(s)}</p></div></li>`).join('')}</ol>
+ ${x.liste?`<h2>Welche Unterstützung wohin</h2><div class="pg">${x.liste.map(g=>`<div class="pz">${g.ok?kachel('haken','gruen'):kachel('gemme','mana')}<div><b>${esc(g.n)}</b><p>${g.u.map(esc).join('<br>')}</p></div><button class="klein ${g.ok?'still':''}" data-hk="${esc(g.k)}">${g.ok?'Doch nicht':'Fertig'}</button></div>`).join('')}</div>`:''}
+ <div class="mu">${x.link?`<button class="haupt" data-ln="${esc(x.link)}">Suchen</button>`:''}${x.ziel?`<button class="${x.link?'':'haupt'}" data-zi="${x.ziel}">${{baum:'Zum Baum',wid:'Widerstände ansehen'}[x.ziel]}</button>`:''}${x.hand&&!x.ok?`<button class="${x.link||x.ziel?'':'haupt'}" data-hk="${x.hand}" ${x.liste&&!alle?'title="Hak erst die Fertigkeiten ab"':''}>Erledigt</button>`:x.hand?`<button data-hk="${x.hand}">Doch nicht erledigt</button>`:''}<span class="wachs"></span>${!x.ok&&u.fertig<n-1?`<button class="still" id="spae">${x.spaeter?'Doch jetzt':'Später'}</button>`:''}</div>
+ ${x.hand||x.ok?'':'<p class="leise klein" style="margin-top:14px">Diesen Schritt erkennt das Overlay selbst und hakt ihn ab.</p>'}
+ <h2>Alle Schritte</h2><div class="pg">${u.schritte.map((s,j)=>`<button class="pz sz ${j===i?'an':''}" data-sw="${j}">${s.ok?kachel('haken','gruen'):`<span class="ka k-${j===u.jetzt?'blau':'grau'}">${j+1}</span>`}<div><b class="${s.ok?'leise':''}">${esc(s.t)}</b>${s.spaeter&&!s.ok?'<p>verschoben</p>':''}</div></button>`).join('')}</div>`;
+ H.onclick=async e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;if(d.ln)return R('oeffnen',d.ln);if(d.zi){H.scrollTop=0;return tab(d.zi)}if(d.sw!==undefined){umWahl=+d.sw===u.jetzt?null:+d.sw;H.scrollTop=0;return tab('umbau')}
+  if(d.hk){const h={...(Z.char.haken||{})};h[d.hk]=!h[d.hk];if(x.liste&&d.hk.startsWith('g:'))h[x.hand]=x.liste.every(g=>g.k===d.hk?h[d.hk]:g.ok);await R('charSetze',{haken:h});if(!d.hk.startsWith('g:')||h[x.hand]){umWahl=null;H.scrollTop=0;if(h[x.hand])melde('Geschafft')}return tab('umbau')}
+  if(t.id==='spae'){const s=Z.char.umbauSpaeter||[];await R('charSetze',{umbauSpaeter:x.spaeter?s.filter(y=>y!==x.t):[...s,x.t]});umWahl=null;H.scrollTop=0;tab('umbau')}}},
+});

@@ -18,6 +18,7 @@ function entscheide(o,k){const i=o.ich,m=o.markt,p=o.preis,vw=o.verwerten,A=(far
  if(m?.unid)return A('offen','Erst identifizieren');
  if(p?.unsicher)return A('gold','Preis prüfen',p.text);
  if(p&&wert===null)return A('gold','Preis prüfen','Preis unbekannt, nicht entzaubern');
+ if(o.grenze&&o.istTeil&&m)return A('gold','Preis prüfen',o.grenze);
  const vielleicht=m&&o.istTeil&&m.stufe==='vielleicht';
  if(vw&&vw.haupt.v>=(vielleicht?1:k.ab)&&(wert===null||wert<vw.haupt.v*2)&&m?.stufe!=='ja')return A('tuerkis',/^Zerl/.test(vw.haupt.t)?'Zerlegen':'Entzaubern',vw.haupt.text);
  if(wert!==null)return wert>=1?A('gold','Verkaufen',p.text):A('grau','Liegen lassen','praktisch unverkäuflich');

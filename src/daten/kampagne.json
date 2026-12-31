@@ -1,0 +1,210 @@
+[
+{
+"id": "k1",
+"akt": 1,
+"ort": "Lichtfall",
+"tun": "Beira im Norden besiegen",
+"bonus": "+10 % Kältewiderstand",
+"bild": "beira_of_the_rotten_pack.jpg"
+},
+{
+"id": "k2",
+"akt": 1,
+"ort": "Jagdgründe",
+"tun": "Die Boss-Krähe besiegen. Bei wenig Leben flieht sie, vorsichtig hinterher",
+"bonus": "2 Passivpunkte",
+"bild": "the_crowbell.jpg"
+},
+{
+"id": "k3",
+"akt": 1,
+"ort": "Freydorn",
+"tun": "Drei kleine Ritualaltäre auslösen, dann am großen Altar den Boss besiegen",
+"bonus": "+30 Wille",
+"bild": null
+},
+{
+"id": "k4",
+"akt": 1,
+"ort": "Ackerlande von Ogham",
+"tun": "Im Haus nahe dem Kontrollpunkt Unas Laute holen und Una in der Stadt geben",
+"bonus": "2 Passivpunkte",
+"bild": null
+},
+{
+"id": "k5",
+"akt": 1,
+"ort": "Herrenhaus von Ogham",
+"tun": "Candlemass im ersten Stock besiegen",
+"bonus": "+20 Leben",
+"bild": "candlemass-_the_living_rite.jpg"
+},
+{
+"id": "k6",
+"akt": 2,
+"ort": "Keth",
+"tun": "Kabala, die Schlangenkönigin, besiegen",
+"bonus": "2 Passivpunkte",
+"bild": "kabala-_constrictor_queen.jpg"
+},
+{
+"id": "k7",
+"akt": 2,
+"ort": "Tal der Titanen",
+"tun": "Medaillon nahe dem Wegpunkt suchen und beide Relikte einsetzen",
+"bonus": "Eine Belohnung wählen: Phiolen oder Mana",
+"bild": "the_third_pact_medallion.jpg"
+},
+{
+"id": "k8",
+"akt": 2,
+"ort": "Deshar",
+"tun": "Den gefallenen Dekhara beim Turm finden und den Brief abgeben",
+"bonus": "2 Passivpunkte",
+"bild": null
+},
+{
+"id": "k9",
+"akt": 2,
+"ort": "Die Spitzen von Deshar",
+"tun": "Den Schrein der Schwestern von Garukhan berühren",
+"bonus": "+10 % Blitzwiderstand",
+"bild": "sisters_of_garukhan_landmark.jpg"
+},
+{
+"id": "k10",
+"akt": 2,
+"ort": "Prüfung der Sekhemas",
+"tun": "Prüfung abschließen",
+"bonus": "Erste Aszendenz, 2 Punkte",
+"bild": null
+},
+{
+"id": "k11",
+"akt": 3,
+"ort": "Dschungelruinen",
+"tun": "Mächtige Silberfaust besiegen",
+"bonus": "2 Passivpunkte",
+"bild": "mighty_silverfist.jpg"
+},
+{
+"id": "k12",
+"akt": 3,
+"ort": "Zikkurat-Lager",
+"tun": "Servi nach dem Giftgemisch ansprechen und eine Belohnung wählen",
+"bonus": "Ein dauerhafter Bonus",
+"bild": "servi_portrait.jpg"
+},
+{
+"id": "k13",
+"akt": 3,
+"ort": "Die Prüfung des Chaos",
+"tun": "Prüfung abschließen",
+"bonus": "Zweite Aszendenz, 2 Punkte",
+"bild": null
+},
+{
+"id": "k14",
+"akt": 3,
+"ort": "Jiquanis Machinarium",
+"tun": "Tür öffnen, Boss besiegen und den Flammenkern benutzen",
+"bonus": "+10 % Feuerwiderstand",
+"bild": "blackjaw-_the_remnant.jpg"
+},
+{
+"id": "k15",
+"akt": 3,
+"ort": "Das Azak-Moor",
+"tun": "Ignagduk besiegen und den Schädel benutzen",
+"bonus": "+30 Wille",
+"bild": "ignagduk-_the_bog_witch.jpg"
+},
+{
+"id": "k16",
+"akt": 3,
+"ort": "Die Aggorat",
+"tun": "Opferherz auf den Altar legen, dann mit dem Dolch zustechen",
+"bonus": "2 Passivpunkte",
+"bild": "sacrifical_altar_in_aggorat.jpg"
+},
+{
+"id": "k17",
+"akt": 4,
+"ort": "Auge von Hinekora",
+"tun": "Am Altar in der stillen Halle Respekt erweisen, dann mit Navali reden",
+"bonus": "+5 % Mana",
+"bild": "navali_portrait.jpg"
+},
+{
+"id": "k18",
+"akt": 4,
+"ort": "Prüfung der Ahnen",
+"tun": "Mit Hinekora reden",
+"bonus": "2 Passivpunkte",
+"bild": "hinekora_portrait.jpg"
+},
+{
+"id": "k19",
+"akt": 4,
+"ort": "Prüfung der Ahnen",
+"tun": "Eine Tätowierung wählen, am besten Widerstände",
+"bonus": "+5 % Feuer, Kälte und Blitz",
+"bild": null
+},
+{
+"id": "k20",
+"akt": 4,
+"ort": "Ende der Welt",
+"tun": "Totem auslösen und den Boss besiegen",
+"bonus": "2 Passivpunkte",
+"bild": null
+},
+{
+"id": "k21",
+"akt": 5,
+"ort": "Die Zisternen",
+"tun": "Danach im Zufluchtsort das rätselhafte Fläschchen trinken",
+"bonus": "5 % mehr Leben",
+"bild": null
+},
+{
+"id": "k22",
+"akt": 5,
+"ort": "Die Große Arena",
+"tun": "Veronica mitnehmen und im Zufluchtsort abgeben, dann das Buch lesen",
+"bonus": "2 Waffensatz-Punkte",
+"bild": null
+},
+{
+"id": "k23",
+"akt": 5,
+"ort": "Pilzbefallene Krypta",
+"tun": "Den Schädel benutzen und danach die Belohnung im Zufluchtsort abholen",
+"bonus": "+40 Wille",
+"bild": null
+},
+{
+"id": "k24",
+"akt": 5,
+"ort": "Hort der Unzucht",
+"tun": "Das Buch lesen, das am Ende liegen bleibt",
+"bonus": "2 Waffensatz-Punkte",
+"bild": null
+},
+{
+"id": "k25",
+"akt": 6,
+"ort": "Orianas Traum",
+"tun": "Oriana besiegen und das Buch lesen",
+"bonus": "2 Waffensatz-Punkte",
+"bild": null
+},
+{
+"id": "k26",
+"akt": 6,
+"ort": "Die Zikkurat-Zuflucht",
+"tun": "Mit Doryani reden und das Buch lesen",
+"bonus": "2 Waffensatz-Punkte",
+"bild": null
+}
+]

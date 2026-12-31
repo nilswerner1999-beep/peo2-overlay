@@ -1,0 +1,3 @@
+Die Bilder in src/daten/bilder stammen von https://www.poe2wiki.net/ und stehen dort unter
+Creative Commons Attribution-NonCommercial 3.0 (CC BY-NC 3.0), https://creativecommons.org/licenses/by-nc/3.0/
+Sie wurden verkleinert. Dieses Projekt ist kostenlos und nicht kommerziell. Spielinhalte (c) Grinding Gear Games.

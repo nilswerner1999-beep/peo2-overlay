@@ -21,6 +21,8 @@ const KURZ={feuer:['Feuer','feuer'],kaelte:['Kälte','k.lte'],blitz:['Blitz','bl
 function gruppen(char){const bo=char?.vorlage==='Bogen';const l=char?require('./urteil').bedarf(char).filter(x=>KURZ[x.k]&&x.fehlt>0).sort((a,b)=>b.fehlt-a.fehlt).slice(0,2).map(x=>x.k):['blitz','kaelte'];const st=char?.stufe||80,res=st<40?15:25;
  const luecke=l.length?[[`Meine Lücken: ${l.map(k=>KURZ[k][0]).join(' + ')} ab ${res} %`,`"${ab(res)}% zu (${l.map(k=>KURZ[k][1]).join('|')})w"`]]:[];
  return[
+ // Ein Suchtext fuer die ganze Truhe statt jedes Teil einzeln zu pruefen. Es leuchtet nur, was einen Blick wert ist
+ {name:'Ganze Truhe auf einen Blick',b:[['Kann Geld bringen',`"(${ab(30)}% erh.hte bewegungsg|${ab(120)} zu maximalem leben|${ab(40)}% zu (feuer|k.lte|blitz)w|\\+[3-9] zur stufe|${ab(150)}% erh.hter (physischer|zaubers)|${ab(45)} zu wille)"`],['Noch nicht identifiziert','"unidentifiziert|nicht identifiziert"']]},
  {name:'Ausrüstung',b:[
   ['Leben ab 70',bau([['leben',70]])],['Widerstand ab 30 %',`"${ab(30)}% zu (feuer|k.lte|blitz)w"`],
   ...luecke,
@@ -31,6 +33,7 @@ function gruppen(char){const bo=char?.vorlage==='Bogen';const l=char?require('./
  {name:'Wegsteine und Tafeln',b:[
   ['Seltenheit ab 30 %',`"gegenstandsseltenheit: \\+?${ab(30)}"`],['Gruppengröße ab 15 %',`"monstergruppengr..e: \\+?${ab(15)}"`],['Seltene Monster ab 20 %',`"seltene monster: \\+?${ab(20)}"`],
   ['Gefährliche',`"${GEFAHR}"`],['Ohne Gefährliche',`"!${GEFAHR}"`],['Tafeln','"tafel|tablet"']]},
+ {name:'Relikte für die Prüfung der Sekhemas',b:[['Ehre: die besten','"maximale ehre|ehre-widerstand|maximalem ehre"'],['Ehre zurückholen','"wiederhergestellte ehre|ehre wieder her"'],['Heiliges Wasser','"heiliges wasser"'],['Bosse und Seltene schwächer','"(bosse|seltene monster|^monster) erleiden"'],['Schlüssel','"schl.ssel"'],['Karte aufdecken, weniger Bürden','"r.ume aufgedeckt|einer b.rde"']]},
  {name:'Basen zum Craften',b:[['Normal, Stufe 80+',`"seltenheit: normal" "gegenstandsstufe: 8\\d"`],['Normal, Stufe 65+',`"seltenheit: normal" "gegenstandsstufe: ${ab(65)}"`],['Normal, Stufe 82+',`"seltenheit: normal" "gegenstandsstufe: 8[2-9]"`],['Außergewöhnlich','"au.ergew.hnlich"'],bo?['Bögen','"klasse: b.gen"']:['Zweihandschwerter','"zweihandschw"']]},
 ]}
 const GRUPPEN=gruppen(null);

@@ -1,15 +1,15 @@
 @font-face{font-family:Hanken;src:url(schrift.woff2) format("woff2");font-weight:100 900}
 /* Flaechen in drei Stufen, darauf kraeftige Farben. Eine Farbe bedeutet ueberall dasselbe */
-:root{--grund:#1c1c1f;--platte:#2a2a2e;--hoch:#3b3b40;--tief:#141416;--fuge:#434348;--kreide:#f5f5f7;--nebel:#a9a9b0;--dunkel:#101012;
+:root{--grund:#12171b;--platte:#1f262c;--hoch:#313b44;--tief:#0c1013;--fuge:#3a4650;--kreide:#f5f5f7;--nebel:#a7b0b8;--dunkel:#101012;
 --rot:#ff5a50;--orange:#ff9f0a;--gelb:#ffd60a;--gruen:#32d65c;--tuerkis:#3fd6cf;--blau:#0a7aea;--hellblau:#5eb0ff;--indigo:#6e6cf0;--lila:#a85cf0;--rosa:#ff4f79;
 --moos:var(--gruen);--bernstein:#ffc34a;--kobalt:var(--hellblau);--ziegel:#ff7067;
 --l-normal:#eceef0;--l-magisch:#9aa5ff;--l-selten:#ffe45c;--l-einzig:#ff9548;--l-waehrung:#e6cd92;--l-gemme:#45dcc3;--l-quest:#6fe86a;--l-karte:#c99cff;
 --e-feuer:#ff8465;--e-kaelte:#6fbcff;--e-blitz:#ffd84a;--e-chaos:#dc8cff;--e-leben:#ff7690;
-font:15px/1.45 Hanken,"Segoe UI",sans-serif;color:var(--kreide);background:var(--grund);font-variant-numeric:tabular-nums}
+font:15.500px/1.45 Hanken,"Segoe UI",sans-serif;color:var(--kreide);background:var(--grund);font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}body{margin:0;overflow:hidden}b,strong{font-weight:650}p{margin:0 0 10px;max-width:70ch}
 button,input,select{font:inherit;color:inherit}
 button{background:var(--hoch);border:0;border-radius:10px;padding:7px 14px;cursor:pointer;font-weight:560}
-button:hover{background:#4a4a50}button:active{background:#55555c}
+button:hover{background:#3f4b56}button:active{background:#4a5764}
 button.haupt{background:var(--blau);color:#fff;font-weight:650}button.haupt:hover{background:#2b8ef5}
 button.klein{padding:4px 11px;font-size:14px;border-radius:9px}button.still{background:none;color:var(--hellblau);padding:4px 8px}button.still:hover{background:#5eb0ff1f}
 button:disabled{opacity:.55;cursor:default}
