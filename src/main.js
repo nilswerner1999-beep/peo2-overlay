@@ -5,7 +5,7 @@ const TEST=process.argv.includes('--selbsttest');
 const SPIEL='Path of Exile 2';
 if(TEST)app.setPath('userData',path.join(app.getPath('temp'),'poe2-overlay-test-'+Date.now()));
 if(!TEST&&!app.requestSingleInstanceLock())app.quit();
-const win=process.platform==='win32'?require('./win'):{vorne:()=>0,titel:()=>'',nachVorne(){},ablageNr:()=>0,kopiere:()=>false,tasten:()=>false};
+const win=process.platform==='win32'?require('./win'):{vorne:()=>0,titel:()=>'',nachVorne(){},ablageNr:()=>0,kopiere:()=>false,tasten:()=>false,schluss(){},waechter(){}};
 let panel,karte,mini,durch=false,weit=false,tray,dienst,spielHwnd=0,tastenAn=false,laeuft=false;
 const seite=(w,n)=>w.loadFile(path.join(__dirname,'fenster',n));
 const opt={frame:false,show:false,skipTaskbar:true,alwaysOnTop:true,fullscreenable:false,maximizable:false,minimizable:false,backgroundColor:'#1c1c1f',webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true,contextIsolation:true}};
@@ -134,10 +134,11 @@ app.whenReady().then(async()=>{
  sicher(panel);sicher(karte);await seite(panel,'panel.html');await seite(karte,'karte.html');
  panel.on('moved',masseMerken);panel.on('resized',masseMerken);mini.on('close',e=>{if(!app.beendet)e.preventDefault()});
  panel.on('close',e=>{if(!app.beendet){e.preventDefault();panelWeg()}});karte.on('close',e=>{if(!app.beendet){e.preventDefault();karteWeg()}});
- app.on('before-quit',e=>{if(app.beendet)return;app.beendet=true;e.preventDefault();setTimeout(()=>process.kill(process.pid),6000);lesen.ende().finally(()=>app.quit())});
+ app.on('before-quit',e=>{if(app.beendet)return;app.beendet=true;e.preventDefault();win.waechter(8000);lesen.ende().finally(()=>app.quit())});
  tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'fenster','symbol.png')));tray.setToolTip('PoE2-Overlay: F3 Leiste, F4 Item');
  tray.setContextMenu(Menu.buildFromTemplate([{label:'Leiste öffnen',click:panelZeigen},{label:'Mit Windows starten',type:'checkbox',checked:app.getLoginItemSettings().openAtLogin,click:m=>app.setLoginItemSettings({openAtLogin:m.checked})},{type:'separator'},{label:'Beenden',click:()=>app.quit()}]));tray.on('click',panelZeigen);
  setInterval(waechter,300);logStart();setInterval(logSchauen,2000);setInterval(()=>{if(!log.pfad)logStart()},60e3);lesen.start().catch(()=>{});await preiseStart();
- if(TEST)require('./selbsttest')({app,panel,karte,mini,protokoll:{ereignis:logEreignis},problem,win,dienst,screen,clipboard,SPIEL});else{updates();panelZeigen();regelnHolen();setInterval(regelnHolen,3*3600e3)}
+ if(TEST)require('./selbsttest')({app,panel,karte,mini,protokoll:{ereignis:logEreignis},problem,win,dienst,screen,clipboard,SPIEL});else{updates();panelZeigen();regelnHolen();setInterval(regelnHolen,3*3600e3);if(process.argv.includes('--endetest'))setTimeout(()=>app.quit(),4000)}
 });
 app.on('will-quit',()=>globalShortcut.unregisterAll());
+app.on('quit',()=>{try{tray?.destroy()}catch{}win.schluss(0)});

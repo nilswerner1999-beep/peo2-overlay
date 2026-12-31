@@ -15,3 +15,8 @@ exports.tasten=vks=>{const n=vks.length*2,b=Buffer.alloc(40*n);[...vks.map(v=>[v
 const SetCursorPos=u.func('bool __stdcall SetCursorPos(int x, int y)');
 exports.maus=(x,y)=>SetCursorPos(x,y); // nur fuer den Selbsttest
 exports.kopiere=()=>exports.tasten([0x11,0x12,0x43]);
+// Ganz am Ende hart beenden: Der Abbau von Electron bleibt unter Windows gelegentlich haengen. Betrifft nur unseren eigenen Prozess
+const k32=koffi.load('kernel32.dll');const Selbst=k32.func('intptr_t __stdcall GetCurrentProcess()'),Ende=k32.func('bool __stdcall TerminateProcess(intptr_t h, uint32_t code)');
+exports.schluss=(code=0)=>{Ende(Selbst(),code)};
+// Laeuft in einem eigenen Faden und greift deshalb auch, wenn der Hauptteil blockiert
+exports.waechter=ms=>{try{const {Worker}=require('worker_threads');new Worker(`setTimeout(()=>process.kill(process.pid),${+ms})`,{eval:true}).unref()}catch{}};

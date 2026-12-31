@@ -26,6 +26,17 @@ jobs:
           if (Test-Path selbsttest\ergebnis.txt) { Get-Content selbsttest\ergebnis.txt -Encoding utf8 } else { exit 1 }
           Write-Output "Rueckgabewert $($p.ExitCode)"
           if ($p.ExitCode -ne 0) { exit 1 }
+      - name: Achtmal starten und beenden, darf nie haengen
+        shell: pwsh
+        run: |
+          $zu = 0
+          1..8 | ForEach-Object {
+            $t = Get-Date
+            $p = Start-Process -FilePath "dist\win-unpacked\PoE2-Overlay.exe" -ArgumentList "--endetest" -PassThru
+            if (-not $p.WaitForExit(60000)) { $p.Kill(); $zu++; Write-Output "Lauf $_ haengt" }
+            Write-Output "Lauf $_ nach $([int]((Get-Date) - $t).TotalSeconds) s, Rueckgabewert $($p.ExitCode)"
+          }
+          if ($zu -gt 0) { exit 1 }
       - name: Testbilder ablegen
         if: always()
         shell: bash
