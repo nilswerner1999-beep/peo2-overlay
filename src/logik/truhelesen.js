@@ -8,7 +8,9 @@ const PLATZ={};{const reihe=(y,x,l)=>l.forEach((id,i)=>{if(id)PLATZ[id]=[x[i],y]
  reihe(203,l3,['transmute','greater-orb-of-transmutation','perfect-orb-of-transmutation']);reihe(293,l3,['aug','greater-orb-of-augmentation','perfect-orb-of-augmentation']);reihe(383,l3,['regal','greater-regal-orb','perfect-regal-orb']);reihe(473,l3,['exalted','greater-exalted-orb','perfect-exalted-orb']);reihe(563,l3,['chaos','greater-chaos-orb','perfect-chaos-orb']);
  reihe(203,[319,408,500],['alch','vaal','annul']);reihe(293,[319,408,500],['chance','fracturing-orb','divine']);reihe(383,[363,452],['mirror','hinekoras-lock']);reihe(203,[607,688,768],['lesser-jewellers-orb','greater-jewellers-orb','perfect-jewellers-orb']);reihe(293,[768],['artificers']);reihe(410,[588,678,768],['etcher','scrap','whetstone']);reihe(500,[678,768],['bauble','gcp']);reihe(617,[768],['wisdom']);reihe(733,[273,363,453,543],['transmutation-shard','regal-shard','chance-shard','artificers-shard'])}
 // Belegte Plaetze sind blau hinterlegt, leere grau oder golden
-function belegt(c){let n=0,g=0;for(let y=3;y<66;y+=2)for(let x=3;x<66;x+=2){if(x>12&&x<56&&y>12&&y<56)continue;const p=(y*F+x)*3;g++;if(c[p+2]>c[p]+22&&c[p+2]>c[p+1]+22)n++}return n/g>.3}
+function belegt(c){let n=0,g=0;for(let y=3;y<66;y+=2)for(let x=3;x<66;x+=2){if(x>12&&x<56&&y>12&&y<56)continue;const p=(y*F+x)*3;g++;const r=c[p],h=c[p+1],b=c[p+2],s=r+h+b;if(b>r+22&&b>h+22||s>=12&&b/s>.44&&b>r*1.5&&b>h*1.3)n++}return n/g>.3}
+// Kommt das Bild zu hell oder zu dunkel an, zaehlt nur der Abstand der Farben: Der dunkelste Ton wird auf fast schwarz gelegt
+function klar(px){const h=[new Uint32Array(256),new Uint32Array(256),new Uint32Array(256)];let n=0;for(let i=0;i<px.length;i+=4*13){for(let k=0;k<3;k++)h[k][px[i+k]]++;n++}const t=h.map(x=>{let s=0,p=0;while(p<255&&(s+=x[p])<n*.01)p++;return p});if(Math.min(...t)<28)return px;const o=new Uint8Array(px.length),u=Math.min(...t)-8;for(let i=0;i<px.length;i+=4){for(let k=0;k<3;k++)o[i+k]=Math.max(0,Math.round((px[i+k]-u)*255/(255-u)));o[i+3]=255}return o}
 const zelle=(px,W,x,y,rgb)=>{const o=new Float32Array(F*F*3),R=rgb?0:2,B=rgb?2:0;for(let j=0;j<F;j++)for(let i=0;i<F;i++){const p=((y+j)*W+x+i)*4,q=(j*F+i)*3;o[q]=px[p+R];o[q+1]=px[p+1];o[q+2]=px[p+B]}return o};
 function gauss(a,s){const r=Math.ceil(3*s),k=[];let z=0;for(let i=-r;i<=r;i++){const v=Math.exp(-i*i/2/s/s);k.push(v);z+=v}const t=new Float32Array(F*F),o=new Float32Array(F*F),g=v=>v<0?0:v>=F?F-1:v;
  for(let y=0;y<F;y++)for(let x=0;x<F;x++){let v=0;for(let i=-r;i<=r;i++)v+=a[y*F+g(x+i)]*k[i+r];t[y*F+x]=v/z}for(let y=0;y<F;y++)for(let x=0;x<F;x++){let v=0;for(let i=-r;i<=r;i++)v+=t[g(y+i)*F+x]*k[i+r];o[y*F+x]=v/z}return o}
@@ -43,11 +45,11 @@ function rune(c){const d=laden(),m=muster(c);const s=d.stufen.map(([k,v])=>[k,pu
  if(e[0][1]<.82||e[0][1]-e[1][1]<.015)return{unklar:e[0][1]};return{id:(s[0]==='normal'?'':s[0]+'-')+e[0][0]+'-rune',p:e[0][1],abstand:e[0][1]-e[1][1]}}
 // Ist ein normales 12 x 12 Fach offen? Die goldenen Linien liegen genau alle 70 Pixel
 function raster(px,W){const l=(x,y)=>{const p=(y*W+x)*4;return px[p]+px[p+1]+px[p+2]};let gut=0,n=0;for(let k=0;k<=12;k++){for(let j=0;j<12;j++){const y=Y0+34+j*TEIL,x=X0-1+k*TEIL,a=Y0-1+k*TEIL,b=X0+34+j*TEIL;n+=2;const s=Math.max(l(x,y),l(x-1,y),l(x+1,y)),t=Math.max(l(b,a),l(b,a-1),l(b,a+1));if(s>l(x-5,y)+35&&s>l(x+5,y)+35)gut++;if(t>l(b,a-5)+35&&t>l(b,a+5)+35)gut++}}return gut/n}
-function lies(px,W,Hh,rgb){if(W<BREIT||Hh<HOCH)return{fehlt:'klein'};const d=laden(),o={};let unklar=0;
+function lies(px,W,Hh,rgb){if(W<BREIT||Hh<HOCH)return{fehlt:'klein'};px=klar(px);const d=laden(),o={};let unklar=0;
  let fest=0;const da={};for(const [id,[x,y]] of Object.entries(FEST)){const c=zelle(px,W,x,y,rgb),p=punkt(muster(c),d.dinge.find(z=>z[0]===id)[1]);if(p>.55)fest++;const n=p>.8?menge(c):0;/* Zahl nicht lesbar: alten Stand behalten */if(n!==null)da[id]=n}
  if(fest>=3){for(const [id,[x,y]] of Object.entries(PLATZ)){const c=zelle(px,W,x,y,rgb);if(!belegt(c)){da[id]=0;continue}const n=menge(zelle(px,W,x+(FEST[id]?4:0),y+(FEST[id]?3:0),rgb))??menge(c);if(n!==null)da[id]=n;else{delete da[id];unklar++}}return{fach:'waehrung',vorrat:da,unklar}}
  const r=raster(px,W);if(r<.4)return{fehlt:'raster',r};
  for(let j=0;j<12;j++)for(let i=0;i<12;i++){const c=zelle(px,W,X0+i*TEIL,Y0+j*TEIL,rgb);const x=gemme(c)||rune(c);if(x?.unklar){unklar++;continue}if(x){o[x.id]=(o[x.id]||0)+(menge(c)??1);continue}
   const m=muster(c);for(const [id,v] of d.dinge)if(punkt(m,v)>.88)o[id]=(o[id]||0)+(menge(c)??1)}
  return{fach:'raster',vorrat:o,unklar,r}}
-module.exports={lies,zelle,muster,zeichen,teile,bild,passung,rune,menge,gemme,glyphen,belegt,FEST,PLATZ,BREIT,HOCH,F,G,H,X0,Y0,TEIL};
+module.exports={klar,lies,zelle,muster,zeichen,teile,bild,passung,rune,menge,gemme,glyphen,belegt,FEST,PLATZ,BREIT,HOCH,F,G,H,X0,Y0,TEIL};
