@@ -1,5 +1,6 @@
 // Die eine Stelle, die entscheidet, was du mit einem Item machst. Karte, Liste und Hinweistexte richten sich danach.
 // farbe: rot = sehr wertvoll, gold = verkaufen, gruen = fuer dich, blau = Basis, tuerkis = zerlegen/entzaubern, lila = Karten, grau = nichts wert, offen = du musst erst etwas klaeren
+const sonder=n=>{const e=require('../daten/texte.json').basen[n],S=require('./filter').SONDER;return!e?null:/^Time-Lost/.test(e)?'zeitverlorenes Juwel, selten':S.hoch.includes(e)?'sehr seltene Sonderbasis':S.mittel.includes(e)?'seltene Sonderbasis':null};
 const n2=x=>x.toLocaleString('de-DE',{maximumSignificantDigits:2});
 // o: Urteil aus dienst.urteile. k: {ab, div, kampagne} mit ab = Mindestwert zum Zerlegen, div = Erhabene je Goettliche
 function entscheide(o,k){const i=o.ich,m=o.markt,p=o.preis,vw=o.verwerten,A=(farbe,t,z='')=>({farbe,t,z});
@@ -21,6 +22,8 @@ function entscheide(o,k){const i=o.ich,m=o.markt,p=o.preis,vw=o.verwerten,A=(far
  if(p?.unsicher)return A('gold','Preis prüfen',p.text);
  if(p&&wert===null)return A('gold','Preis prüfen','Preis unbekannt, nicht entzaubern');
  if(o.grenze&&o.istTeil&&m)return A('gold','Preis prüfen',o.grenze);
+ // Sonderbasen leuchten im Filter, also darf die Karte sie nicht liegen lassen
+ const sb=/Einzig/.test(o.seltenheit||'')?null:sonder(o.basis||o.name);if(sb&&!(o.art==='Jewel'&&i?.status==='gruen'))return A('gold','Preis prüfen',sb);
  const vielleicht=m&&o.istTeil&&m.stufe==='vielleicht';
  if(vw&&vw.haupt.v>=(vielleicht?1:k.ab)&&(wert===null||wert<vw.haupt.v*2)&&m?.stufe!=='ja')return A('tuerkis',/^Zerl/.test(vw.haupt.t)?'Zerlegen':'Entzaubern',vw.haupt.text);
  if(wert!==null)return wert>=1?A('gold','Verkaufen',p.text):A('grau','Liegen lassen','praktisch unverkäuflich');

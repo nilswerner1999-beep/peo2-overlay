@@ -4,6 +4,8 @@ const EN=new Set(require('../daten/filterbasen.json'));
 const RUEST=['Helmets','Body Armours','Gloves','Boots'];const SCHMUCK=['Rings','Amulets','Belts'];
 const WAFFE={'Two Hand Sword':'Two Hand Swords','Two Hand Mace':'Two Hand Maces',Warstaff:'Quarterstaves',Bow:'Bows',Crossbow:'Crossbows',Staff:'Staves',Talisman:'Talismans','One Hand Sword':'One Hand Swords','One Hand Mace':'One Hand Maces',Spear:'Spears',TrapTool:'Traps',Dagger:'Daggers',Wand:'Wands',Sceptre:'Sceptres'};
 const ALLE=['Helmets','Body Armours','Gloves','Boots','Rings','Amulets','Belts','Two Hand Swords','Two Hand Maces','One Hand Swords','One Hand Maces','Quarterstaves','Bows','Crossbows','Staves','Talismans','Spears','Daggers','Wands','Sceptres','Quivers','Bucklers','Targes','Crest Shields','Tower Shields','Foci'];
+// Sonderbasen aus Rissen, dem Genesisbaum und anderen Quellen: selten oder gar nicht normal zu finden. Einteilung nach NeverSink
+const SONDER={hoch:['Aberrant Sledge','Abyssal Signet','Ancient Gauntlets','Ancient Leggings','Ancient Mail','Ancient Visor','Anemic Flask','Diamond','Glacial Fortress','Heartwood Shortbow','Loaded Belt','Ornate Ringmail','Pearlescent Amulet','Perching Staff','Primal Markings','Primordial Blade','Reflecting Staff','Runic Fork','Sacrificial Regalia','Scarlet Pendant','Tenebrous Crown','Twisted Wand','Two-Stone Ring','Venerable Defender','Veridical Chain','Warding Quarterstaff','Dusk Amulet','Dusk Ring','Gloam Amulet','Gloam Ring','Penumbra Amulet','Penumbra Ring','Tenebrous Amulet','Tenebrous Ring','Absent Amulet','Grasping Mail','Refined Breach Ring'],mittel:['Biostatic Ring','Corona Amulet','Distorted Amulet','Enriched Bloodstone Amulet','Enriched Crimson Amulet','Forking Belt','Grasping Ring','Invoking Belt','Kinetic Ring','Lament Amulet','Mnemonic Ring','Oneiric Ring','Portent Amulet','Sinew Belt','Stalking Belt','Twisted Amulet','Vitalic Ring']};
 const BA=require('./basis');
 const q=l=>l.map(x=>`"${x}"`).join(' ');
 // Fuenf Signale. Dieselben Farben wie auf der Karte: rot Geld, gold Preis pruefen, gruen fuer dich, blau Craft-Basis, grau nur bei Zeit. Karten sind lila, Fruchtkeime tuerkis.
@@ -55,6 +57,11 @@ function baue({kurse,uniques,exProDiv,char,streng,stand,gold=true,ex=null,kampag
  const maps=!kampagne,scharf=maps&&st!=='entspannt',spitze=st==='spitze',ab65='AreaLevel >= 65';
  if(scharf){const j={};for(const u of uniques)if(EN.has(u.b)&&!u.c)(j[u.b]??=[]).push(u);const l=Object.keys(j).filter(b=>j[b].every(u=>u.div*exProDiv<1&&(u.z||0)>=20)).sort();if(l.length)block('Einzigartig, fast nichts wert',[ab65,'Rarity Unique',`BaseType == ${q(l)}`],'zeit')}
  block('Einzigartig',['Rarity Unique'],'pruef');
+ {const RR='Rarity Normal Magic Rare',an=l=>q(l.filter(b=>EN.has(b)));block('Sonderbasis, sehr selten',[RR,`BaseType == ${an(SONDER.hoch)}`],'pruef5');block('Sonderbasis, selten',[RR,`BaseType == ${an(SONDER.mittel)}`],'pruef');
+  block('Riss-Ring mit Spitzenstufen',['Rarity Normal Magic','ItemLevel >= 82','BaseType == "Breach Ring"'],'pruef');block('Riss-Ring',['Rarity Normal Magic','BaseType == "Breach Ring"'],'bauK');
+  block('Zeitverlorenes Juwel',[RR,'Class == "Jewels"','BaseType "Time-Lost"'],'pruef5');block('Juwel, verdorben mit Sonderwert',[RR,'Class == "Jewels"','Corrupted True','AnyEnchantment True'],'pruef');
+  block('Prosperos Muenze',['Class == "Coin"'],'pruef5');block('Angelrute',['Class == "Fishing Rods"'],'viel');
+  block('Quest-Gegenstand',['Class == "Instance Local Items" "Quest Items"'],'ich');block('Truhenschluessel in der Pruefung der Sekhemas',['BaseType == "Bronze Key" "Gold Key" "Silver Key"'],'ich')}
  // Schon identifiziert und mit einem Spitzenwert, den Bastler suchen
  for(const [kl,m] of R4.mods)block('Identifiziert mit gesuchtem Spitzenwert',['Mirrored False','Corrupted False','Identified True','Rarity Magic Rare',`Class == ${q(kl)}`,`HasExplicitMod >=1 ${q(m)}`],'pruef5');
  // Craft-Basen, unabhaengig vom eigenen Charakter
@@ -103,6 +110,9 @@ function baue({kurse,uniques,exProDiv,char,streng,stand,gold=true,ex=null,kampag
   else if(gold&&!spitze)block('Selten, niedrige Fundstufe: nur fuer Gold',[...S,ALL],'schrott');else block('Selten, niedrige Fundstufe ausblenden',[...S,ALL],null,'Hide');
   if(scharf)block('Normal und magisch ohne Fundstufe ausblenden',[ab65,'Rarity Normal Magic',ALL],null,'Hide')}
  block('Andere seltene Teile: Gold, Splitter oder Verkauf',['Rarity Rare',ALL],'zeit');block('Am Anfang noch alles zeigen',['AreaLevel <= 15','Rarity Normal Magic',ALL],'zeit');block('Nur fuer Gold',['Rarity Normal Magic',ALL],'schrott');
+ // Netz fuer Neues: Was keine Preisliste kennt, faellt trotzdem auf
+ block('Gemme, zweifach verdorben',['Class == "Skill Gems" "Support Gems"','TwiceCorrupted True'],'pruef');block('Fertige Gemme',['Class == "Skill Gems" "Support Gems"'],'pruefK');
+ block('Ohne Kurs, Preis pruefen',['Class == "Incubators" "Stackable Currency" "Augment" "Map Fragments"'],'pruefK');
  out.push('Show # Alles, was hier nicht vorkommt, bleibt immer sichtbar','\tSetFontSize 38','');
  return [`# PoE2-Overlay Itemfilter, ${STUFEN[st]}`,`# Preise vom ${stand}. Neu erzeugen: Panel, Beute, Filter.`,`# Basis-Raenge und gesuchte Werte nach NeverSink's Filter (MIT).`,`# This product isn't affiliated with or endorsed by Grinding Gear Games in any way.`,'',...out].join('\r\n')}
-module.exports={baue,STIL,SIG,STUFEN,alsStufe,WAFFE};
+module.exports={SONDER,baue,STIL,SIG,STUFEN,alsStufe,WAFFE};
