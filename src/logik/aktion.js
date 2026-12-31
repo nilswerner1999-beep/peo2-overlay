@@ -7,6 +7,7 @@ function entscheide(o,k){const i=o.ich,m=o.markt,p=o.preis,vw=o.verwerten,A=(far
  if(/trägst/.test(i?.titel||''))return A('grau','Angelegt','trägst du gerade');
  const wert=p&&p.wert!==null&&p.wert!==undefined&&!p.unsicher?p.wert:null,teuer=wert!==null&&wert>=k.div/4;
  const plus=i?.prozent>100?'mehr als doppelt so gut':i?.prozent!==undefined?`+${i.prozent} % für dich`:'';
+ if(o.gemme?.wohin&&!teuer){const w=o.gemme.wohin,f=w.find(x=>!x.ok);return f?A('gruen','Einbauen',`in „${f.f}“`):A('grau','Schon drin',`in „${w[0].f}“`)}
  if(p?.boerse)return teuer?A('rot','Mitnehmen',p.text):wert>=.5?A('gold','Mitnehmen',p.text):A('grau','Kleinkram',p.text);
  if(p?.kandidaten)return A('offen','Erst identifizieren',p.kandidaten.length?`kann ${p.kandidaten[0].name} sein (${p.kandidaten[0].preis})`:'');
  const an=i?.status==='gruen'&&(o.istTeil||o.flasche||o.phiole),frei=/leer|frei/.test(i?.titel||'');
@@ -34,7 +35,7 @@ function entscheide(o,k){const i=o.ich,m=o.markt,p=o.preis,vw=o.verwerten,A=(far
  if((o.art==='Flask'||o.art==='Charm')&&i?.status==='gelb')return A('gruen','Behalten',i.titel);
  if(o.quest)return A('gruen','Behalten','Quest-Gegenstand');
  if(o.art==='Flask'||o.art==='Charm'||o.art==='Jewel')return A('grau','Liegen lassen',o.art==='Jewel'?'bringt dir wenig':'nichts Besonderes');
- if(o.gemme)return o.gemme.stark?A('gold','Preis prüfen',o.gemme.stark):A('grau','Normale Gemme','nur zum Benutzen, kaum handelbar');
+ if(o.gemme)return o.gemme.stark?A('gold','Preis prüfen',o.gemme.stark):A('grau','Normale Gemme',o.gemme.build&&o.gemme.wirkung?'gehört nicht zu deinem Build':'nur zum Benutzen, kaum handelbar');
  if(/Barya|Ultimatum/.test(o.name))return A('lila','Spielen','Zugang zu einer Prüfung');
  return A('offen','Preis prüfen','steht nicht in der Preisliste, nicht wegwerfen')}
 module.exports={entscheide,n2};
