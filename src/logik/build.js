@@ -1,5 +1,5 @@
 // Fertige Builds zum Nachspielen: Was gilt auf deiner Stufe, was fehlt dir noch, welche Punkte kommen als Naechstes?
-const L=[require('../daten/build-blitzpfeil.json'),require('../daten/build-ausweiden.json')];const VON=Object.fromEntries(L.map(b=>[b.id,b]));
+const L=[require('../daten/build-blitzpfeil.json'),require('../daten/build-blitzklinge.json'),require('../daten/build-ausweiden.json')];const VON=Object.fromEntries(L.map(b=>[b.id,b]));
 const T=require('../daten/texte.json');const B=require('./baum');
 const von=char=>VON[char?.build]||null;
 const stufe=(b,st)=>b.stufen.find(x=>st<=x.bis)||b.stufen.at(-1);
@@ -10,14 +10,15 @@ function plan(char,st=char.stufe){const b=von(char);if(!b)return null;const g=b.
 // Ein Waffensatz-Punkt gilt fuer beide Saetze: 10 Knoten in Satz 1 und 10 in Satz 2 kosten zusammen 10 Punkte
 const zahl=(l,satz)=>l.filter(i=>!satz[i]).length+Math.max(...[1,2].map(n=>l.filter(i=>satz[i]===n).length));
 // Umlernen in Runden: Im Spiel geht ein Punkt nur raus, wenn danach alles andere noch am Startpunkt haengt.
+// questPunkte: Kennt der Build die Punkte aus der Kampagne, wird nie mehr eingeplant, als man auf der Stufe ohne Aszendenz hat.
 // Jede Runde nimmt hoechstens n Punkte raus und setzt genau so viele neue, immer nur an Stellen, die dann erreichbar sind
-function runden(char,n=8){const p=plan(char);if(!p||!p.zuviel.length)return[];const start=B.klasse(char.klasse).start,da=new Set(char.belegt),rot=new Set(p.zuviel),neu=[...p.offen],out=[];
+function runden(char,n=8){const p=plan(char);if(!p||!p.zuviel.length)return[];const q=von(char).questPunkte,hoechst=q?char.stufe-1+q:Infinity;const start=B.klasse(char.klasse).start,da=new Set(char.belegt),rot=new Set(p.zuviel),neu=[...p.offen],out=[];
  const ganz=weg=>{const er=new Set([start]),q=[start];while(q.length)for(const o of B.K[q.pop()].a)if(o!==weg&&da.has(o)&&!er.has(o)){er.add(o);q.push(o)}return er};
  while(rot.size){const raus=[],rein=[];const lose=[...da].length-(ganz().size-1);let letzt=null;
   while(raus.length<n&&rot.size){const geht=[...rot].filter(i=>da.size-1-(ganz(i).size-1)<=lose);if(!geht.length)break;
    // Beim selben Ast bleiben, damit man nicht quer durch den Baum klickt
    const i=geht.find(x=>letzt&&B.K[letzt].a.includes(x))||geht[0];da.delete(i);rot.delete(i);raus.push(i);letzt=i}
-  while(rein.length<raus.length){const i=neu.find(x=>B.K[x].a.some(o=>o===start||da.has(o)));if(!i)break;neu.splice(neu.indexOf(i),1);da.add(i);rein.push(i)}
+  while(rein.length<raus.length&&da.size<hoechst){const i=neu.find(x=>B.K[x].a.some(o=>o===start||da.has(o)));if(!i)break;neu.splice(neu.indexOf(i),1);da.add(i);rein.push(i)}
   if(!raus.length)break;out.push({raus,rein})}
  return out}
 const ATT=[['staerke','Stärke'],['geschick','Geschick'],['intelligenz','Intelligenz']];
@@ -36,9 +37,13 @@ function tun(char,taste='F3',item='F4'){const b=von(char),st=char.stufe,s=stufe(
  const bo=bogen(b,st);if(bo.jetzt&&a.waffe&&a.waffe.art==='Bow'&&(a.waffe.erfordert?.stufe||0)<bo.jetzt.ab-2)z('ziel',`Dein Bogen ist zu alt: hol dir ${namen(bo.jetzt)}`,`Ab Gegenstandsstufe ${bo.jetzt.ilvl}. Sphären und Runen lohnen sich genau dafür.`,'markt');else if(bo.naechster)z('ziel',`Nächster großer Bogen ab Stufe ${bo.naechster.ab}: ${namen(bo.naechster)}`,`Gegenstandsstufe ${bo.naechster.ilvl} oder höher. Heb dir Sphären und Runen dafür auf.`);
  const fl=b.flasche.filter(x=>x<=st).at(-1),fn=b.flasche.find(x=>x>st);z('tropfen',fn?`Fläschchen: neue Größe ab Stufe ${fn}`:'Fläschchen: größte Größe kaufen',`${fl?`Deine sollten schon von Stufe ${fl} sein. `:''}Beim Leben ist „Wiederherstellung wird sofort angewendet“ am besten.`);
  return l}
+// Ist ein Schritt geschafft? Ohne Regel null, dann gibt es auch keinen Haken
+function erledigt(p,char){if(!p)return null;const a=Object.values(char.ausruestung||{}).filter(Boolean),sk=(char.skills||[]).filter(Boolean);
+ if(p.hand)return!!char.haken?.[p.hand];if(p.einzig)return a.some(i=>i.name===p.einzig);if(p.wid)return!!char.ausruestung?.helm&&require('./urteil').bedarf(char).filter(x=>x.k!=='chaos').every(x=>x.jetzt>=75);
+ if(p.baum)return!!char.belegt?.length&&!plan(char).zuviel.length;if(p.tempo)return char.ausruestung?.stiefel?.werte.tempo>0;if(p.rein)return sk.length>0&&p.rein.every(x=>sk.includes(x))&&!p.raus.some(x=>sk.includes(x));return null}
 // Alles fuer die Seite „Build“. wahl: Index der Stufe, die angezeigt werden soll
 function seite(char,wahl,taste,item){const b=von(char);if(!b)return null;const s=stufe(b,char.stufe),i=b.stufen.indexOf(s),w=b.stufen[wahl]?+wahl:i,x=b.stufen[w],v=b.stufen[w-1];const p=plan(char,x.ab),da=new Set((char.skills||[]).filter(Boolean));
- return{name:b.name,autor:b.autor,quelle:b.quelle,danach:b.danach,stand:b.stand,stufen:b.stufen.map(y=>y.titel||(y.bis>=100?`ab ${y.ab}`:`${y.ab}–${y.bis}`)),note:x.note||null,schritte:x.schritte||null,kaufen:x.kaufen||null,attrText:x.attrText||null,karten:x.ab>=65||!!x.schritte||!!b.nurFolgen,ikone:b.ikone||'blitz',aktuell:i,wahl:w,tun:w===i?tun(char,taste,item).filter(t=>!x.schritte||da.has(x.f[0].id)||!['baum','flamme'].includes(t.ik)):null,attr:x.attr,
+ return{id:b.id,eigen:!!b.eigen,raus:x.raus?x.raus.map(y=>({...y,an:da.has(y.id)})):null,name:b.name,autor:b.autor,quelle:b.quelle,danach:b.danach,stand:b.stand,stufen:b.stufen.map(y=>y.titel||(y.bis>=100?`ab ${y.ab}`:`${y.ab}–${y.bis}`)),note:x.note||null,schritte:x.schritte?x.schritte.map(([t,z,p])=>({t,z,...(p||{}),ok:erledigt(p,char)})):null,kaufen:x.kaufen||null,attrText:x.attrText||null,karten:x.ab>=65||!!x.schritte||!!b.nurFolgen,ikone:b.ikone||'blitz',aktuell:i,wahl:w,tun:w===i?tun(char,taste,item).filter(t=>b.eigen&&x.schritte?['schild','person'].includes(t.ik):!x.schritte||da.has(x.f[0].id)||!['baum','flamme'].includes(t.ik)):null,attr:x.attr,
   f:x.f.map(y=>{const a=v?.f.find(q=>q.n===y.n);return{...y,el:EL(y.id),an:da.has(y.id),neu:!!v&&!a,neuU:v&&a?y.u.filter(u=>!a.u.includes(u)):[]}}),weg:v?v.f.filter(y=>!x.f.some(q=>q.n===y.n)).map(y=>y.n):[],
   bogenbau:b.bogenbau||null,tipps:x.tipps||b.tipps,satz2:x.f.some(y=>y.set===2)?x.satz2||b.satz2:null,punkte:p.frei,gesamt:p.gesamt,orbs:x.orbs||b.orbs,spiel:x.spiel?x.spiel.map(y=>({...y,l:y.l?.[0]})):b.spiel.map(y=>({...y,l:y.l?.[0].filter(n=>x.f.some(q=>n.includes(q.n)||/Blitzruten/.test(n))),tausch:y.tausch?y.tausch.replace(/„Elementare Bewaffnung I+“/,'„'+(x.f[0].u.find(u=>/^Elementare Bewaffnung/.test(u))||'Elementare Bewaffnung I')+'“'):null})),teile:x.teile||b.teile,asz:b.aszendenzPunkte,quests:b.quests}}
 // Neues Profil aus einem Build
@@ -46,5 +51,5 @@ function profil(id,VORLAGEN){const b=VON[id];if(!b||b.nurFolgen)return null;cons
   // Diese Werte enthalten die Ausruestung schon, die das Tool noch nicht kennt
   extra:Object.fromEntries(Object.entries(g.wid).map(([k,v])=>[k,v+(k==='chaos'?0:g.abzug)]))};c.geplant=plan(c).offen;return c}
 const EL=id=>{const x=require('./skills').VON[id],e=Object.entries(x?.el||{}).sort((a,b)=>b[1]-a[1])[0]?.[0];return{feuer:'Feuer',kaelte:'Kälte',blitz:'Blitz'}[e]||({IceTippedArrowsPlayer:'Kälte',WindDancerPlayer:'Ausweich'}[id])||'Angriff'};
-const liste=()=>L.map(b=>({id:b.id,name:b.name,kurz:b.kurz,autor:b.autor,klasse:b.klasse,aszendenz:b.aszendenz,nurFolgen:!!b.nurFolgen}));
+const liste=()=>L.map(b=>({id:b.id,ikone:b.ikone||'blitz',eigen:!!b.eigen,name:b.name,kurz:b.kurz,autor:b.autor,klasse:b.klasse,aszendenz:b.aszendenz,nurFolgen:!!b.nurFolgen}));
 module.exports={VON,von,stufe,plan,runden,tun,seite,profil,liste,bogen,namen};
