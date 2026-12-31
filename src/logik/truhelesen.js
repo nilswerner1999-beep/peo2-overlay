@@ -49,7 +49,7 @@ function lies(px,W,Hh,rgb){if(W<BREIT||Hh<HOCH)return{fehlt:'klein'};px=klar(px)
  let fest=0;const da={};for(const [id,[x,y]] of Object.entries(FEST)){const c=zelle(px,W,x,y,rgb),p=punkt(muster(c),d.dinge.find(z=>z[0]===id)[1]);if(p>.55)fest++;const n=p>.8?menge(c):0;/* Zahl nicht lesbar: alten Stand behalten */if(n!==null)da[id]=n}
  if(fest>=3){for(const [id,[x,y]] of Object.entries(PLATZ)){const c=zelle(px,W,x,y,rgb);if(!belegt(c)){da[id]=0;continue}const n=menge(zelle(px,W,x+(FEST[id]?4:0),y+(FEST[id]?3:0),rgb))??menge(c);if(n!==null)da[id]=n;else{delete da[id];unklar++}}return{fach:'waehrung',vorrat:da,unklar}}
  const r=raster(px,W);if(r<.4)return{fehlt:'raster',r};
- for(let j=0;j<12;j++)for(let i=0;i<12;i++){const c=zelle(px,W,X0+i*TEIL,Y0+j*TEIL,rgb);const x=gemme(c)||rune(c);if(x?.unklar){unklar++;continue}if(x){o[x.id]=(o[x.id]||0)+(menge(c)??1);continue}
+ const wo=[];for(let j=0;j<12;j++)for(let i=0;i<12;i++){const c=zelle(px,W,X0+i*TEIL,Y0+j*TEIL,rgb);const x=gemme(c)||rune(c);if(x?.unklar){unklar++;wo.push([i+1,j+1]);continue}if(x){o[x.id]=(o[x.id]||0)+(menge(c)??1);continue}
   const m=muster(c);for(const [id,v] of d.dinge)if(punkt(m,v)>.88)o[id]=(o[id]||0)+(menge(c)??1)}
- return{fach:'raster',vorrat:o,unklar,r}}
+ return{fach:'raster',vorrat:o,unklar,wo,r}}
 module.exports={klar,lies,zelle,muster,zeichen,teile,bild,passung,rune,menge,gemme,glyphen,belegt,FEST,PLATZ,BREIT,HOCH,F,G,H,X0,Y0,TEIL};
