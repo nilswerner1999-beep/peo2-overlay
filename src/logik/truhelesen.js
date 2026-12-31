@@ -40,16 +40,24 @@ const stufe=c=>stufeBei(c,190)??stufeBei(c,212)??stufeBei(c,228);
 function stufeBei(c,hell){const d=laden(),l=glyphen(c,hell).reverse();let n='',links=null;for(const t of l){if(links===null?t.x1<46:links-t.x1>5)break;const b=bild(t);let w=null;for(const [z,v] of d.roemisch){const g=gleich(b,v);if(!w||g>w[1])w=[z,g]}if(w[1]<.68)return null;n=w[0]+n;links=t.x0}const i=ROEM.indexOf(n);return i>0?i:null}
 function gemme(c){const d=laden(),m=muster(c),s=d.gemmen.map(([k,v])=>[k,punkt(m,v)]).sort((a,b)=>b[1]-a[1]);if(s[0][1]<.9||s[0][1]-s[1][1]<.05)return null;const n=stufe(c);return n?{id:`uncut-${s[0][0]}-gem-${n}`,p:s[0][1]}:{unklar:s[0][1]}}
 function menge(c){const d=laden();let n='',ende=null;for(const t of teile(c)){if(t.y1-t.y0<10||t.y1-t.y0>18||t.x1-t.x0>12||t.y0>12)continue;if(ende===null?t.x0>14:t.x0-ende<1||t.x0-ende>6)continue;const b=bild(t);let w=null;for(const [z,v] of d.ziffern){const g=gleich(b,v);if(!w||g>w[1])w=[z,g]}if(w[1]<.72){if(ende!==null)break;continue}n+=w[0];ende=t.x1}return n?+n:null}
-function rune(c){const d=laden(),m=muster(c);const s=d.stufen.map(([k,v])=>[k,punkt(m,v)]).sort((a,b)=>b[1]-a[1])[0];if(s[1]<.87)return s[1]>.7?{unklar:s[1]}:null;
+function rune(c){const d=laden(),m=muster(c);const st=d.stufen.map(([k,v])=>[k,punkt(m,v)]).sort((a,b)=>b[1]-a[1]),s=st[0];if(s[1]<.7)return null;
+ // Sehr harte Bilder (HDR) verfaerben den Rahmen. Dann reicht er knapper, dafuer muss das Zeichen umso klarer passen
+ const knapp=s[1]<.87;if(knapp&&(s[1]<.78||s[1]-st[1][1]<.08))return{unklar:s[1]};
  const z=zeichen(c,s[0]),l={},eigen=new Set(d.runen.filter(r=>r.stufe===s[0]).map(r=>r.art));for(const r of d.runen){if(eigen.has(r.art)&&r.stufe!==s[0])continue;const p=passung(z,r.z)+(r.stufe===s[0]?.02:0);if(p>(l[r.art]??-1))l[r.art]=p}const e=Object.entries(l).sort((a,b)=>b[1]-a[1]);
- if(e[0][1]<.82||e[0][1]-e[1][1]<.015)return{unklar:e[0][1]};return{id:(s[0]==='normal'?'':s[0]+'-')+e[0][0]+'-rune',p:e[0][1],abstand:e[0][1]-e[1][1]}}
+ if(e[0][1]<(knapp?.93:.82)||e[0][1]-e[1][1]<(knapp?.06:.015))return{unklar:e[0][1]};return{id:(s[0]==='normal'?'':s[0]+'-')+e[0][0]+'-rune',p:e[0][1],abstand:e[0][1]-e[1][1]}}
 // Ist ein normales 12 x 12 Fach offen? Die goldenen Linien liegen genau alle 70 Pixel
 function raster(px,W){const l=(x,y)=>{const p=(y*W+x)*4;return px[p]+px[p+1]+px[p+2]};let gut=0,n=0;for(let k=0;k<=12;k++){for(let j=0;j<12;j++){const y=Y0+34+j*TEIL,x=X0-1+k*TEIL,a=Y0-1+k*TEIL,b=X0+34+j*TEIL;n+=2;const s=Math.max(l(x,y),l(x-1,y),l(x+1,y)),t=Math.max(l(b,a),l(b,a-1),l(b,a+1));if(s>l(x-5,y)+35&&s>l(x+5,y)+35)gut++;if(t>l(b,a-5)+35&&t>l(b,a+5)+35)gut++}}return gut/n}
-function lies(px,W,Hh,rgb){if(W<BREIT||Hh<HOCH)return{fehlt:'klein'};px=klar(px);const d=laden(),o={};let unklar=0;
+// Liegt ueberhaupt etwas drin? Der blaue Grund fehlt auf harten Bildern, dann zaehlen helle Stellen in der Mitte
+function besetzt(c){if(belegt(c))return true;let n=0,g=0;for(let y=14;y<58;y+=2)for(let x=12;x<58;x+=2){const p=(y*F+x)*3;g++;if(Math.max(c[p],c[p+1],c[p+2])>105)n++}return n/g>.07}
+// Gelernte Symbole: Farbmuster als Text, damit sie in den Speicher passen
+const packe=m=>Buffer.from(Int8Array.from(m,v=>Math.max(-127,Math.min(127,Math.round(v*600)))).buffer).toString('base64');
+const pack0=s=>{const b=Buffer.from(s,'base64'),o=new Float32Array(G*G*3);let q=0;for(let i=0;i<o.length;i++){o[i]=b.readInt8(i);q+=o[i]*o[i]}q=Math.sqrt(q)||1;for(let i=0;i<o.length;i++)o[i]/=q;return o};
+function lies(px,W,Hh,rgb,gelernt){const kenne=Object.entries(gelernt||{}).flatMap(([id,l])=>l.map(x=>[id,pack0(x)])),fremd=[];if(W<BREIT||Hh<HOCH)return{fehlt:'klein'};px=klar(px);const d=laden(),o={};let unklar=0;
  let fest=0;const da={};for(const [id,[x,y]] of Object.entries(FEST)){const c=zelle(px,W,x,y,rgb),p=punkt(muster(c),d.dinge.find(z=>z[0]===id)[1]);if(p>.55)fest++;const n=p>.8?menge(c):0;/* Zahl nicht lesbar: alten Stand behalten */if(n!==null)da[id]=n}
  if(fest>=3){for(const [id,[x,y]] of Object.entries(PLATZ)){const c=zelle(px,W,x,y,rgb);if(!belegt(c)){da[id]=0;continue}const n=menge(zelle(px,W,x+(FEST[id]?4:0),y+(FEST[id]?3:0),rgb))??menge(c);if(n!==null)da[id]=n;else{delete da[id];unklar++}}return{fach:'waehrung',vorrat:da,unklar}}
  const r=raster(px,W);if(r<.4)return{fehlt:'raster',r};
  const wo=[];for(let j=0;j<12;j++)for(let i=0;i<12;i++){const c=zelle(px,W,X0+i*TEIL,Y0+j*TEIL,rgb);const x=gemme(c)||rune(c);if(x?.unklar){unklar++;wo.push([i+1,j+1]);continue}if(x){o[x.id]=(o[x.id]||0)+(menge(c)??1);continue}
-  const m=muster(c);for(const [id,v] of d.dinge)if(punkt(m,v)>.88)o[id]=(o[id]||0)+(menge(c)??1)}
- return{fach:'raster',vorrat:o,unklar,wo,r}}
-module.exports={klar,lies,zelle,muster,zeichen,teile,bild,passung,rune,menge,gemme,glyphen,belegt,FEST,PLATZ,BREIT,HOCH,F,G,H,X0,Y0,TEIL};
+  const m=muster(c);let da=false;for(const [id,v] of d.dinge)if(punkt(m,v)>.88){o[id]=(o[id]||0)+(menge(c)??1);da=true}if(da||!besetzt(c))continue;
+  const k=kenne.map(([id,v])=>[id,punkt(m,v)]).sort((a,b)=>b[1]-a[1]),z=k.find(q=>q[0]!==k[0][0]);if(k[0]?.[1]>.88&&(!z||k[0][1]-z[1]>.03)){o[k[0][0]]=(o[k[0][0]]||0)+(menge(c)??1);continue}fremd.push({x:i+1,y:j+1,m:packe(m)})}
+ return{fach:'raster',vorrat:o,unklar,wo,r,fremd:fremd.length<=24?fremd:[]}}
+module.exports={besetzt,packe,klar,lies,zelle,muster,zeichen,teile,bild,passung,rune,menge,gemme,glyphen,belegt,FEST,PLATZ,BREIT,HOCH,F,G,H,X0,Y0,TEIL};
