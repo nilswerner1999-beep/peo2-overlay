@@ -303,3 +303,4 @@ test('Was der Build verlangt, bleibt an: Vergleich nur mit dem anderen Ring, auc
  c.ausruestung.ring1=L(LE);c.ausruestung.ring2=L(NEU);const o=D.bewerte(F);a.equal(o.kurz.t,'Anziehen');a.match(o.kurz.z,/gehört zu deinem Build/);a.ok(!o.ich.warn.some(w=>/Kälte-Charaktere/.test(w)));
  // Ohne Build zaehlt wieder nur der Vergleich
  c.ausruestung.ring2=L(F);D.profil('loesen');a.equal(D.bewerte(NEU).ich.bleibt,undefined)});
+test('Begriffe aus dem deutschen Spiel: Ruhm, nicht Glorie',()=>{const fs=require('fs');for(const d of ['src/daten/build-blitzklinge.json','src/daten/build-blitzpfeil.json','src/daten/build-ausweiden.json','src/logik/gemmen.js'])a.doesNotMatch(fs.readFileSync(d,'utf8'),/Glorie/,d)});
