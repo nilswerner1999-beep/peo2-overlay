@@ -3,46 +3,47 @@
 const EN=new Set(require('../daten/filterbasen.json'));
 const RUEST=['Helmets','Body Armours','Gloves','Boots'];const SCHMUCK=['Rings','Amulets','Belts'];
 const WAFFE={'Two Hand Sword':'Two Hand Swords','Two Hand Mace':'Two Hand Maces',Warstaff:'Quarterstaves',Bow:'Bows',Crossbow:'Crossbows',Staff:'Staves',Talisman:'Talismans','One Hand Sword':'One Hand Swords','One Hand Mace':'One Hand Maces',Spear:'Spears',TrapTool:'Traps',Dagger:'Daggers',Wand:'Wands',Sceptre:'Sceptres'};
-const ALLE=['Helmets','Body Armours','Gloves','Boots','Rings','Amulets','Belts','Two Hand Swords','Two Hand Maces','One Hand Swords','One Hand Maces','Quarterstaves','Bows','Crossbows','Staves','Talismans','Spears','Daggers','Wands','Sceptres','Quivers','Bucklers','Targes','Crest Shields','Tower Shields','Foci'];
+const ALLE=['Helmets','Body Armours','Gloves','Boots','Rings','Amulets','Belts','Two Hand Swords','Two Hand Maces','One Hand Swords','One Hand Maces','Quarterstaves','Bows','Crossbows','Staves','Talismans','Traps','Spears','Daggers','Wands','Sceptres','Quivers','Bucklers','Targes','Crest Shields','Tower Shields','Foci'];
 // Sonderbasen aus Rissen, dem Genesisbaum und anderen Quellen: selten oder gar nicht normal zu finden. Einteilung nach NeverSink
 const SONDER={hoch:['Aberrant Sledge','Abyssal Signet','Ancient Gauntlets','Ancient Leggings','Ancient Mail','Ancient Visor','Anemic Flask','Diamond','Glacial Fortress','Heartwood Shortbow','Loaded Belt','Ornate Ringmail','Pearlescent Amulet','Perching Staff','Primal Markings','Primordial Blade','Reflecting Staff','Runic Fork','Sacrificial Regalia','Scarlet Pendant','Tenebrous Crown','Twisted Wand','Two-Stone Ring','Venerable Defender','Veridical Chain','Warding Quarterstaff','Dusk Amulet','Dusk Ring','Gloam Amulet','Gloam Ring','Penumbra Amulet','Penumbra Ring','Tenebrous Amulet','Tenebrous Ring','Absent Amulet','Grasping Mail','Refined Breach Ring'],mittel:['Biostatic Ring','Corona Amulet','Distorted Amulet','Enriched Bloodstone Amulet','Enriched Crimson Amulet','Forking Belt','Grasping Ring','Invoking Belt','Kinetic Ring','Lament Amulet','Mnemonic Ring','Oneiric Ring','Portent Amulet','Sinew Belt','Stalking Belt','Twisted Amulet','Vitalic Ring']};
 const BA=require('./basis');
 const q=l=>l.map(x=>`"${x}"`).join(' ');
-// Fuenf Signale. Dieselben Farben wie auf der Karte: rot Geld, gold Preis pruefen, gruen fuer dich, blau Craft-Basis, grau nur bei Zeit. Karten sind lila, Fruchtkeime tuerkis.
-// Leuchtend: dunkle Flaeche in der Signalfarbe, Rand in voller Farbe. Toene gibt es nur drei: viel Geld, Preis pruefen, fuer dich
-const SIG={geld:[224,53,43],pruef:[255,194,46],ich:[79,215,111],bau:[60,140,255],zeit:[139,133,121],karte:[170,95,235],keim:[60,205,215]};
-const stil=(s,gr,{hell=.42,deck=225,rand=255,text=[255,255,255,255],ton,strahl,punkt}={})=>['SetFontSize '+gr,'SetTextColor '+text.join(' '),`SetBorderColor ${SIG[s].join(' ')} ${rand}`,`SetBackgroundColor ${SIG[s].map(x=>Math.round(x*hell)).join(' ')} ${deck}`,...(ton?['PlayAlertSound '+ton]:[]),...(strahl?['PlayEffect '+strahl]:[]),...(punkt?['MinimapIcon '+punkt]:[])];
+// Jede Art Beute hat ihre eigene Farbe, der Wert bestimmt, wie voll sie leuchtet. Alle elf Strahlfarben des Spiels sind genau einmal vergeben.
+// rot Waehrung, pink Zutaten, orange Runen, weiss Gemmen, kupfer Einzigartig, gold Preis pruefen, gruen fuer dich, blau Craft-Basis, lila Karten, tuerkis Risse, grau nur bei Zeit
+const SIG={geld:[235,45,35],zutat:[255,80,180],rune:[255,140,25],gemme:[225,235,255],unikat:[205,105,45],pruef:[255,200,40],ich:[70,230,105],bau:[55,140,255],karte:[175,85,250],keim:[40,215,225],zeit:[139,133,121]};
+const FARBE={geld:['Red','Circle'],zutat:['Pink','Pentagon'],rune:['Orange','Kite'],gemme:['White','Cross'],unikat:['Brown','Star'],pruef:['Yellow','Diamond'],ich:['Green','Star'],bau:['Blue','Square'],karte:['Purple','Hexagon'],keim:['Cyan','Raindrop']};
+// Auf hellem Grund schwarze Schrift, sonst weisse
+const stil=(s,gr,{hell=.42,deck=235,rand=255,text,grund,ton,strahl,punkt}={})=>{const g=grund||SIG[s].map(x=>Math.round(x*hell)),d=text||(g[0]*.3+g[1]*.59+g[2]*.11>140?[0,0,0,255]:[255,255,255,255]);return['SetFontSize '+gr,'SetTextColor '+d.join(' '),`SetBorderColor ${SIG[s].join(' ')} ${rand}`,`SetBackgroundColor ${g.join(' ')} ${deck}`,...(ton?['PlayAlertSound '+ton]:[]),...(strahl?['PlayEffect '+strahl]:[]),...(punkt?['MinimapIcon '+punkt]:[])]};
+const TON={geld:'1 300',zutat:'2 280',rune:'2 280',gemme:'2 280',unikat:'3 300',pruef:'1 280',ich:'2 300',bau:'2 220',karte:'2 260',keim:'2 260'};
+// Vier Stufen je Farbe: X5 voll und laut, X kraeftig, XK gedaempft, X0 klein
 const STIL={
- viel:stil('geld',45,{hell:.8,deck:250,ton:'6 300',strahl:'Red',punkt:'0 Red Star'}),
- geld:stil('geld',42,{strahl:'Red Temp',punkt:'1 Red Circle'}),
- geldK:stil('geld',36,{hell:.25,rand:170}),
- pruef5:stil('pruef',44,{hell:.55,deck:245,ton:'1 280',strahl:'Yellow',punkt:'0 Yellow Diamond'}),
- pruef:stil('pruef',40,{strahl:'Yellow Temp',punkt:'1 Yellow Diamond'}),
- pruefK:stil('pruef',35,{hell:.24,rand:170}),
- ich5:stil('ich',45,{hell:.6,deck:245,ton:'2 260',strahl:'Green',punkt:'0 Green Star'}),
- ich:stil('ich',41,{strahl:'Green Temp',punkt:'1 Green Diamond'}),
- ichK:stil('ich',36,{hell:.25,rand:180}),
- bau:stil('bau',40,{strahl:'Blue Temp',punkt:'1 Blue Square'}),
- bauK:stil('bau',36,{hell:.28,rand:190,punkt:'2 Blue Square'}),
- karte5:stil('karte',45,{hell:.6,deck:245,ton:'2 260',strahl:'Purple',punkt:'0 Purple Hexagon'}),
- karte:stil('karte',40,{strahl:'Purple Temp',punkt:'1 Purple Square'}),
- karteK:stil('karte',34,{hell:.25,rand:150}),
- keim5:stil('keim',44,{hell:.5,deck:245,ton:'2 260',strahl:'Cyan',punkt:'0 Cyan Raindrop'}),
- keim:stil('keim',38,{strahl:'Cyan Temp',punkt:'1 Cyan Raindrop'}),
- keimK:stil('keim',34,{hell:.25,rand:170,punkt:'2 Cyan Raindrop'}),
+ viel:stil('geld',45,{grund:[255,255,255],deck:255,text:[225,0,0,255],ton:'6 300',strahl:'Red',punkt:'0 Red Star'}),
  zeit:stil('zeit',34,{hell:.3,rand:200}),
  schrott:stil('zeit',27,{hell:0,deck:120,rand:0,text:[165,160,150,190]}),
 };
+for(const s in FARBE){const [f,form]=FARBE[s];
+ STIL[s+'5']=stil(s,45,{hell:.9,deck:255,ton:TON[s],strahl:f,punkt:`0 ${f} ${form}`});
+ STIL[s]=stil(s,41,{hell:.52,...(s==='gemme'?{grund:[52,78,140]}:{}),strahl:f+' Temp',punkt:`1 ${f} ${form}`});
+ STIL[s+'K']=stil(s,36,{hell:.28,...(s==='gemme'?{grund:[30,45,82]}:{}),rand:200,...(s==='keim'||s==='bau'?{punkt:`2 ${f} ${form}`}:{})});
+ STIL[s+'0']=stil(s,31,{hell:.16,...(s==='gemme'?{grund:[18,26,46]}:{}),deck:190,rand:110,text:[215,210,205,235]})}
+// Marktgruppe zu Farbe
+const GRUPPE={Fragments:'karte',Breach:'keim',Essences:'zutat',Delirium:'zutat',Ritual:'zutat',Abyss:'zutat',Runes:'rune',SoulCores:'rune',Idols:'rune',Verisium:'rune',Forgemarks:'rune',Expedition:'rune',UncutGems:'gemme',LineageSupportGems:'gemme'};
 const RA=require('../daten/raenge.json');
 // streng: entspannt (nichts verschwindet), lohnend, spitze. Alte Namen bleiben gueltig. schwach: Itemklassen, in denen dein Teil am meisten Luft nach oben hat
 const STUFEN={entspannt:'Entspannt',lohnend:'Lohnend',spitze:'Nur Spitze'};const alsStufe=s=>({kampagne:'entspannt',maps:'lohnend'})[s]||(STUFEN[s]?s:'lohnend');
 function baue({kurse,uniques,exProDiv,char,streng,stand,gold=true,ex=null,kampagne=false,schwach=[],phiolen=[],gesperrt=[],regeln=null}){const out=[];const R4=regeln||RA;const st=alsStufe(streng);
  const block=(titel,bed,stil,art='Show')=>out.push(`${art} # ${titel}`,...bed.map(b=>'\t'+b),...(art==='Hide'?[]:STIL[stil].map(z=>'\t'+z)),'');
- const viel=exProDiv/4,w=c=>kurse.filter(k=>EN.has(k.n)&&!/^(Uncut|Waystone)/.test(k.n)&&c(k.div*exProDiv,k)).map(k=>k.n).sort(),nachWert=e=>e>=viel?'viel':e>=5?'geld':e>=.5?'geldK':'schrott';
- const preis=(titel,c,stil)=>{const l=[...new Set(w(c))];for(let i=0;i<l.length;i+=60)block(titel,[`BaseType == ${q(l.slice(i,i+60))}`],stil)};
- preis('VIEL GELD: ab einer Viertel Goettlichen',e=>e>=viel,'viel');preis('Geld: ab 5 Erhabene',e=>e>=5&&e<viel,'geld');preis('Geld: ab 0,5 Erhabene',e=>e>=.5&&e<5,'geldK');preis('Kleinkram',e=>e<.5,'zeit');
- for(const k of [...kurse].filter(k=>/^Uncut (Skill|Spirit|Support) Gem \(Level \d+\)$/.test(k.n)).sort((a,b)=>b.div-a.div)){const [,b,l]=k.n.match(/^(Uncut \w+ Gem) \(Level (\d+)\)$/);const e=k.div*exProDiv;block(`${b} Stufe ${l}: ca. ${e<10?e.toFixed(1):Math.round(e)} Erhabene`,[`GemLevel ${l}`,`BaseType "${b}"`],e<.5?'zeit':nachWert(e))}
- block('Schluessel und Omen ohne sicheren Namen in der Preisliste',['Class == "Omen" "Vault Keys" "Pinnacle Keys"'],'geld');
+ const viel=exProDiv/4,grad=(e,f)=>e>=viel?'viel':e>=20?f+'5':e>=5?f:e>=.5?f+'K':f+'0';
+ const NAME={geld:'Waehrung',zutat:'Zutaten zum Craften',rune:'Runen und Seelenkerne',gemme:'Gemmen',karte:'Schluessel und Fragmente',keim:'Risse'};
+ {const g=new Map();for(const k of kurse){if(!EN.has(k.n)||/^(Uncut|Waystone)/.test(k.n))continue;const e=k.div*exProDiv,f=GRUPPE[k.k]||'geld',s=grad(e,f),z=e>=viel?0:e>=20?1:e>=5?2:e>=.5?3:4,id=s==='viel'?s:z+f;if(!g.has(id))g.set(id,{s,z,f,l:new Set()});g.get(id).l.add(k.n)}
+  // Stapel nach Gesamtwert: 8 Splitter zu 0,8 leuchten wie ein Fund fuer 6
+  for(const [ziel,x] of [[20,'5'],[5,'']]){const s=new Map();for(const k of kurse){if(!EN.has(k.n)||/^(Uncut|Waystone)/.test(k.n))continue;const e=k.div*exProDiv,n=Math.ceil(ziel/e);if(e<=0||n<2||n>20)continue;const f=GRUPPE[k.k]||'geld',id=String(n).padStart(2,'0')+f;if(!s.has(id))s.set(id,{n,f,l:new Set()});s.get(id).l.add(k.n)}
+   for(const y of [...s.values()].sort((a,b)=>a.n-b.n||(a.f<b.f?-1:1)))block(`${NAME[y.f]}: Stapel ab ${y.n} Stueck, zusammen ab ${ziel} Erhabene`,[`StackSize >= ${y.n}`,`BaseType == ${q([...y.l].sort())}`],y.f+x)}
+  const T5=['VIEL GELD: ab einer Viertel Goettlichen','ab 20 Erhabene','ab 5 Erhabene','ab 0,5 Erhabene','Kleinkram'];
+  for(const x of [...g.values()].sort((a,b)=>a.z-b.z||(a.f<b.f?-1:1))){const l=[...x.l].sort();for(let i=0;i<l.length;i+=60)block(x.z?`${NAME[x.f]}: ${T5[x.z]}`:T5[0],[`BaseType == ${q(l.slice(i,i+60))}`],x.s)}}
+ for(const k of [...kurse].filter(k=>/^Uncut (Skill|Spirit|Support) Gem \(Level \d+\)$/.test(k.n)).sort((a,b)=>b.div-a.div)){const [,b,l]=k.n.match(/^(Uncut \w+ Gem) \(Level (\d+)\)$/);const e=k.div*exProDiv;block(`${b} Stufe ${l}: ca. ${e<10?e.toFixed(1):Math.round(e)} Erhabene`,[`GemLevel ${l}`,`BaseType "${b}"`],grad(e,'gemme'))}
+ block('Ungeschnittene Gemme ohne Kurs',['BaseType "Uncut Skill Gem" "Uncut Spirit Gem" "Uncut Support Gem"'],'gemmeK');
+ block('Schluessel und Omen ohne sicheren Namen in der Preisliste',['Class == "Omen" "Vault Keys" "Pinnacle Keys"'],'karte5');
  block('Gold, grosser Haufen',['StackSize >= 400','BaseType == "Gold"'],'geldK');block('Gold',['BaseType == "Gold"'],'zeit');
  // Zugang zu den Pruefungen: Die Stufe des Schluessels bestimmt die Laenge und damit die Aszendenzpunkte. Grenzen wie in NeverSinks 1.0-Filter
  {const s=(t,b,l,stl)=>block(`Pruefung: ${t}`,[...(l?['ItemLevel >= '+l]:[]),`BaseType == ${q(b)}`],stl),BY=['Djinn Barya'],UL=['Inscribed Ultimatum'];
@@ -56,7 +57,8 @@ function baue({kurse,uniques,exProDiv,char,streng,stand,gold=true,ex=null,kampag
  const ub={};for(const u of uniques)if(EN.has(u.b)&&!u.c&&u.div>=.5&&(u.z||0)>=5)ub[u.b]=1;const ul=Object.keys(ub).sort();if(ul.length)block('Einzigartig, kann viel wert sein',['Rarity Unique',`BaseType == ${q(ul)}`],'viel');
  const maps=!kampagne,scharf=maps&&st!=='entspannt',spitze=st==='spitze',ab65='AreaLevel >= 65';
  if(scharf){const j={};for(const u of uniques)if(EN.has(u.b)&&!u.c)(j[u.b]??=[]).push(u);const l=Object.keys(j).filter(b=>j[b].every(u=>u.div*exProDiv<1&&(u.z||0)>=20)).sort();if(l.length)block('Einzigartig, fast nichts wert',[ab65,'Rarity Unique',`BaseType == ${q(l)}`],'zeit')}
- block('Einzigartig',['Rarity Unique'],'pruef');
+ {const l=[...new Set(uniques.filter(u=>EN.has(u.b)&&!u.c&&u.div*exProDiv>=10&&(u.z||0)>=5).map(u=>u.b))].sort();if(l.length)block('Einzigartig, kann ab 10 Erhabene bringen',['Rarity Unique',`BaseType == ${q(l)}`],'unikat5')}
+ block('Einzigartig',['Rarity Unique'],'unikat');
  {const RR='Rarity Normal Magic Rare',an=l=>q(l.filter(b=>EN.has(b)));block('Sonderbasis, sehr selten',[RR,`BaseType == ${an(SONDER.hoch)}`],'pruef5');block('Sonderbasis, selten',[RR,`BaseType == ${an(SONDER.mittel)}`],'pruef');
   block('Riss-Ring mit Spitzenstufen',['Rarity Normal Magic','ItemLevel >= 82','BaseType == "Breach Ring"'],'pruef');block('Riss-Ring',['Rarity Normal Magic','BaseType == "Breach Ring"'],'bauK');
   block('Zeitverlorenes Juwel',[RR,'Class == "Jewels"','BaseType "Time-Lost"'],'pruef5');block('Juwel, verdorben mit Sonderwert',[RR,'Class == "Jewels"','Corrupted True','AnyEnchantment True'],'pruef');
@@ -111,7 +113,7 @@ function baue({kurse,uniques,exProDiv,char,streng,stand,gold=true,ex=null,kampag
   if(scharf)block('Normal und magisch ohne Fundstufe ausblenden',[ab65,'Rarity Normal Magic',ALL],null,'Hide')}
  block('Andere seltene Teile: Gold, Splitter oder Verkauf',['Rarity Rare',ALL],'zeit');block('Am Anfang noch alles zeigen',['AreaLevel <= 15','Rarity Normal Magic',ALL],'zeit');block('Nur fuer Gold',['Rarity Normal Magic',ALL],'schrott');
  // Netz fuer Neues: Was keine Preisliste kennt, faellt trotzdem auf
- block('Gemme, zweifach verdorben',['Class == "Skill Gems" "Support Gems"','TwiceCorrupted True'],'pruef');block('Fertige Gemme',['Class == "Skill Gems" "Support Gems"'],'pruefK');
+ block('Gemme, zweifach verdorben',['Class == "Skill Gems" "Support Gems"','TwiceCorrupted True'],'gemme5');block('Fertige Gemme',['Class == "Skill Gems" "Support Gems"'],'gemme');
  block('Ohne Kurs, Preis pruefen',['Class == "Incubators" "Stackable Currency" "Augment" "Map Fragments"'],'pruefK');
  out.push('Show # Alles, was hier nicht vorkommt, bleibt immer sichtbar','\tSetFontSize 38','');
  return [`# PoE2-Overlay Itemfilter, ${STUFEN[st]}`,`# Preise vom ${stand}. Neu erzeugen: Panel, Beute, Filter.`,`# Basis-Raenge und gesuchte Werte nach NeverSink's Filter (MIT).`,`# This product isn't affiliated with or endorsed by Grinding Gear Games in any way.`,'',...out].join('\r\n')}
