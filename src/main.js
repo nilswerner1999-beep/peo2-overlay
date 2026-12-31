@@ -109,6 +109,7 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='fest'){karte._fest=!karte._fest;return karte._fest}
  if(k==='craften'){karteWeg();if(!panel.isVisible())panelZeigen();panel.webContents.send('reiter',a[0]==='rezepte'?'rezepte':'craft');return}
  if(k==='setze'&&['goldKnapp','modus','filterStrenge'].includes(a[0])){dienst.setze(...a);if(dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();return true}
+ if(k==='chanceGehtNicht'){const r=dienst.chanceGehtNicht(...a);if(r&&dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();return r}
  if(k==='filter'){const f=filterSchreiben();dienst.setze('filterAuto',true);return f}
  if(k==='version')return{version:app.getVersion(),update,stand:upStand};
  if(k==='updatesuchen')return updateSuchen(true);

@@ -1,7 +1,8 @@
 // Ist das eine gute Craft-Basis, egal ob fuer dich? Nutzt nur, was am Item steht, plus eine Liste gefragter Basen.
 const T=require('../daten/texte.json');const L=require('../daten/craftbasen.json');const {MARKT,marktSlot}=require('./werte');
 const A=new Set(L.a),B=new Set(L.b),CH=new Set(L.chance),NIE=new Set(L.nie);// chance: nur Basen, deren Unique die Sphaere wirklich machen kann. Boss-Beute kann sie nie
-const chancen=(en,uniques)=>CH.has(en)?uniques.filter(x=>x.b===en&&!x.c&&!NIE.has(x.n)):[];
+// gesperrt: Basen, bei denen das Spiel die Sphaere bei dir schon abgelehnt hat
+const chancen=(en,uniques,gesperrt=[])=>CH.has(en)&&!gesperrt.includes(en)?uniques.filter(x=>x.b===en&&!x.c&&!NIE.has(x.n)):[];
 const SCHMUCK=new Set(['ring','amulett','guertel']);
 const ziel=it=>['Wand','Staff'].includes(it.art)?80:82; // ab hier sind alle Spitzenstufen moeglich
 const fassMax=it=>it.zweihand||it.slot==='koerper'?2:1;
@@ -14,7 +15,7 @@ const name=en=>Object.entries(T.uniques).find(([,x])=>x===en)?.[0]||en;
 const STARK=/increased physical damage$|to level of all|increased movement speed$|to spirit$|increased spirit$|increased maximum life$|to maximum life$|increased spell damage$|critical damage bonus$|increased attack speed$|increased armour$|increased evasion rating$|increased energy shield$/i;
 // uniques: aktuelle Preisliste (n, b, div, z, c)
 // kampagne: nur Basen melden, die auch unbearbeitet gefragt sind (zusaetzliche Fassung, ueber 20 % Qualitaet, bruechiger Spitzenmodifikator)
-function pruefe(it,uniques=[],kampagne=false){if(!it?.slot||it.verderbt||it.gespiegelt||/Einzigartig/.test(it.seltenheit)||!it.basisRein)return null;
+function pruefe(it,uniques=[],kampagne=false,gesperrt=[]){if(!it?.slot||it.verderbt||it.gespiegelt||/Einzigartig/.test(it.seltenheit)||!it.basisRein)return null;
  const en=T.basen[it.basisRein],normal=/Normal/.test(it.seltenheit),magisch=/Magisch/.test(it.seltenheit),selten=/Selten/.test(it.seltenheit),schmuck=SCHMUCK.has(it.slot);
  const gut=A.has(en),ok=B.has(en),z=ziel(it),hoch=it.ilvl>=z,gruende=[];let punkte=0,tun='',art='basis';const g=MARKT[marktSlot(it)]||{};
  const fass=!schmuck&&it.fassungen>fassMax(it),qual=!schmuck&&it.qualitaet>20;
@@ -29,7 +30,7 @@ function pruefe(it,uniques=[],kampagne=false){if(!it?.slot||it.verderbt||it.gesp
  else if(punkte)gruende.push(`Itemstufe ${it.ilvl}: Für alle Spitzenstufen bräuchte es ${z}, das drückt den Preis`);
  // Seltene Items ohne bruechigen Spitzenmodifikator taugen kaum als Basis: Ihre Modifikatoren wird man nicht los
  let stufe=punkte>=3&&hoch?'ja':punkte>=1&&(aussen||bruch.length||hoch&&!selten)?'vielleicht':null;
- let chance=null;if(normal&&CH.has(en)){const l=chancen(en,uniques),u=l.filter(x=>x.div>=1&&(x.z||0)>=5).sort((a,b)=>b.div-a.div)[0];if(u){chance={name:name(u.n),div:u.div,andere:[...new Set(l.filter(x=>x.n!==u.n).map(x=>name(x.n)))]};if(!stufe){stufe='vielleicht';art='chance'}}}
+ let chance=null;if(normal&&CH.has(en)){const l=chancen(en,uniques,gesperrt),u=l.filter(x=>x.div>=1&&(x.z||0)>=5).sort((a,b)=>b.div-a.div)[0];if(u){chance={en,name:name(u.n),div:u.div,andere:[...new Set(l.filter(x=>x.n!==u.n).map(x=>name(x.n)))]};if(!stufe){stufe='vielleicht';art='chance'}}}
  if(!stufe||kampagne&&!aussen&&!bruch.length)return null;if(kampagne)chance=null;
  if(art!=='chance')tun=bruch.length?'Nicht verwerten. Im Markt nach demselben brüchigen Modifikator suchen und etwas darunter anbieten.':stufe==='ja'?'Unberührt lassen und so verkaufen: Bastler zahlen für die saubere Basis. Selbst craften lohnt nur mit Plan.':'Preis im Markt ansehen. Ab etwa 5 Erhabenen Sphären einstellen, sonst verwerten.';
  return{stufe,art,gruende,tun,chance,titel:art==='chance'?'Vielleicht: Basis für ein teures einzigartiges Item':stufe==='ja'?'Sehr gute Craft-Basis':'Vielleicht: Craft-Basis'}}
@@ -37,7 +38,7 @@ function pruefe(it,uniques=[],kampagne=false){if(!it?.slot||it.verderbt||it.gesp
 function chanceWeg(c,taste){const z=(x,n=0)=>x.toLocaleString('de-DE',{maximumFractionDigits:n}),v=c.sphaere?Math.floor(c.wert/c.sphaere):0;
  return{schritte:[['Weiß lassen','Keine andere Sphäre benutzen. Es klappt nur bei normalen Items. Nimm eine Basis mit hoher Itemstufe: Ob sie zählt, darüber sind sich die Quellen uneinig.'],
   ['Sphäre der Möglichkeiten holen',`${c.sphaere?`Im Währungsmarkt ca. ${z(c.sphaere,1)} Erhabene. `:''}Oder 10 Scherben der Möglichkeiten sammeln: Die gibt es, wenn du einzigartige Items beim Händler entzauberst.`],
-  ['Benutzen','Rechtsklick auf die Sphäre, dann Linksklick auf das Item. Meldet das Spiel „Gegenstand kann nicht seltener werden“, geht es mit dieser Basis nicht.'],
+  ['Benutzen','Rechtsklick auf die Sphäre, dann Linksklick auf das Item. Meldet das Spiel „Gegenstand kann nicht seltener werden“, geht es mit dieser Basis nicht. Die Sphäre behältst du dann. Klick unten auf „Geht nicht“, dann schlage ich sie nie wieder vor.'],
   ['Ergebnis',`Treffer: ${c.andere?.length?`${c.name} oder ${c.andere.join(', ')}`:c.name}. Dann ${taste} drücken und verkaufen. Daneben: Item und Sphäre sind weg.`]],
-  rat:v?`Lohnt sich nur, wenn mindestens 1 von ${z(v)} Versuchen trifft. Die echte Quote veröffentlicht GGG nicht, bei sehr teuren Teilen zählten Spieler über 1.000 Versuche je Treffer. Benutz eine Sphäre, die du schon hast, aber kauf keine dafür.`:'Reines Glücksspiel: Die Trefferquote veröffentlicht GGG nicht.'}}
+  rat:v?`Lohnt sich nur, wenn mindestens 1 von ${z(v)} Versuchen trifft. Die echte Quote veröffentlicht GGG nicht, bei sehr teuren Teilen zählten Spieler über 1.000 Versuche je Treffer. Sicherer ist: Sphäre für ca. ${z(c.sphaere,1)} Erhabene verkaufen.`:'Reines Glücksspiel: Die Trefferquote veröffentlicht GGG nicht.'}}
 module.exports={chancen,chanceWeg,pruefe,ziel,A:L.a,B:L.b,CHANCE:L.chance,fassMax,belegt};

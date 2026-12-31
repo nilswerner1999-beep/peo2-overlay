@@ -31,6 +31,7 @@ Zusätzlich liest es auf Wunsch die Textdatei „Client.txt“, die das Spiel se
 - Mod-Tabellen: [Path of Building 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2), MIT-Lizenz
 - Gefragte Craft-Basen: [NeverSink-Filter](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), MIT-Lizenz
 - Fertigkeiten und Kennwerte ihrer Symbole: Path of Building 2, deutsche Namen aus Exiled Exchange 2 (beide MIT-Lizenz), Symbole © Grinding Gear Games
+- Woher ein Unique kommt: [PoE2-Wiki](https://www.poe2wiki.net) über [Woke PoE Trade](https://github.com/guybnd/woke-poe-trade), MIT-Lizenz
 - Gültige Filternamen: [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), MIT-Lizenz
 
 Nach einem Patch: Quell-Repos klonen, dann `node werkzeug/daten-bauen.js <baum> <ee2>` und `node werkzeug/mods-bauen.js <pob> <ee2>`.
