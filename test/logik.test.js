@@ -321,3 +321,12 @@ test('Farben: jede Art hat ihre eigene, Wert macht lauter, Stapel zählen zusamm
  a.equal(rand(u('Orb of Annulment')),F2.SIG.geld.join(' '));a.equal(rand(u('Breach Splinter')),F2.SIG.keim.join(' '));a.match(u('Essence of Horror').t,/VIEL GELD/);a.equal(rand(u('Lesser Essence of the Body')),F2.SIG.zutat.join(' '));
  a.match(u('Breach Splinter',8).t,/Stapel ab 6/);a.doesNotMatch(u('Breach Splinter',3).t,/Stapel/);a.equal(FT.urteil(b,{Class:'Traps',BaseType:'Lethal Trap',Rarity:'Rare',AreaLevel:75,UnidentifiedItemTier:5}).s.join(),F2.STIL.pruef5.join());
  const st=Object.values(F2.STIL).flat().filter(z=>/^PlayEffect/.test(z)).map(z=>z.split(' ')[1]);a.equal(new Set(st).size,10);for(const s of Object.values(F2.STIL))a.ok(+s[0].split(' ')[1]<=45)});
+test('Update: holt immer die neueste Version, auch wenn schon eine ältere bereitliegt, und kommt mit Ausfällen klar',async()=>{const bau=(antw,o={})=>{const log=[],au={on:()=>{},checkForUpdates:()=>antw.shift()()};const u=require('../src/update')(au,{melde:s=>log.push(s.art),fertig:v=>log.push('knopf '+v),geduld:40,...o});return{u,log}};
+ const neu=(v,d=Promise.resolve())=>()=>Promise.resolve({isUpdateAvailable:true,updateInfo:{version:v},downloadPromise:d}),keins=()=>Promise.resolve({isUpdateAvailable:false}),aus=()=>Promise.reject(new Error('offline'));
+ let {u,log}=bau([neu('2.7.1'),neu('2.9.0')]);await u.suchen();a.equal(u.bereit,'2.7.1');a.equal(await u.holen(),'2.9.0');a.ok(log.includes('knopf null'));
+ ({u}=bau([neu('2.7.1'),neu('2.9.0')],{uhr:(()=>{let t=1e9;return()=>t+=11*60e3})()}));await u.suchen();await u.suchen();a.equal(u.bereit,'2.9.0');
+ ({u}=bau([neu('2.9.0'),aus]));await u.suchen();a.equal(await u.holen(),'2.9.0');a.equal(u.stand.art,'bereit');
+ ({u}=bau([neu('2.9.0'),()=>new Promise(()=>{})]));await u.suchen();a.equal(await u.holen(),'2.9.0');
+ // Neuer Download bricht ab: der alte ist weg, also nichts installieren
+ ({u}=bau([neu('2.7.1'),()=>Promise.resolve({isUpdateAvailable:true,updateInfo:{version:'2.9.0'},downloadPromise:Promise.reject(new Error('weg'))})]));await u.suchen();a.equal(await u.holen(),null);a.equal(u.stand.art,'fehler');
+ ({u}=bau([keins]));await u.suchen();a.equal(u.stand.art,'aktuell');a.equal(u.bereit,null)});

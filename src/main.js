@@ -80,14 +80,9 @@ async function problem(){const b=dienst.problemBericht();const an=panel.isVisibl
 function filterSchreiben(){const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2');fs.mkdirSync(o,{recursive:true});const f=path.join(o,'PoE2-Overlay.filter');fs.writeFileSync(f,dienst.filterText());return f}
 // Neue Versionen laden im Hintergrund, installiert wird erst auf Klick
 // Gesucht wird beim Start, beim Oeffnen des Panels (hoechstens alle 10 Minuten) und auf Klick in den Einstellungen
-let update=null,upStand={art:'',text:''},upZuletzt=0,upLaeuft=null;
-const upMelde=(art,text)=>{upStand={art,text};panel.webContents.send('updatestand',upStand)};
-function updateSuchen(klick){if(TEST||update)return Promise.resolve(upStand);if(upLaeuft)return upLaeuft;if(!klick&&Date.now()-upZuletzt<10*60e3)return Promise.resolve(upStand);
- upZuletzt=Date.now();upMelde('sucht','Suche nach Updates …');
- return upLaeuft=autoUpdater.checkForUpdates().then(r=>{if(r?.isUpdateAvailable){r.downloadPromise?.catch(()=>{});if(!update&&upStand.art==='sucht')upMelde('laedt',`Version ${r.updateInfo.version} wird geladen …`)}else upMelde('aktuell','Du hast die neueste Version.');return upStand}).catch(e=>{upMelde('fehler','Update-Suche fehlgeschlagen: '+String(e.message||e).split('\n')[0].slice(0,140));return upStand}).finally(()=>{upLaeuft=null})}
-function updates(){autoUpdater.logger=null;autoUpdater.autoInstallOnAppQuit=false;autoUpdater.on('error',e=>{if(!update)upMelde('fehler','Update fehlgeschlagen: '+String(e?.message||e).split('\n')[0].slice(0,140))});
- autoUpdater.on('download-progress',p=>upMelde('laedt',`Update wird geladen: ${Math.round(p.percent)} %`));
- autoUpdater.on('update-downloaded',i=>{update=i.version;upMelde('bereit',`Version ${update} ist bereit.`);panel.webContents.send('update',update)});updateSuchen();setInterval(()=>updateSuchen(),30*60e3)}
+const up=require('./update')(autoUpdater,{melde:s=>panel?.webContents.send('updatestand',s),fertig:v=>panel?.webContents.send('update',v)});
+const updateSuchen=klick=>TEST?Promise.resolve(up.stand):up.suchen(klick);
+function updates(){autoUpdater.logger=null;autoUpdater.autoInstallOnAppQuit=false;updateSuchen();setInterval(()=>updateSuchen(),30*60e3)}
 // Preise. Der Zugang fuer GitHub liegt verschluesselt auf diesem PC und verlaesst main.js nur in Richtung GitHub.
 let prStand={art:'',text:''};const zugangDatei=()=>path.join(app.getPath('userData'),'zugang.bin'),cacheDatei=()=>path.join(app.getPath('userData'),'daten.json');
 const zugang=()=>{try{return safeStorage.decryptString(fs.readFileSync(zugangDatei()))}catch{return null}};
@@ -118,9 +113,9 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='setze'&&['goldKnapp','modus','filterStrenge'].includes(a[0])){dienst.setze(...a);if(dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();return true}
  if(k==='chanceGehtNicht'){const r=dienst.chanceGehtNicht(...a);if(r&&dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();return r}
  if(k==='filter'){const f=filterSchreiben();dienst.setze('filterAuto',true);return f}
- if(k==='version')return{version:app.getVersion(),update,stand:upStand};
+ if(k==='version')return{version:app.getVersion(),update:up.bereit,stand:up.stand};
  if(k==='updatesuchen')return updateSuchen(true);
- if(k==='updaten'){if(!update)return false;await lesen.ende();app.beendet=true;autoUpdater.quitAndInstall(true,true);return true}
+ if(k==='updaten'){if(!await up.holen())return false;await lesen.ende();app.beendet=true;autoUpdater.quitAndInstall(true,true);return true}
  if(k==='hoehe')return karteLegen(a[0]);
  if(k==='oeffnen'){const u=new URL(a[0]);if(u.protocol==='https:'&&['poe2db.tw','www.poe2wiki.net','www.pathofexile.com','duckduckgo.com','poe2.re','github.com','mobalytics.gg','poe.ninja'].includes(u.host))shell.openExternal(u.href);return}
  if(k==='aktualisieren')return P.aktualisieren(true);
