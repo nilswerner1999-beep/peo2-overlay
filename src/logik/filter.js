@@ -30,7 +30,7 @@ const STIL={
 const RA=require('../daten/raenge.json');
 // streng: entspannt (nichts verschwindet), lohnend, spitze. Alte Namen bleiben gueltig. schwach: Itemklassen, in denen dein Teil am meisten Luft nach oben hat
 const STUFEN={entspannt:'Entspannt',lohnend:'Lohnend',spitze:'Nur Spitze'};const alsStufe=s=>({kampagne:'entspannt',maps:'lohnend'})[s]||(STUFEN[s]?s:'lohnend');
-function baue({kurse,uniques,exProDiv,char,streng,stand,gold=true,ex=null,kampagne=false,schwach=[],regeln=null}){const out=[];const R4=regeln||RA;const st=alsStufe(streng);
+function baue({kurse,uniques,exProDiv,char,streng,stand,gold=true,ex=null,kampagne=false,schwach=[],phiolen=[],regeln=null}){const out=[];const R4=regeln||RA;const st=alsStufe(streng);
  const block=(titel,bed,stil,art='Show')=>out.push(`${art} # ${titel}`,...bed.map(b=>'\t'+b),...(art==='Hide'?[]:STIL[stil].map(z=>'\t'+z)),'');
  const viel=exProDiv/4,w=c=>kurse.filter(k=>EN.has(k.n)&&!/^(Uncut|Waystone)/.test(k.n)&&c(k.div*exProDiv,k)).map(k=>k.n).sort(),nachWert=e=>e>=viel?'viel':e>=5?'geld':e>=.5?'geldK':'schrott';
  const preis=(titel,c,stil)=>{const l=[...new Set(w(c))];for(let i=0;i<l.length;i+=60)block(titel,[`BaseType == ${q(l.slice(i,i+60))}`],stil)};
@@ -69,11 +69,11 @@ function baue({kurse,uniques,exProDiv,char,streng,stand,gold=true,ex=null,kampag
  const jungR=maps?['Rarity Rare','AreaLevel <= 64']:['Rarity Rare'],jungM=maps?['Rarity Magic','AreaLevel <= 64']:['Rarity Magic'];
  for(const [n,k,d] of MEIN){const kl='Class == '+q(k);block(`FUER MICH: ${n}`,[...jungR,kl,...d],'ich');if(n==='Koecher'||n==='deine Waffenart')block(`FUER MICH: magisch, ${n}`,[...jungM,kl,...(n==='Koecher'?[]:[T(3)]),...d],n==='Koecher'?'ich':'ichK')}
  block('Juwelen',['Class == "Jewels"'],'karte');
- // Flaeschchen und Talismane: Qualitaet ist gefragt, sonst zaehlen nur die groessten. In Karten verschwinden kleine, sobald der Filter streng ist
- const FL='Class == "Life Flasks" "Mana Flasks" "Charms"';block('Flaeschchen oder Talisman mit hoher Qualitaet',[FL,'Quality >= 18'],'pruefK');
- if(maps){block('Ultimative Flaeschchen',[ab65,'Class == "Life Flasks" "Mana Flasks"','BaseType "Ultimate"','Rarity Magic'],spitze?'zeit':'ichK');block('Talismane fuer den Guertel',[ab65,'Class == "Charms"','Rarity Magic'],'zeit');
-  if(scharf)block('Andere Flaeschchen und Talismane ausblenden',[ab65,FL,'Rarity Normal Magic'],null,'Hide')}
- block('Flaeschchen und Talismane',[FL],'zeit');
+ // Flaeschchen und Phiolen: Qualitaet ist gefragt, sonst zaehlen nur die groessten. In Karten verschwinden kleine, sobald der Filter streng ist
+ const FL='Class == "Life Flasks" "Mana Flasks" "Charms"';if(phiolen.length)block('FUER MICH: Phiole, die deine Luecke abdeckt',['Class == "Charms"',`BaseType ${q(phiolen)}`,'Rarity Normal Magic'],'ich');block('Flaeschchen oder Phiole mit hoher Qualitaet',[FL,'Quality >= 18'],'pruefK');
+ if(maps){block('Ultimative Flaeschchen',[ab65,'Class == "Life Flasks" "Mana Flasks"','BaseType "Ultimate"','Rarity Magic'],spitze?'zeit':'ichK');block('Andere Phiolen',[ab65,'Class == "Charms"','Rarity Magic'],'zeit');
+  if(scharf)block('Andere Flaeschchen und Phiolen ausblenden',[ab65,FL,'Rarity Normal Magic'],null,'Hide')}
+ block('Flaeschchen und Phiolen',[FL],'zeit');
  // Wegsteine: Karte der Stufe t hat Gebietsstufe 64 + t. Fuenf Stufen darunter braucht man sie nicht mehr
  block('Wegsteine, hoechste Stufen',['Class == "Waystones"','WaystoneTier >= 14'],'karte');
  for(let t=15;t>=6;t--)block(`Wegsteine weit unter deiner Karte (Stufe ${t})`,['Class == "Waystones"',`AreaLevel >= ${64+t}`,`WaystoneTier <= ${t-5}`],spitze?null:'schrott',spitze?'Hide':'Show');

@@ -3,7 +3,7 @@ const EX=x=>x===null||x===undefined?'':x>=1?`etwa ${Math.round(x).toLocaleString
 // Widerstandsbalken: voll heisst 75 %
 const balken=(l,ziel=75)=>l.map(w=>`<div class="wb"><span class="e-${w.k}">${esc(w.n)}</span><i><u style="width:${Math.max(0,Math.min(100,w.jetzt/ziel*100))}%;background:var(--e-${w.k})"></u></i><b class="${w.fehlt?'':'gruen'}">${w.jetzt<0?'−':''}${Math.abs(w.jetzt)} %</b></div>`).join('');
 Object.assign(SEITEN,{
-async heute(){const h=await R('heute'),f3=esc(Z.s.tastePanel),f4=esc(Z.s.tasteItem);const u=h.umbau,ART={schild:'blau',haken:'gruen',baum:'tuerkis',person:'rosa',gemme:'mana',truhe:'orange',trichter:'lila',muenze:'gold',uhr:'grau',stern:'gold'};
+async heute(){const h=await R('heute'),f3=esc(Z.s.tastePanel),f4=esc(Z.s.tasteItem);const u=h.umbau,ART={schild:'blau',haken:'gruen',baum:'tuerkis',person:'rosa',gemme:'mana',truhe:'orange',trichter:'lila',muenze:'gold',uhr:'grau',stern:'gold',tropfen:'rot'};
  const dran=u&&u.fertig<u.von?`<section class="dran"><small>Jetzt dran, Schritt ${u.nr} von ${u.von}</small><b>${esc(u.t)}</b><div class="fort"><i style="width:${u.fertig/u.von*100}%"></i></div><button class="haupt" data-zi="umbau">Zeig mir, wie es geht</button></section>`
   :h.tun.length?`<section class="dran"><small>Jetzt dran</small><b>${esc(h.tun[0].t)}</b><p>${esc(h.tun[0].z)}</p>${h.tun[0].ziel?`<button class="haupt" data-zi="${h.tun[0].ziel}">Ansehen</button>`:''}</section>`
   :h.punkt?`<section class="dran"><small>Jetzt dran, nächster Punkt im Baum</small><b>${esc(h.punkt.n)}</b><button class="haupt" data-zi="baum">Zum Baum</button></section>`:'';
