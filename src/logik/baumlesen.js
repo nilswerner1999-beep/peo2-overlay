@@ -40,9 +40,11 @@ function fein(best,W,H){let {s,tx,ty,p}=best,treff=0,sicht=0;for(const g of [16,
   if(n<20)return{fehlt:'passung',quote:best.quote,n};const q=(sxu-(sx*su+sy*sv)/n)/(sxx-(sx*sx+sy*sy)/n);s=q;tx=(su-q*sx)/n;ty=(sv-q*sy)/n;treff=n}
  return{s,tx,ty,treff,flecken:p.length,sicht,quote:best.quote}}
 // Ringfarbe je Knoten: golden = geskillt, grau = frei, sonst unklar (verdeckt, Mausvorschau, Leuchten)
-function ringe(px,W,H,g,rgb){const R=rgb?0:2,Bl=rgb?2:0,o={an:new Set(),aus:new Set(),unklar:new Set()};const N=28;
- for(const id of IDS){const k=K[id],u=k.x*g.s+g.tx,v=k.y*g.s+g.ty,rr=RAD[k.t]*g.s;if(u<rr*1.3||v<rr*1.3||u>=W-rr*1.3||v>=H-rr*1.3)continue;let gold=0,grau=0,n=0;
-  for(const f of [.82,.9])for(let a=0;a<N;a++){const p=(Math.round(v+Math.sin(a/N*6.2832)*rr*f)*W+Math.round(u+Math.cos(a/N*6.2832)*rr*f))*4,r=px[p+R],gr=px[p+1],b=px[p+Bl];n++;if(r>125&&r-b>42&&gr>b+18&&r>gr||r>105&&b<r*.74&&gr>b*1.14&&r>gr)gold++;else if(Math.abs(r-b)<48&&r>28&&r<175&&Math.abs(r-gr)<30)grau++}
+function ringe(px,W,H,g,rgb){const R=rgb?0:2,Bl=rgb?2:0,o={an:new Set(),aus:new Set(),unklar:new Set(),frei:new Set()};const N=28;
+ for(const id of IDS){const k=K[id],u=k.x*g.s+g.tx,v=k.y*g.s+g.ty,rr=RAD[k.t]*g.s;if(u<rr*1.3||v<rr*1.3||u>=W-rr*1.3||v>=H-rr*1.3)continue;let gold=0,grau=0,n=0,orange=0;
+  for(const f of [.82,.9])for(let a=0;a<N;a++){const p=(Math.round(v+Math.sin(a/N*6.2832)*rr*f)*W+Math.round(u+Math.cos(a/N*6.2832)*rr*f))*4,r=px[p+R],gr=px[p+1],b=px[p+Bl];n++;if(r>125&&r-b>42&&gr>b+18&&r>gr||r>105&&b<r*.74&&gr>b*1.14&&r>gr){gold++;if(gr<r*.69)orange++}else if(Math.abs(r-b)<48&&r>28&&r<175&&Math.abs(r-gr)<30)grau++}
+  // Mit freien Punkten faerbt das Spiel alles Erreichbare orange (Gruen zu Rot um 0,58). Verteiltes ist hellgold (um 0,82)
+  if(gold/n>=.45&&orange>gold*.5){o.aus.add(id);o.frei.add(id);continue}
   (gold/n>=.6?o.an:grau/n>=.68?o.aus:o.unklar).add(id)}
  return o}
 // Neuer Punktestand. alt: bisher gespeicherte Knoten, start: Startknoten der Klasse
@@ -52,7 +54,7 @@ function stand(r,alt,start){const A=new Set(alt),sichtbar=i=>r.an.has(i)||r.aus.
  const bruecke=i=>r.unklar.has(i)&&(K[i].a||[]).filter(o=>r.an.has(o)||o===start).length>=2;
  const da=i=>r.an.has(i)||bruecke(i)||!r.aus.has(i)&&A.has(i);const neu=new Set(),q=[start],gesehen=new Set([start]);while(q.length)for(const o of K[q.pop()].a||[])if(!gesehen.has(o)&&K[o]?.t!=='S'&&da(o)){gesehen.add(o);neu.add(o);q.push(o)}
  const lose=[...r.an].filter(i=>!neu.has(i));
- return{belegt:[...neu],dazu:[...neu].filter(i=>!A.has(i)),weg:[...A].filter(i=>!neu.has(i)),lose,sicht:[...A].filter(sichtbar).length}}
+ return{belegt:[...neu],dazu:[...neu].filter(i=>!A.has(i)),weg:[...A].filter(i=>!neu.has(i)),wegFrei:[...A].filter(i=>!neu.has(i)&&r.frei?.has(i)).length,lose,sicht:[...A].filter(sichtbar).length,frei:r.frei?.size||0}}
 function lies(px,W,H,alt,start,rgb){px=klar(px);const g=lage(px,W,H,rgb);if(!g.s)return{fehlt:g.fehlt,blau:g.blau};
  // Sicher nur, wenn genug Flecken auf Knoten sitzen und die meisten Knoten einen lesbaren Ring haben
  if(g.treff<30||g.treff/Math.min(g.sicht,g.flecken)<.35)return{fehlt:'passung',blau:g.blau};const r=ringe(px,W,H,g,rgb);const k=r.an.size+r.aus.size;if(k<30||k/(k+r.unklar.size)<.6)return{fehlt:'ringe',blau:g.blau};return{...stand(r,alt,start),lage:g,zahl:[r.an.size,r.aus.size,r.unklar.size]}}

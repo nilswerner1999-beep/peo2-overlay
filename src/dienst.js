@@ -106,9 +106,11 @@ module.exports=function(datei){const sitz=SI();
   baumStand:()=>{const c=char();return[[...c.belegt],B.klasse(c.klasse).start]},
   // r: Ergebnis aus baumlesen. Grosse Abweichungen nur auf ausdruecklichen Klick uebernehmen, es koennte ein anderer Charakter sein
   baumGelesen:(r,laut)=>{const c=char(),alt=c.belegt.length;if(!r.belegt.length)return{fehler:r.lose.length?'Der Startpunkt ist nicht im Bild. Zoom im Passivbaum einmal ganz heraus und versuch es nochmal.':'Keine geskillten Punkte gefunden. Stimmt die Klasse unter „Charakter“, „Baum“?'};
-   if(!laut&&alt>10&&r.weg.length>Math.max(12,alt*.3))return{fehler:`Der Baum im Spiel passt nicht zu „${c.name}“: ${r.weg.length} Punkte fehlen. Unter „Charakter“, „Baum“ auf „Vom Spiel lesen“ klicken, um ihn trotzdem zu übernehmen.`};
+   // Mehr Punkte, als es auf dieser Stufe geben kann, oder nur erreichbare statt verteilte: Dann war der alte Stand falsch gelesen und wird ersetzt
+   if(!laut&&alt>10&&alt<=c.stufe+55&&r.weg.length-(r.wegFrei||0)>Math.max(12,alt*.3))return{fehler:`Der Baum im Spiel passt nicht zu „${c.name}“: ${r.weg.length} Punkte fehlen. Unter „Charakter“, „Baum“ auf „Vom Spiel lesen“ klicken, um ihn trotzdem zu übernehmen.`};
    const da=new Set(r.belegt);c.belegt=r.belegt;c.geplant=c.geplant.filter(i=>!da.has(i));buildPlan(c);c.baumStufe=c.stufe;c.baumZeit=Date.now();sichern();const p=n=>`${n} Punkt${n===1?'':'e'}`;const t=[r.dazu.length?`${p(r.dazu.length)} neu`:'',r.weg.length?`${p(r.weg.length)} entfernt`:''].filter(Boolean).join(', ');
-   return{ok:t?`Passivbaum: ${t}`:'Passivbaum ist aktuell',neu:[t?`Passivbaum (${t})`:'Passivbaum'].slice(t?0:1)}},
+   const nochFrei=r.frei>=3?' Im Spiel hast du noch freie Punkte.':'';
+   return{ok:(t?`Passivbaum: ${t}.`:'Passivbaum ist aktuell.')+nochFrei,neu:[t?`Passivbaum (${t})`:nochFrei?'Passivbaum. Im Spiel hast du noch freie Punkte':''].filter(Boolean)}},
   // '' = Feld ist leer: Die Fertigkeit ist raus. null = nicht erkannt (laedt gerade): Die alte bleibt stehen
   skillsLesen:ids=>{const c=char(),alt=c.skills||[],neu=ids.map((x,i)=>x||(x===''?null:alt[i])||null),n=x=>SK.VON[x]?.n;const dazu=neu.filter(x=>x&&!alt.includes(x)).map(n).filter(Boolean),weg=alt.filter(x=>x&&!neu.includes(x)).map(n).filter(Boolean).map(x=>x+' ist raus');c.skills=neu;if(dazu.length||weg.length||neu.join()!==alt.join())sichern();return[...dazu,...weg]},
   // Aussehen der angelegten Teile vergleichen (nur bei offenem Inventar)
