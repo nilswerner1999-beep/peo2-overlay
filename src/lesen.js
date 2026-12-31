@@ -48,7 +48,7 @@ async function lesenJetzt(bild,hoehe=bild.getSize().height){const s=hoehe/1440,w
 let lage=null;
 function leiste(bild){const {AUS,erkenne}=require('./logik/skills');const g=bild.getSize(),s=g.height/1440,w=Math.round(AUS.b*s),h=Math.round(AUS.h*s);if(w>g.width)return null;
  const t=bild.crop({x:g.width-w,y:g.height-h,width:w,height:h}).resize({width:AUS.b,height:AUS.h,quality:'best'});const z=t.getSize();if(z.width!==AUS.b||z.height!==AUS.h)return null;
- const r=erkenne(t.toBitmap(),lage);if(r)lage=r.lage;return r&&r.ids}
+ const r=erkenne(t.toBitmap(),lage);if(r)lage=r.lage;if(!r)return r;const klar=r.ids.filter(Boolean).length>=4;return r.ids.map((x,i)=>x??(klar&&r.leer[i]?'':null))} // '' = Feld ist leer, null = nicht erkannt, etwa weil die Fertigkeit gerade laedt
 // Beenden darf nie haengen: laufende Erkennung kurz abwarten, danach hoechstens zwei Sekunden aufs Abschalten
 let zu=false,arbeit=Promise.resolve();const hoechstens=(p,ms)=>Promise.race([p.catch(()=>{}),new Promise(f=>setTimeout(f,ms))]);
 // Bei offenem Inventar: ein kleines Farbmuster je Ausruestungsplatz, sonst null

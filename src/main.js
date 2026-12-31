@@ -16,7 +16,13 @@ let diag=null;function diagSichern(bild,grund){try{const o=app.getPath('userData
 async function charakterLesen(bild,laut,ohneBilder){try{await new Promise(f=>setTimeout(f,60));const ids=lesen.leiste(bild);const dazu=ids?dienst.skillsLesen(ids):[];let baumZu=false;if(!ohneBilder){const t0=Date.now(),b=await lesen.baum(bild,...dienst.baumStand());diag={baum:{fehlt:b.fehlt,blau:b.blau,ms:Date.now()-t0,zahl:b.zahl,lage:b.lage&&{s:b.lage.s,ring:b.lage.ring,treff:b.lage.treff}}};if(b.fehlt==='zeit'||/^fehler/.test(b.fehlt||'')){const t=b.fehlt==='zeit'?'Das Lesen hat zu lange gedauert. Drück nochmal '+dienst._s().tastePanel+'.':'Beim Lesen ging etwas schief: '+b.fehlt;diagSichern(bild,b.fehlt);panel.webContents.send('gelesen',{neu:[],fehlt:[],nur:t});return{fehler:t}}if(!b.fehlt){const r=dienst.baumGelesen(b,laut);if(r.ok){panel.webContents.send('gelesen',{neu:r.neu,fehlt:[],baum:true});return{ok:r.ok}}panel.webContents.send('gelesen',{neu:[],fehlt:[],hinweis:r.fehler,baum:true});return{fehler:r.fehler}}baumZu=b.fehlt!=='grund'&&b.blau>.6;const tr=await lesen.truhe(bild);if(!tr.fehlt){const r=dienst.truheGelesen(tr);if(r.fehler||tr.unklar)diagSichern(bild,'truhe: '+(r.fehler||r.ok));panel.webContents.send('gelesen',{neu:[],fehlt:[],truhe:r.ok||r.fehler});return r}}if(!ohneBilder){const pl=lesen.plaetze(bild,dienst.platzfelder());if(pl){const an=dienst.bilderPruefen(pl);if(an.length)panel.webContents.send('gelesen',{neu:[],fehlt:[],anders:an})}}const w=await lesen.ausBild(bild);if(!w)diagSichern(bild,'nichts erkannt');if(!w&&baumZu){const t='Passivbaum nicht erkannt, der Stand hier ist noch der alte. Zoom im Passivbaum ganz heraus, nimm die Maus von den Knoten und drück nochmal '+dienst._s().tastePanel+'.';panel.webContents.send('gelesen',{neu:[],fehlt:[],nur:t});return{fehler:t}}
  if(!w){if(dazu.length)panel.webContents.send('gelesen',{neu:dazu,fehlt:[]});if(laut)return ids?{ok:'Fertigkeiten gelesen. Für Widerstände das Charakterfenster öffnen, für deine Punkte den Passivbaum.'}:{fehler:`Weder Charakterfenster noch Passivbaum noch Truhe erkannt${bild.isEmpty()?'. Die Aufnahme war leer: Spiel auf „Randloses Vollbild“ stellen':''}.`};return}
  const r=dienst.ablesen(w);r.verdeckt=!!w.verdeckt;r.neu.push(...dazu);panel.webContents.send('gelesen',r);return r}catch(e){return{fehler:'Ablesen fehlgeschlagen: '+e.message}}}
+let liestGerade=false;
+async function lesenLaut(){const auf=()=>{panel.setOpacity(dienst._s().deckkraft/100*(durch?.8:1));karte.setOpacity(1)};panel.setOpacity(0);karte.setOpacity(0);await new Promise(f=>setTimeout(f,180));let b;try{b=await aufnahme()}finally{auf()}let r=await charakterLesen(b,true);
+  // Einmal in Ruhe nachfassen: Manchmal ist das erste Bild noch im Uebergang
+  if(r?.fehler&&!/passt nicht|Startpunkt|geskillten/.test(r.fehler)){panel.setOpacity(0);karte.setOpacity(0);await new Promise(f=>setTimeout(f,600));try{b=await aufnahme()}finally{auf()}r=await charakterLesen(b,true)}return r}
 async function panelZeigen(){
+ // Angepinnt: F3 liest nur ab, das Fenster bleibt stehen
+ if(panel.isVisible()&&dienst._s().angepinnt){if(liestGerade)return;liestGerade=true;try{const r=await lesenLaut();panel.webContents.send('pinmeldung',r?.fehler||r?.ok||'')}catch{}finally{liestGerade=false}return}
  if(panel.isVisible())return panelWeg();
  if(spielHwnd&&win.vorne()===spielHwnd){try{const b=await aufnahme();charakterLesen(b,false)}catch{}if(panel.isVisible())return}
  miniWeg();panel.setBounds(masse());panel.setOpacity(dienst._s().deckkraft/100);panel.show();panel.focus();panel.webContents.send('zeigen');updateSuchen();P.beiBedarf()}
@@ -39,9 +45,9 @@ let meldZeit=null;function meldung(m){if(!m||panel.isVisible()||karte.isVisible(
 function panelWeg(){if(durch)setzeDurch(false);panel.hide();miniZeigen();if(spielHwnd)win.nachVorne(spielHwnd)}
 // Karte schliesst sich von selbst, sobald die Maus Item und Karte verlaesst
 let folge=null;function verfolge(){clearInterval(folge);let weg=0;folge=setInterval(()=>{if(!karte.isVisible()||karte._fest||karte._meldung)return;const p=screen.getCursorScreenPoint(),m=karte._maus,b=karte.getBounds(),r=45;const nah=Math.abs(p.x-m.x)<r&&Math.abs(p.y-m.y)<r||p.x>b.x-r&&p.x<b.x+b.width+20&&p.y>b.y-20&&p.y<b.y+b.height+20;weg=nah?0:weg+1;if(weg>=3)karteWeg()},80)}
-function karteWeg(){clearInterval(folge);karte._meldung=false;karte._fest=false;if(karte.isVisible())karte.hide();globalShortcut.unregister('Escape')}
+function karteWeg(){clearInterval(folge);karte._meldung=false;karte._fest=false;karte._ort=null;if(karte.isVisible())karte.hide();globalShortcut.unregister('Escape')}
 async function itemPruefen(){
- if(laeuft)return;if(karte.isVisible()){const p=screen.getCursorScreenPoint(),m=karte._maus;const gleich=Math.hypot(p.x-m.x,p.y-m.y)<12;karteWeg();if(gleich)return}
+ if(laeuft)return;if(karte.isVisible()){const p=screen.getCursorScreenPoint(),m=karte._maus;const gleich=Math.hypot(p.x-m.x,p.y-m.y)<12;if(gleich||!karte._fest){karteWeg();if(gleich)return}}
  laeuft=true;
  try{
   const vorher=await clipboard.readText(),nr=win.ablageNr();const maus=screen.getCursorScreenPoint();
@@ -51,9 +57,10 @@ async function itemPruefen(){
   else{await new Promise(f=>setTimeout(f,30));const t=await clipboard.readText();const d=screen.getDisplayNearestPoint(maus).bounds;o=dienst.bewerte(t,{rechts:(d.x+d.width-maus.x)/d.height,oben:(maus.y-d.y)/d.height});if(o.angelegt){panel.webContents.send('neu');aufnahme().then(b=>charakterLesen(b,false,true)).catch(()=>{})}await clipboard.writeText(vorher)}
   karteZeigen(o,maus);return o;
  }finally{laeuft=false}}
-function karteZeigen(o,maus){karte._maus=maus;karte._meldung=false;karte.webContents.send('item',o);globalShortcut.register('Escape',karteWeg)}
-function karteLegen(h){const m=karte._maus||{x:0,y:0};const d=screen.getDisplayNearestPoint(m).workArea;const b=400;h=Math.min(Math.ceil(h),d.height-20);
+function karteZeigen(o,maus){karte._maus=maus;karte._meldung=false;karte.webContents.send('item',{...o,_fest:!!karte._fest});globalShortcut.register('Escape',karteWeg)}
+function karteLegen(h){const o=karte._fest?karte._ort:null,m=karte._maus||{x:0,y:0};const d=screen.getDisplayNearestPoint(o||m).workArea;const b=400;h=Math.min(Math.ceil(h),d.height-20);
  let x=m.x+28;if(x+b>d.x+d.width)x=m.x-b-28;const y=Math.max(d.y+8,Math.min(m.y-60,d.y+d.height-h-8));
+ if(o){karte.setBounds({x:o.x,y:Math.max(d.y,Math.min(o.y,d.y+d.height-h)),width:b,height:h});if(!karte.isVisible())karte.showInactive();return}
  karte.setBounds({x:Math.max(d.x,Math.round(x)),y:Math.round(y),width:b,height:h});if(!karte.isVisible()){karte.showInactive();verfolge()}}
 // Spielprotokoll: nur lesen, nur neue Zeilen, nur Stufe und Gebiet. Alle zwei Sekunden ein Blick auf die Dateigroesse
 const PK=require('./logik/protokoll');const log={pfad:null,pos:0,rest:''};
@@ -103,10 +110,10 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='protokollStand')return!dienst._s().protokoll?.an?{text:'Ausgeschaltet.'}:log.pfad?{gut:true,text:'Gefunden: '+log.pfad}:{text:'Client.txt nicht gefunden. Sie liegt im Spielordner unter „logs“.'};
  if(k==='protokollWahl'){const r=await dialog.showOpenDialog(panel,{title:'Client.txt im Ordner „logs“ von Path of Exile 2 wählen',filters:[{name:'Client.txt',extensions:['txt']}],properties:['openFile']});if(r.canceled)return{};const f=r.filePaths[0];if(!/client\.txt$/i.test(f))return{fehler:'Das ist nicht die Client.txt.'};dienst.setze('protokoll',{an:true,pfad:f});logStart();return{ok:true}}
  if(k==='heute')return dienst.heute({protokollDa:!!log.pfad});
- if(k==='lesen'){karteWeg();panel.setOpacity(0);await new Promise(f=>setTimeout(f,180));let b;try{b=await aufnahme()}finally{panel.setOpacity(dienst._s().deckkraft/100)}let r=await charakterLesen(b,true);
-  // Einmal in Ruhe nachfassen: Manchmal ist das erste Bild noch im Uebergang
-  if(r?.fehler&&!/passt nicht|Startpunkt|geskillten/.test(r.fehler)){panel.setOpacity(0);await new Promise(f=>setTimeout(f,600));try{b=await aufnahme()}finally{panel.setOpacity(dienst._s().deckkraft/100)}r=await charakterLesen(b,true)}return r}
- if(k==='fest'){karte._fest=!karte._fest;return karte._fest}
+ if(k==='lesen'){karteWeg();return lesenLaut()}
+ if(k==='angepinnt')return!!dienst._s().angepinnt;
+ if(k==='anpinnen'){const an=!dienst._s().angepinnt;dienst.setze('angepinnt',an);if(spielHwnd)win.nachVorne(spielHwnd);return an}
+ if(k==='fest'){karte._fest=!karte._fest;if(!karte._fest)karte._ort=null;return karte._fest}
  if(k==='craften'){karteWeg();if(!panel.isVisible())panelZeigen();panel.webContents.send('reiter',a[0]==='rezepte'?'rezepte':'craft');return}
  if(k==='setze'&&['goldKnapp','modus','filterStrenge'].includes(a[0])){dienst.setze(...a);if(dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();return true}
  if(k==='chanceGehtNicht'){const r=dienst.chanceGehtNicht(...a);if(r&&dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();return r}
@@ -134,6 +141,7 @@ app.whenReady().then(async()=>{
  panel=new BrowserWindow({...opt,backgroundColor:'#12171b',width:SCHMAL,height:800,minWidth:420,minHeight:420,title:'PoE2-Overlay'});mini=new BrowserWindow({...opt,width:MINI,height:MINI,resizable:false,transparent:true,backgroundColor:'#00000000',focusable:false,hasShadow:false,title:'PoE2-Overlay Symbol'});sicher(mini);await seite(mini,'mini.html');karte=new BrowserWindow({...opt,width:400,height:300,resizable:false,title:'PoE2-Overlay Karte'});
  sicher(panel);sicher(karte);await seite(panel,'panel.html');await seite(karte,'karte.html');
  panel.on('moved',masseMerken);panel.on('resized',masseMerken);mini.on('close',e=>{if(!app.beendet)e.preventDefault()});
+ karte.on('will-move',()=>{if(karte._meldung||karte._fest)return;karte._fest=true;karte.webContents.send('festgesteckt')});karte.on('moved',()=>{if(karte._fest){const b=karte.getBounds();karte._ort={x:b.x,y:b.y}}});
  panel.on('close',e=>{if(!app.beendet){e.preventDefault();panelWeg()}});karte.on('close',e=>{if(!app.beendet){e.preventDefault();karteWeg()}});
  app.on('before-quit',e=>{if(app.beendet)return;app.beendet=true;e.preventDefault();win.waechter(8000);lesen.ende().finally(()=>app.quit())});
  tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'fenster','symbol.png')));tray.setToolTip('PoE2-Overlay: F3 Leiste, F4 Item');

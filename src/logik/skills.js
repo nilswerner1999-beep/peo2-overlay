@@ -19,7 +19,7 @@ function erkenne(bild,start=null){const w=AUS.b+1,I=[0,1,2].map(()=>new Float64A
  // Feinausrichtung je Feld, gegen Rundung in anderen Aufloesungen
  b.f=PLAETZE.map(([x,y],i)=>{let t=b.f[i];for(let dx=-2;dx<=2;dx++)for(let dy=-2;dy<=2;dy++){const n=beste(x+b.dx+dx,y+b.dy+dy);if(n[0]>t[0])t=n}return t});
  // Mindestens zwei sichere Treffer, sonst war das keine Fertigkeitenleiste
- if(gut(b)<2)return null;return{lage:{dx:b.dx,dy:b.dy},werte:b.f.map(([m])=>Math.round(m*100)),ids:b.f.map(([m,k])=>m>=GRENZE?L[k].id:null)}}
+ if(gut(b)<2)return null;return{lage:{dx:b.dx,dy:b.dy},werte:b.f.map(([m])=>Math.round(m*100)),ids:b.f.map(([m,k])=>m>=GRENZE?L[k].id:null),leer:b.f.map(([m])=>m<.05)}}
 // Noch nie gelesen, aber ein Build ist gewaehlt: Dann gelten dessen Fertigkeiten
 const ids=char=>{const l=(char.skills||[]).filter(Boolean);if(l.length||!char.build)return l;const BU=require('./build'),b=BU.von(char);return b?BU.stufe(b,char.stufe).f.map(x=>x.id).filter(Boolean):[]};
 const liste=char=>[...new Set(ids(char))].map(id=>VON[id]).filter(Boolean);
