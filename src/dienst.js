@@ -187,6 +187,7 @@ module.exports=function(datei){
    if(it.slot&&!/Einzigartig|Normal/.test(it.seltenheit)){o.stufen=ST.alle(it);o.hoeher=it.verderbt?[]:ST.fehlt(it)}if(it.slot){o.rezept=RZ.passt(it);o.vorsicht=RZ.warnungen(it);
     // Ein Spitzenwert allein kann schon Geld bringen. Dann nie „Liegen lassen“ oder „Zerlegen“
     const gr=kampagne()||Object.values(char().ausruestung).some(x=>x?.roh===it.roh)?null:ST.grenze(it)||(o.rezept&&!/Normal/.test(it.seltenheit)?`gute Basis für „${o.rezept.n}“`:null);if(gr&&o.markt){o.grenze=o.rezept&&!gr.includes('Basis')?`${gr}. Gute Basis für „${o.rezept.n}“`:gr;if(o.markt.stufe!=='ja'){o.markt.stufe='ja';o.markt.titel='Lohnt sich zu prüfen';if(!['gelb','gruen'].includes(o.markt.status))o.markt.status='gelb'}o.markt.tipp??='Erst im Markt ansehen, dann in den Händler-Tab (Ange) legen.';o.verwerten=null}}
+   if(/Barya|Ultimatum/.test(it.name+(it.basis||''))){const m=r=>+(it.roh.match(r)||[])[1]||0;o.schluessel={stufe:m(/Gebietsstufe\D{0,4}(\d+)/)||it.ilvl||0,anzahl:m(/Prüfungen\D{0,4}(\d+)/)}}
    o.kurz=entscheide(o,{ab:V.abWert(s.goldKnapp),div:daten?.raten.exalted||300,kampagne:kampagne()});o.kampagne=kampagne();
    // Bei allem, was du traegst oder tragen sollst: Was laesst sich daran noch ergaenzen?
    if(it.slot&&/^(Angelegt|Anziehen|Für später|Aufheben)$/.test(o.kurz?.t||''))o.ergaenzen=ergaenzen(it,o.ich?.slot||Object.keys(char().ausruestung).find(k=>char().ausruestung[k]?.roh===it.roh)||(it.slot==='ring'?'ring1':it.slot));

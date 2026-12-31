@@ -22,6 +22,7 @@ const STIL={
  ichK:stil('ich',36,{hell:.25,rand:180}),
  bau:stil('bau',40,{strahl:'Blue Temp',punkt:'1 Blue Square'}),
  bauK:stil('bau',36,{hell:.28,rand:190,punkt:'2 Blue Square'}),
+ karte5:stil('karte',45,{hell:.6,deck:245,ton:'2 260',strahl:'Purple',punkt:'0 Purple Hexagon'}),
  karte:stil('karte',40,{strahl:'Purple Temp',punkt:'1 Purple Square'}),
  karteK:stil('karte',34,{hell:.25,rand:150}),
  zeit:stil('zeit',34,{hell:.3,rand:200}),
@@ -38,6 +39,13 @@ function baue({kurse,uniques,exProDiv,char,streng,stand,gold=true,ex=null,kampag
  for(const k of [...kurse].filter(k=>/^Uncut (Skill|Spirit|Support) Gem \(Level \d+\)$/.test(k.n)).sort((a,b)=>b.div-a.div)){const [,b,l]=k.n.match(/^(Uncut \w+ Gem) \(Level (\d+)\)$/);const e=k.div*exProDiv;block(`${b} Stufe ${l}: ca. ${e<10?e.toFixed(1):Math.round(e)} Erhabene`,[`GemLevel ${l}`,`BaseType "${b}"`],e<.5?'zeit':nachWert(e))}
  block('Schluessel und Omen ohne sicheren Namen in der Preisliste',['Class == "Omen" "Vault Keys" "Pinnacle Keys"'],'geld');
  block('Gold, grosser Haufen',['StackSize >= 400','BaseType == "Gold"'],'geldK');block('Gold',['BaseType == "Gold"'],'zeit');
+ // Zugang zu den Pruefungen: Die Stufe des Schluessels bestimmt die Laenge und damit die Aszendenzpunkte. Grenzen wie in NeverSinks 1.0-Filter
+ {const s=(t,b,l,stl)=>block(`Pruefung: ${t}`,[...(l?['ItemLevel >= '+l]:[]),`BaseType == ${q(b)}`],stl),BY=['Djinn Barya'],UL=['Inscribed Ultimatum'];
+  block('Pruefung des Chaos mit besonderer Belohnung',['Rarity Magic Rare Unique',`BaseType == ${q(UL)}`],'karte5');
+  s('Sekhemas mit 4 Ebenen, bis 8 Punkte',BY,75,'karte5');s('Sekhemas mit 3 Ebenen, bis 6 Punkte',BY,60,'karte5');s('Sekhemas mit 2 Ebenen, bis 4 Punkte',BY,45,kampagne?'karte5':'karteK');s('Sekhemas mit einer Ebene',BY,0,kampagne?'karte':'karteK');
+  s('Chaos ab Stufe 75, 10 Raeume, bis 6 Punkte',UL,75,'karte5');s('Chaos ab Stufe 65, starke Seelenkerne',UL,65,'karte');s('Chaos, kurz',UL,0,kampagne?'karte5':'karteK');
+  s('besondere Barya',['Test of Cunning Barya','Test of Strength Barya','Test of Time Barya','Test of Will Barya'],0,'karte5');
+  block('Relikte fuer die Pruefung der Sekhemas',['Rarity Normal Magic',`BaseType == ${q(['Amphora Relic','Coffer Relic','Incense Relic','Seal Relic','Tapestry Relic','Urn Relic','Vase Relic'])}`],'karteK')}
  const ub={};for(const u of uniques)if(EN.has(u.b)&&!u.c&&u.div>=.5&&(u.z||0)>=5)ub[u.b]=1;const ul=Object.keys(ub).sort();if(ul.length)block('Einzigartig, kann viel wert sein',['Rarity Unique',`BaseType == ${q(ul)}`],'viel');
  const maps=!kampagne,scharf=maps&&st!=='entspannt',spitze=st==='spitze',ab65='AreaLevel >= 65';
  if(scharf){const j={};for(const u of uniques)if(EN.has(u.b)&&!u.c)(j[u.b]??=[]).push(u);const l=Object.keys(j).filter(b=>j[b].every(u=>u.div*exProDiv<1&&(u.z||0)>=20)).sort();if(l.length)block('Einzigartig, fast nichts wert',[ab65,'Rarity Unique',`BaseType == ${q(l)}`],'zeit')}

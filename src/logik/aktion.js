@@ -36,6 +36,9 @@ function entscheide(o,k){const i=o.ich,m=o.markt,p=o.preis,vw=o.verwerten,A=(far
  if(o.quest)return A('gruen','Behalten','Quest-Gegenstand');
  if(o.art==='Flask'||o.art==='Charm'||o.art==='Jewel')return A('grau','Liegen lassen',o.art==='Jewel'?'bringt dir wenig':'nichts Besonderes');
  if(o.gemme)return o.gemme.stark?A('gold','Preis prüfen',o.gemme.stark):A('grau','Normale Gemme',o.gemme.build&&o.gemme.wirkung?'gehört nicht zu deinem Build':'nur zum Benutzen, kaum handelbar');
- if(/Barya|Ultimatum/.test(o.name))return A('lila','Spielen','Zugang zu einer Prüfung');
+ // Schluessel fuer Pruefungen: Die Zahl vom Gegenstand zaehlt, sonst die Gebietsstufe
+ if(/Barya|Ultimatum/.test(o.name+(o.basis||''))){const s=o.schluessel||{},g=s.stufe||0,U=/Ultimatum/.test(o.name+(o.basis||'')),n=s.anzahl||(U?g>=75?10:g>=55?7:0:g>=75?4:g>=60?3:g>=45?2:0);
+  if(!n)return A('lila','Spielen','Zugang zu einer Prüfung');const p=U?n>=10?6:4:n*2;
+  return A(p>=6?'lila':'grau',p>=6?'Spielen':'Kurze Prüfung',U?`${n} Räume, bis ${p} Aszendenzpunkte${g>=65&&n<10?', dazu Seelenkerne':''}`:`${n} ${n>1?'Ebenen':'Ebene'}, bis ${p} Aszendenzpunkte`)}
  return A('offen','Preis prüfen','steht nicht in der Preisliste, nicht wegwerfen')}
 module.exports={entscheide,n2};
