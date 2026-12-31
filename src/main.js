@@ -17,19 +17,20 @@ async function charakterLesen(bild,laut,ohneBilder){try{await new Promise(f=>set
  if(!w){if(dazu.length)panel.webContents.send('gelesen',{neu:dazu,fehlt:[]});if(laut)return ids?{ok:'Fertigkeiten gelesen. Für Widerstände das Charakterfenster öffnen, für deine Punkte den Passivbaum.'}:{fehler:`Weder Charakterfenster noch Passivbaum noch Truhe erkannt${bild.isEmpty()?'. Die Aufnahme war leer: Spiel auf „Randloses Vollbild“ stellen':''}.`};return}
  const r=dienst.ablesen(w);r.verdeckt=!!w.verdeckt;r.neu.push(...dazu);panel.webContents.send('gelesen',r);return r}catch(e){return{fehler:'Ablesen fehlgeschlagen: '+e.message}}}
 let liestGerade=false;
-async function lesenLaut(){const auf=()=>{panel.setOpacity(durch?.8:1);karte.setOpacity(1)};panel.setOpacity(0);karte.setOpacity(0);await new Promise(f=>setTimeout(f,180));let b;try{b=await aufnahme()}finally{auf()}let r=await charakterLesen(b,true);
+async function lesenLaut(){const auf=()=>{panel.setOpacity(durch?.8:1);karte.setOpacity(1)};panel.setOpacity(0);karte.setOpacity(0);await new Promise(f=>setTimeout(f,180));let b;try{b=await aufnahme()}finally{auf()}grund(b);let r=await charakterLesen(b,true);
   // Einmal in Ruhe nachfassen: Manchmal ist das erste Bild noch im Uebergang
   if(r?.fehler&&!/passt nicht|Startpunkt|geskillten/.test(r.fehler)){panel.setOpacity(0);karte.setOpacity(0);await new Promise(f=>setTimeout(f,600));try{b=await aufnahme()}finally{auf()}r=await charakterLesen(b,true)}return r}
 async function panelZeigen(){
+ if(panel._geht)panelAus();let bildNeu=null;
  // Angepinnt: F3 liest nur ab, das Fenster bleibt stehen
  if(panel.isVisible()&&dienst._s().angepinnt){if(liestGerade)return;liestGerade=true;try{const r=await lesenLaut();panel.webContents.send('pinmeldung',r?.fehler||r?.ok||'')}catch{}finally{liestGerade=false}return}
  if(panel.isVisible())return panelWeg();
- if(spielHwnd&&win.vorne()===spielHwnd){try{const b=await aufnahme();charakterLesen(b,false)}catch{}if(panel.isVisible())return}
- miniWeg();panel.setBounds(masse());panel.setOpacity(1);panel.show();panel.focus();panel.webContents.send('zeigen');updateSuchen();P.beiBedarf()}
+ if(spielHwnd&&win.vorne()===spielHwnd){try{const b=bildNeu=await aufnahme();charakterLesen(b,false)}catch{}if(panel.isVisible())return}
+ miniWeg();panel.setBounds(masse());panel.setOpacity(1);grund(bildNeu);panel.webContents.send('zeigen');panel.show();panel.focus();updateSuchen();P.beiBedarf()}
 // Schmale Leiste am Rand, breit nur fuer Baum und Tabellen. Gemerkt wird die Kante, an der sie haengt
-const SCHMAL=480,WEIT=960;
+const SCHMAL=500,WEIT=980; // samt 10 Pixel Rand rundum fuer den weichen Schatten
 function masse(){const {seite,leiste:l}=dienst._s(),re=seite==='rechts';const da=l&&screen.getAllDisplays().find(({workArea:a})=>l.kante>=a.x-20&&l.kante<=a.x+a.width+20&&l.y>=a.y-10&&l.y<a.y+a.height-100);const d=(da||screen.getDisplayNearestPoint(screen.getCursorScreenPoint())).workArea;
- const b=Math.min(d.width-20,Math.max(420,(weit?l?.w:l?.s)||(weit?WEIT:SCHMAL))),h=Math.min(d.height,(da&&l.h)||Math.round(d.height*.88)),k=da?l.kante:re?d.x+d.width:d.x;
+ const b=Math.min(d.width-20,Math.max(440,(weit?l?.w:l?.s)||(weit?WEIT:SCHMAL))),h=Math.min(d.height,(da&&l.h)||Math.round(d.height*.88)),k=da?l.kante:re?d.x+d.width:d.x;
  return{x:Math.round(Math.max(d.x,Math.min(d.x+d.width-b,re?k-b:k))),y:Math.max(d.y,Math.min(da?l.y:d.y,d.y+d.height-h)),width:Math.round(b),height:h}}
 function masseMerken(){if(!panel.isVisible()||TEST)return;const b=panel.getBounds(),{seite,leiste:l}=dienst._s();dienst.setze('leiste',{...l,kante:seite==='rechts'?b.x+b.width:b.x,y:b.y,h:b.height,[weit?'w':'s']:b.width})}
 // Durchklicken: Die Leiste bleibt sichtbar, die Maus geht ins Spiel
@@ -47,11 +48,17 @@ function inselOrt(){const m=dienst._s().mini||{},d=screen.getPrimaryDisplay().wo
 function meldung(m){if(!m)return;const art=dienst._s().meldungen||'alle';if(art==='aus'||art==='wichtig'&&(m.w||1)<2)return;dienst.meldungMerken(m);if(panel.isVisible()){panel.webContents.send('hinweis',m);return}if(!spielHwnd||win.vorne()!==spielHwnd)return;
  if(schlange.length>3)schlange.shift();schlange.push(m);if(!inselAn)inselNaechste()}
 function inselNaechste(){clearTimeout(inselZeit);const m=schlange.shift();if(!m){if(inselAn){inselAn=null;mini.webContents.send('insel',null);inselZeit=setTimeout(()=>{if(inselAn)return;mini.hide();mini.setIgnoreMouseEvents(false);miniZeigen()},420)}return}
- const o=inselOrt();inselAn=m;mini.setIgnoreMouseEvents(true);mini.setBounds({x:o.x,y:o.y,width:INSEL.b,height:INSEL.h});mini.webContents.send('insel',{...m,seite:o.seite});if(!mini.isVisible())mini.showInactive();inselZeit=setTimeout(inselNaechste,(m.w>=3?8500:m.l?.length?7000:5000))}
+ const o=inselOrt();inselAn=m;mini.setIgnoreMouseEvents(true);mini.setBounds({x:o.x,y:o.y,width:INSEL.b,height:INSEL.h});const ms=m.w>=3?8500:m.l?.length?7000:5000;mini.webContents.send('insel',{...m,seite:o.seite,ms});if(!mini.isVisible())mini.showInactive();inselZeit=setTimeout(inselNaechste,ms)}
 function inselWeg(){clearTimeout(inselZeit);if(inselAn){inselAn=null;mini.webContents.send('insel',null)}mini.setIgnoreMouseEvents(false);if(mini.isVisible())mini.hide()}
 // Glas, Schriftgroesse und Bewegung gelten fuer alle Fenster
 function aussehen(){const s=dienst._s(),x={glas:s.glas??84,schrift:s.schrift||'normal',bewegung:s.bewegung!==false};for(const w of [panel,karte,mini])w?.webContents.send('aussehen',x);return x}
-function panelWeg(){if(durch)setzeDurch(false);panel.hide();miniZeigen();if(spielHwnd)win.nachVorne(spielHwnd)}
+// Beim Schliessen gleitet das Fenster erst hinaus. Das Spiel hat die Tasten sofort, Klicks gehen schon durch
+function panelWeg(){if(panel._geht||!panel.isVisible())return;if(durch)setzeDurch(false);if(spielHwnd)win.nachVorne(spielHwnd);if(dienst._s().bewegung===false){panel._geht=1;return panelAus()}panel.setIgnoreMouseEvents(true);panel.webContents.send('geht');panel._geht=setTimeout(panelAus,200)}
+function panelAus(){clearTimeout(panel._geht);panel._geht=null;panel.setIgnoreMouseEvents(false);panel.hide();miniZeigen()}
+// Milchglas: Das Bild, das F3 ohnehin aufnimmt, liegt winzig und verwischt hinter dem Fenster. Dafuer wird nie extra aufgenommen, es bleibt auf diesem PC
+const ortVon=()=>{const b=panel.getBounds(),d=screen.getDisplayMatching(b);return{x:b.x-d.bounds.x,y:b.y-d.bounds.y,w:d.bounds.width,h:d.bounds.height,id:d.id}};
+function grund(b){try{const o=ortVon();if(!b||b.isEmpty()||screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).id!==o.id)b=null;panel.webContents.send('grund',b?{bild:b.resize({width:240,quality:'good'}).toDataURL(),...o}:null)}catch{panel.webContents.send('grund',null)}}
+const lage=()=>panel.isVisible()&&panel.webContents.send('lage',ortVon());
 // Karte schliesst sich von selbst, sobald die Maus Item und Karte verlaesst
 let folge=null;function verfolge(){clearInterval(folge);let weg=0;folge=setInterval(()=>{if(!karte.isVisible()||karte._fest)return;const p=screen.getCursorScreenPoint(),m=karte._maus,b=karte.getBounds(),r=45;const nah=Math.abs(p.x-m.x)<r&&Math.abs(p.y-m.y)<r||p.x>b.x-r&&p.x<b.x+b.width+20&&p.y>b.y-20&&p.y<b.y+b.height+20;weg=nah?0:weg+1;if(weg>=3)karteWeg()},80)}
 function karteWeg(){clearInterval(folge);karte._fest=false;karte._ort=null;if(karte.isVisible())karte.hide();globalShortcut.unregister('Escape')}
@@ -113,7 +120,7 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='auf'){if(!panel.isVisible())panelZeigen();return true}
  if(k==='ziehen'){const m=dienst._s().mini;if(m.fest)return;const c=screen.getCursorScreenPoint();if(a[0]==='los')mini._zug={x:c.x-mini.getBounds().x,y:c.y-mini.getBounds().y};else if(mini._zug){const x=c.x-mini._zug.x,y=c.y-mini._zug.y;mini.setBounds({x,y,width:MINI,height:MINI});if(a[0]==='ende'){mini._zug=null;dienst.setze('mini',{...m,x,y})}}return}
  // Durchsichtige Fenster kann Windows nicht selbst in der Groesse aendern: Griffe am Rand
- if(k==='groesse'){const c=screen.getCursorScreenPoint(),b=panel.getBounds();if(a[0]==='los')panel._gr={c,b,re:dienst._s().seite==='rechts',art:a[1]};else if(panel._gr){const g=panel._gr,d=screen.getDisplayMatching(g.b).workArea;let{x,y,width:w,height:h}=g.b;if(g.art!=='unten'){const dx=c.x-g.c.x;w=Math.max(420,Math.min(d.width,g.b.width+(g.re?-dx:dx)));if(g.re)x=g.b.x+g.b.width-w}if(g.art!=='seite')h=Math.max(420,Math.min(d.y+d.height-y,g.b.height+c.y-g.c.y));panel.setBounds({x:Math.round(x),y,width:Math.round(w),height:Math.round(h)});if(a[0]==='ende'){panel._gr=null;masseMerken()}}return}
+ if(k==='groesse'){const c=screen.getCursorScreenPoint(),b=panel.getBounds();if(a[0]==='los')panel._gr={c,b,re:dienst._s().seite==='rechts',art:a[1]};else if(panel._gr){const g=panel._gr,d=screen.getDisplayMatching(g.b).workArea;let{x,y,width:w,height:h}=g.b;if(g.art!=='unten'){const dx=c.x-g.c.x;w=Math.max(440,Math.min(d.width,g.b.width+(g.re?-dx:dx)));if(g.re)x=g.b.x+g.b.width-w}if(g.art!=='seite')h=Math.max(420,Math.min(d.y+d.height-y,g.b.height+c.y-g.c.y));panel.setBounds({x:Math.round(x),y,width:Math.round(w),height:Math.round(h)});if(a[0]==='ende'){panel._gr=null;masseMerken()}}return}
  if(k==='aussehen')return aussehen();
  if(k==='problem')return problem().catch(e=>({fehler:'Speichern fehlgeschlagen: '+e.message}));
  if(k==='protokollStand')return!dienst._s().protokoll?.an?{text:'Ausgeschaltet.'}:log.pfad?{gut:true,text:'Gefunden: '+log.pfad}:{text:'Client.txt nicht gefunden. Sie liegt im Spielordner unter „logs“.'};
@@ -147,9 +154,9 @@ app.on('window-all-closed',()=>{});
 app.whenReady().then(async()=>{
  dienst=require('./dienst')(path.join(app.getPath('userData'),'speicher.json'));
  try{dienst.regelnNeu(JSON.parse(fs.readFileSync(regelDatei(),'utf8')))}catch{}
- panel=new BrowserWindow({...opt,transparent:true,backgroundColor:'#00000000',resizable:false,hasShadow:false,width:SCHMAL,height:800,minWidth:420,minHeight:420,title:'PoE2-Overlay'});mini=new BrowserWindow({...opt,width:MINI,height:MINI,resizable:false,transparent:true,backgroundColor:'#00000000',focusable:false,hasShadow:false,title:'PoE2-Overlay Symbol'});sicher(mini);await seite(mini,'mini.html');karte=new BrowserWindow({...opt,transparent:true,backgroundColor:'#00000000',hasShadow:false,width:400,height:300,resizable:false,title:'PoE2-Overlay Karte'});
+ panel=new BrowserWindow({...opt,transparent:true,backgroundColor:'#00000000',resizable:false,hasShadow:false,width:SCHMAL,height:800,minWidth:440,minHeight:420,title:'PoE2-Overlay'});mini=new BrowserWindow({...opt,width:MINI,height:MINI,resizable:false,transparent:true,backgroundColor:'#00000000',focusable:false,hasShadow:false,title:'PoE2-Overlay Symbol'});sicher(mini);await seite(mini,'mini.html');karte=new BrowserWindow({...opt,transparent:true,backgroundColor:'#00000000',hasShadow:false,width:400,height:300,resizable:false,title:'PoE2-Overlay Karte'});
  sicher(panel);sicher(karte);await seite(panel,'panel.html');await seite(karte,'karte.html');
- panel.on('moved',masseMerken);mini.on('close',e=>{if(!app.beendet)e.preventDefault()});
+ panel.on('moved',masseMerken);panel.on('move',lage);panel.on('resize',lage);mini.on('close',e=>{if(!app.beendet)e.preventDefault()});
  karte.on('will-move',()=>{if(karte._fest)return;karte._fest=true;karte.webContents.send('festgesteckt')});karte.on('moved',()=>{if(karte._fest){const b=karte.getBounds();karte._ort={x:b.x,y:b.y}}});
  panel.on('close',e=>{if(!app.beendet){e.preventDefault();panelWeg()}});karte.on('close',e=>{if(!app.beendet){e.preventDefault();karteWeg()}});
  app.on('before-quit',e=>{if(app.beendet)return;app.beendet=true;e.preventDefault();win.waechter(8000);lesen.ende().finally(()=>{const v=up.bereit,s=dienst._s();if(!TEST&&v&&s.updateAuto!==false&&s.updateVersuch!==v){dienst.setze('updateVersuch',v);autoUpdater.quitAndInstall(true,false)}else app.quit()})});

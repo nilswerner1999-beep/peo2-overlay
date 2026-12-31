@@ -44,6 +44,7 @@ module.exports=function(datei){const sitz=SI();
  // Einem Build folgen oder zu einem anderen wechseln. Der Stand davor bleibt gemerkt, auch die Gewichte, die der Build aendert
  const wechsle=(c,id)=>{if(!c.build)c.vorBuild={eigenerPlan:!!c.eigenerPlan,geplant:[...(c.geplant||[])]};const v=c.vorBuild,g=BU.VON[id].gewichte;if(v?.gewichte){Object.assign(c.gewichte,v.gewichte);delete v.gewichte}if(g&&v){v.gewichte=Object.fromEntries(Object.keys(g).map(k=>[k,c.gewichte[k]||0]));Object.assign(c.gewichte,g)}c.build=id;c.eigenerPlan=false;buildPlan(c)};
  // Einmalig mit 1.24: Wer dem Ausweiden-Plan folgt, bekommt den gewuenschten Blitz-Plan. Zurueck geht unter „Charakter“
+ if(!s.randUmzug){const l=s.leiste;if(l)for(const k of ['s','w'])if(l[k])l[k]+=20;s.randUmzug=true}
  if(!s.blitzUmzug){for(const c of s.profile)if(c.build==='ausweiden')wechsle(c,'blitzklinge');s.blitzUmzug=true}
  // Automatisch: ab Stufe 65, oder schon ab 60, wenn das Spielprotokoll sagt, dass du in Karten bist. Wer darunter mitgezogen wird, bleibt bei Kampagne
  const kampagne=()=>s.modus==='kampagne'||(s.modus!=='maps'&&char().stufe<65&&!(char().stufe>=60&&char().gebiet?.karte));
