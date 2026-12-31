@@ -69,6 +69,11 @@ function baue({kurse,uniques,exProDiv,char,streng,stand,gold=true,ex=null,kampag
  const jungR=maps?['Rarity Rare','AreaLevel <= 64']:['Rarity Rare'],jungM=maps?['Rarity Magic','AreaLevel <= 64']:['Rarity Magic'];
  for(const [n,k,d] of MEIN){const kl='Class == '+q(k);block(`FUER MICH: ${n}`,[...jungR,kl,...d],'ich');if(n==='Koecher'||n==='deine Waffenart')block(`FUER MICH: magisch, ${n}`,[...jungM,kl,...(n==='Koecher'?[]:[T(3)]),...d],n==='Koecher'?'ich':'ichK')}
  block('Juwelen',['Class == "Jewels"'],'karte');
+ // Flaeschchen und Talismane: Qualitaet ist gefragt, sonst zaehlen nur die groessten. In Karten verschwinden kleine, sobald der Filter streng ist
+ const FL='Class == "Life Flasks" "Mana Flasks" "Charms"';block('Flaeschchen oder Talisman mit hoher Qualitaet',[FL,'Quality >= 18'],'pruefK');
+ if(maps){block('Ultimative Flaeschchen',[ab65,'Class == "Life Flasks" "Mana Flasks"','BaseType "Ultimate"','Rarity Magic'],spitze?'zeit':'ichK');block('Talismane fuer den Guertel',[ab65,'Class == "Charms"','Rarity Magic'],'zeit');
+  if(scharf)block('Andere Flaeschchen und Talismane ausblenden',[ab65,FL,'Rarity Normal Magic'],null,'Hide')}
+ block('Flaeschchen und Talismane',[FL],'zeit');
  // Wegsteine: Karte der Stufe t hat Gebietsstufe 64 + t. Fuenf Stufen darunter braucht man sie nicht mehr
  block('Wegsteine, hoechste Stufen',['Class == "Waystones"','WaystoneTier >= 14'],'karte');
  for(let t=15;t>=6;t--)block(`Wegsteine weit unter deiner Karte (Stufe ${t})`,['Class == "Waystones"',`AreaLevel >= ${64+t}`,`WaystoneTier <= ${t-5}`],spitze?null:'schrott',spitze?'Hide':'Show');
