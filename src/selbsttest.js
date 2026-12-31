@@ -1,7 +1,7 @@
 // Laeuft auf dem Windows-Rechner von GitHub: ein Testfenster spielt das Spiel nach.
 const {BrowserWindow,ipcMain}=require('electron');const fs=require('fs'),path=require('path');
-module.exports=async({app,panel,karte,mini,log,problem,win,dienst,screen,clipboard,SPIEL})=>{
- const aus=path.resolve('selbsttest');fs.mkdirSync(aus,{recursive:true});const log=[];const ok=(n,b,x='')=>{log.push(`${b?'OK    ':'FEHLER'} ${n} ${x}`);console.log(log.at(-1))};const w=ms=>new Promise(f=>setTimeout(f,ms));
+module.exports=async({app,panel,karte,mini,protokoll,problem,win,dienst,screen,clipboard,SPIEL})=>{
+ const aus=path.resolve('selbsttest');fs.mkdirSync(aus,{recursive:true});const log=[];const ok=(n,b,x='')=>{log.push(`${b?'OK    ':'FEHLER'} ${n} ${x}`);console.log(log.at(-1));fs.writeFileSync(path.join(aus,'ergebnis.txt'),log.join('\n'))};const w=ms=>new Promise(f=>setTimeout(f,ms));
  dienst.profil('behalten');
  const bild=async(f,n)=>fs.writeFileSync(path.join(aus,n+'.png'),(await f.webContents.capturePage()).toPNG());
  try{
@@ -36,6 +36,6 @@ module.exports=async({app,panel,karte,mini,log,problem,win,dienst,screen,clipboa
    const w=await L.truhe(b('testtruhe2.jpg'),1440);ok('Währungsfach lesen',w.vorrat?.exalted===56&&w.vorrat.artificers===10&&w.vorrat.whetstone===17&&w.vorrat.transmute===52&&w.vorrat.aug===63&&w.vorrat.regal===32&&w.vorrat.wisdom===46&&w.vorrat['chance-shard']===9&&w.vorrat.divine===0,JSON.stringify(w));const ge=await L.truhe(b('testtruhe3.jpg'),1440);ok('Gemmenfach lesen',summe(ge.vorrat)===33&&ge.vorrat['uncut-skill-gem-13']===1&&ge.vorrat['uncut-spirit-gem-11']===1&&ge.vorrat['uncut-support-gem-4']===2,JSON.stringify(ge));const kl=b('testtruhe1.jpg').resize({width:668,height:761,quality:'best'}),k=await L.truhe(kl,1080);ok('Runenfach bei 1080p: nichts Falsches',Object.keys(k.vorrat||{}).every(i=>r.vorrat[i]),JSON.stringify(k));const n=await L.truhe(au);ok('Ohne Truhe kein Vorrat',!!n.fehlt,n.fehlt)}
   for(const r of ['heute','rund','kampagne','geld','rezepte','kurse','berater','truhe','markt','craft','verwerten','filter','verlauf','auf','probleme','wid','charakter','baum','einst','build']){if(r==='build')dienst.profil('build','blitzpfeil');await panel.webContents.executeJavaScript(`tab('${r}')`);await w(900);await bild(panel,'panel-'+r)}
   win.tasten([0x72]);await w(900);ok('F3 schließt Panel',!panel.isVisible());ok('Kleines Symbol erscheint',mini.isVisible(),JSON.stringify(mini.getBounds()));await bild(mini,'symbol');
-  {const st=dienst.zustand().char.stufe;log.ereignis({art:'stufe',name:'Test',stufe:st+1});await w(900);ok('Aufstieg wird gemeldet',karte.isVisible()&&dienst.zustand().char.stufe===st+1);await bild(karte,'meldung');ok('Meldung nimmt dem Spiel nichts weg',win.titel(win.vorne())===SPIEL)}ok('Fokus zurück im Spiel',win.titel(win.vorne())===SPIEL,win.titel(win.vorne()));
+  {const st=dienst.zustand().char.stufe;protokoll.ereignis({art:'stufe',name:'Test',stufe:st+1});await w(900);ok('Aufstieg wird gemeldet',karte.isVisible()&&dienst.zustand().char.stufe===st+1);await bild(karte,'meldung');ok('Meldung nimmt dem Spiel nichts weg',win.titel(win.vorne())===SPIEL)}ok('Fokus zurück im Spiel',win.titel(win.vorne())===SPIEL,win.titel(win.vorne()));
  }catch(e){ok('Ablauf',false,e.stack)}
  fs.writeFileSync(path.join(aus,'ergebnis.txt'),log.join('\n'));app.beendet=true;await require('./lesen').ende();await w(500);app.exit(log.some(l=>l.startsWith('FEHLER'))?1:0)};

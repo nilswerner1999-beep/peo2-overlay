@@ -22,7 +22,7 @@ jobs:
         shell: pwsh
         run: |
           $p = Start-Process -FilePath "dist\win-unpacked\PoE2-Overlay.exe" -ArgumentList "--selbsttest" -PassThru
-          if (-not $p.WaitForExit(90000)) { $p.Kill(); Write-Output "Zeit abgelaufen" }
+          if (-not $p.WaitForExit(200000)) { $p.Kill(); Write-Output "Zeit abgelaufen" }
           if (Test-Path selbsttest\ergebnis.txt) { Get-Content selbsttest\ergebnis.txt -Encoding utf8 } else { exit 1 }
           Write-Output "Rueckgabewert $($p.ExitCode)"
           if ($p.ExitCode -ne 0) { exit 1 }

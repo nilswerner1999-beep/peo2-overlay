@@ -132,6 +132,6 @@ app.whenReady().then(async()=>{
  tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'fenster','symbol.png')));tray.setToolTip('PoE2-Overlay: F3 Leiste, F4 Item');
  tray.setContextMenu(Menu.buildFromTemplate([{label:'Leiste öffnen',click:panelZeigen},{label:'Mit Windows starten',type:'checkbox',checked:app.getLoginItemSettings().openAtLogin,click:m=>app.setLoginItemSettings({openAtLogin:m.checked})},{type:'separator'},{label:'Beenden',click:()=>app.quit()}]));tray.on('click',panelZeigen);
  setInterval(waechter,300);logStart();setInterval(logSchauen,2000);setInterval(()=>{if(!log.pfad)logStart()},60e3);lesen.start().catch(()=>{});await preiseStart();
- if(TEST)require('./selbsttest')({app,panel,karte,mini,log:{ereignis:logEreignis},problem,win,dienst,screen,clipboard,SPIEL});else{updates();panelZeigen();regelnHolen();setInterval(regelnHolen,3*3600e3)}
+ if(TEST)require('./selbsttest')({app,panel,karte,mini,protokoll:{ereignis:logEreignis},problem,win,dienst,screen,clipboard,SPIEL});else{updates();panelZeigen();regelnHolen();setInterval(regelnHolen,3*3600e3)}
 });
 app.on('will-quit',()=>globalShortcut.unregisterAll());
