@@ -38,4 +38,4 @@ module.exports=async({app,panel,karte,mini,protokoll,problem,win,dienst,screen,c
   win.tasten([0x72]);await w(900);ok('F3 schließt Panel',!panel.isVisible());ok('Kleines Symbol erscheint',mini.isVisible(),JSON.stringify(mini.getBounds()));await bild(mini,'symbol');
   {const st=dienst.zustand().char.stufe;protokoll.ereignis({art:'stufe',name:'Test',stufe:st+1});await w(900);ok('Aufstieg wird gemeldet',karte.isVisible()&&dienst.zustand().char.stufe===st+1);await bild(karte,'meldung');ok('Meldung nimmt dem Spiel nichts weg',win.titel(win.vorne())===SPIEL)}ok('Fokus zurück im Spiel',win.titel(win.vorne())===SPIEL,win.titel(win.vorne()));
  }catch(e){ok('Ablauf',false,e.stack)}
- fs.writeFileSync(path.join(aus,'ergebnis.txt'),log.join('\n'));app.beendet=true;await require('./lesen').ende();await w(500);app.exit(log.some(l=>l.startsWith('FEHLER'))?1:0)};
+ fs.writeFileSync(path.join(aus,'ergebnis.txt'),log.join('\n'));app.beendet=true;setTimeout(()=>process.reallyExit(log.some(l=>l.startsWith('FEHLER'))?1:0),15000);await require('./lesen').ende();await w(500);app.exit(log.some(l=>l.startsWith('FEHLER'))?1:0)};
