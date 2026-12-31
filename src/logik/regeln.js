@@ -9,6 +9,6 @@ function pruefe(r){if(!r||r.schema!==1||!Number.isFinite(Date.parse(r.stand)))re
 // r: {schema, stand, raenge, rezepte, kampagne, builds:{id:build}}
 function setze(r){const f=pruefe(r);if(f)return{fehler:f};if(Date.parse(r.stand)<=Date.parse(jetzt.stand))return{alt:true};
  // Builds nur ersetzen, wenn es sie schon gibt und Klasse und Aufbau gleich bleiben
- for(const [id,b] of Object.entries(r.builds||{})){const v=BU.VON[id];if(!v||b?.id!==id||b.klasse!==v.klasse||!Array.isArray(b.stufen)||!b.stufen.length||!b.stufen.every(s=>b.baeume?.[s.baum]?.p?.length))continue;for(const k of Object.keys(v))delete v[k];Object.assign(v,b)}
+ for(const [id,b] of Object.entries(r.builds||{})){const v=BU.VON[id];if(!v||b?.id!==id||b.klasse!==v.klasse||!Array.isArray(b.stufen)||!b.stufen.length||!b.stufen.every(s=>b.baeume?.[s.baum]?.p?.length))continue;for(const k of Object.keys(v))delete v[k];Object.assign(v,b);BU.norm(v)}
  jetzt={stand:r.stand,raenge:r.raenge,rezepte:r.rezepte,kampagne:r.kampagne};return{ok:true}}
 module.exports={setze,pruefe,EIN,get stand(){return jetzt.stand},get raenge(){return jetzt.raenge},get rezepte(){return jetzt.rezepte},get kampagne(){return jetzt.kampagne}};

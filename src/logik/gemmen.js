@@ -15,14 +15,14 @@ const roh=n=>`uncut-support-gem-${n}`,von=c=>BU.von(c);
 const ersatz=n=>Object.entries(G).filter(([m,g])=>g.u&&g.f===G[n]?.f&&g.s>0&&g.s<G[n].s&&m.replace(/ [IV]+$/,'')===n.replace(/ [IV]+$/,'')).sort((a,b)=>b[1].s-a[1].s).map(([m,g])=>({n:m,s:g.s}));
 const drin=BU.gemDrin;
 // vorrat: {id: Anzahl}, ex: Preis je Kennung
-function plan(c,vorrat={},ex=()=>null,wahl){const b=von(c);if(!b)return null;const st=wahl||BU.stufe(b,c.stufe),frei={};for(let i=1;i<=5;i++)frei[i]=vorrat[roh(i)]||0;const da=Object.values(frei).some(Boolean);
+function plan(c,vorrat={},ex=()=>null,wahl){const b=von(c);if(!b)return null;const st=wahl||BU.stufe(b,BU.lv(c)),frei={};for(let i=1;i<=5;i++)frei[i]=vorrat[roh(i)]||0;const da=Object.values(frei).some(Boolean);
  const nimm=s=>{for(let i=s;i<=5;i++)if(frei[i]>0){frei[i]--;return i}return null};
  const l=st.f.map(f=>({n:f.n,wozu:f.wozu||'',uText:f.uText||null,wille:f.wille||0,frei:!!f.frei,k:f.n,u:f.u.map(u=>({n:u,t:W[u]||null,s:G[u]?.s??null,a:G[u]?.a??null,ok:drin(c,f.n,u),k:'s:'+f.n+'|'+u}))}));
  // Der Reihe nach vergeben: Was oben steht, bringt am meisten. Erst alle richtigen aus dem Vorrat, dann Ersatz
  const alle=l.flatMap(f=>f.u.map(u=>({f,u}))).filter(x=>!x.u.ok);const offen=[];for(const x of alle){const s=x.u.s;if(!s){x.u.stand=vorrat[fertigId(x.u.n)]>0?'liegt':'kaufen';continue}const r=nimm(s);if(r){x.u.stand='jetzt';x.u.aus=r}else offen.push(x)}
  for(const x of offen){x.u.stand='fehlt';x.u.preis=ex(roh(x.u.s));for(const e of ersatz(x.u.n)){const r=nimm(e.s);if(r){x.u.ersatz={...e,aus:r,t:W[e.n]||null};break}}}
  for(const f of l){f.fassungen=f.u.length;f.fertig=f.u.length>0&&f.u.every(u=>u.ok)}
- const fehlt=offen.reduce((m,x)=>(m[x.u.s]=(m[x.u.s]||0)+1,m),{});return{titel:st.titel||null,liste:l,da,jetzt:alle.filter(x=>x.u.stand==='jetzt').length,ersatz:offen.filter(x=>x.u.ersatz).length,kaufen:Object.entries(fehlt).map(([s,n])=>({s:+s,n,preis:ex(roh(+s))})),wille:(b.wille||[]).map(w=>({...w,kostet:G[w.n]?.w||w.kostet||30})),buffs:b.buffs||[]}}
+ const fehlt=offen.reduce((m,x)=>(m[x.u.s]=(m[x.u.s]||0)+1,m),{});return{titel:st.titel||null,liste:l,da,jetzt:alle.filter(x=>x.u.stand==='jetzt').length,ersatz:offen.filter(x=>x.u.ersatz).length,kaufen:Object.entries(fehlt).map(([s,n])=>({s:+s,n,preis:ex(roh(+s))})),wille:(b.wille||[]).filter(w=>!w.ab||w.ab<=BU.lv(c)).map(w=>({...w,kostet:G[w.n]?.w||w.kostet||30})),buffs:st.buffs||b.buffs||[]}}
 // Wohin gehoert diese Gemme?
-function wohin(c,name){const b=von(c);if(!b)return null;const l=BU.stufe(b,c.stufe).f.filter(f=>f.u.includes(name));return l.length?l.map(f=>({f:f.n,ok:drin(c,f.n,name),k:'s:'+f.n+'|'+name})):null}
+function wohin(c,name){const b=von(c);if(!b)return null;const l=BU.stufe(b,BU.lv(c)).f.filter(f=>f.u.includes(name));return l.length?l.map(f=>({f:f.n,ok:drin(c,f.n,name),k:'s:'+f.n+'|'+name})):null}
 module.exports={wofuer,gebraucht,fertigId,plan,wohin,W,G};

@@ -21,7 +21,7 @@ function erkenne(bild,start=null){const w=AUS.b+1,I=[0,1,2].map(()=>new Float64A
  // Mindestens zwei sichere Treffer, sonst war das keine Fertigkeitenleiste
  if(gut(b)<2)return null;return{lage:{dx:b.dx,dy:b.dy},werte:b.f.map(([m])=>Math.round(m*100)),ids:b.f.map(([m,k])=>m>=GRENZE?L[k].id:null),leer:b.f.map(([m])=>m<.05)}}
 // Noch nie gelesen, aber ein Build ist gewaehlt: Dann gelten dessen Fertigkeiten
-const ids=char=>{const l=(char.skills||[]).filter(Boolean);if(l.length||!char.build)return l;const BU=require('./build'),b=BU.von(char);return b?BU.stufe(b,char.stufe).f.map(x=>x.id).filter(Boolean):[]};
+const ids=char=>{const l=(char.skills||[]).filter(Boolean);if(l.length||!char.build)return l;const BU=require('./build'),b=BU.von(char);return b?BU.stufe(b,BU.lv(char)).f.map(x=>x.id).filter(Boolean):[]};
 const liste=char=>[...new Set(ids(char))].map(id=>VON[id]).filter(Boolean);
 // Anteile deines Schadens, gemittelt ueber alle Angriffe ausser Standardangriff und Hilfsfertigkeiten
 function profil(char){const alle=liste(char);const l=alle.filter(x=>!x.std&&!x.hilf&&!(char.skillsAus||[]).includes(x.id));if(!l.length)return null;const an=f=>l.reduce((a,x)=>a+(f(x)||0),0)/l.length;
