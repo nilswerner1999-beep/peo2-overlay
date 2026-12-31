@@ -38,7 +38,11 @@ function tun(char,taste='F3',item='F4'){const b=von(char),st=char.stufe,s=stufe(
  const fl=b.flasche.filter(x=>x<=st).at(-1),fn=b.flasche.find(x=>x>st);z('tropfen',fn?`Fläschchen: neue Größe ab Stufe ${fn}`:'Fläschchen: größte Größe kaufen',`${fl?`Deine sollten schon von Stufe ${fl} sein. `:''}Beim Leben ist „Wiederherstellung wird sofort angewendet“ am besten.`);
  return l}
 // Ist ein Schritt geschafft? Ohne Regel null, dann gibt es auch keinen Haken
-function erledigt(p,char){if(!p)return null;const a=Object.values(char.ausruestung||{}).filter(Boolean),sk=(char.skills||[]).filter(Boolean);
+// Steckt die Unterstuetzung drin? Gibt es Haken je Gemme, zaehlen nur die. So faellt auf, wenn der Plan spaeter eine neue dazubekommt
+const gemDrin=(char,f,u)=>{const h=char.haken||{};return Object.keys(h).some(k=>k.startsWith('s:'+f+'|'))?!!h['s:'+f+'|'+u]:!!h['g:'+f]};
+const gemFertig=(char,f)=>f.u.length>0&&f.u.every(u=>gemDrin(char,f.n,u));
+const gemAlle=char=>{const b=von(char);return!!b&&stufe(b,char.stufe).f.filter(f=>f.u.length&&!f.frei).every(f=>gemFertig(char,f))};
+function erledigt(p,char){if(!p)return null;if(p.gemmen)return gemAlle(char);const a=Object.values(char.ausruestung||{}).filter(Boolean),sk=(char.skills||[]).filter(Boolean);
  if(p.hand)return!!char.haken?.[p.hand];if(p.einzig)return a.some(i=>i.name===p.einzig);if(p.wid)return!!char.ausruestung?.helm&&require('./urteil').bedarf(char).filter(x=>x.k!=='chaos').every(x=>x.jetzt>=75);
  if(p.baum)return!!char.belegt?.length&&!plan(char).zuviel.length;if(p.punkte)return!!char.belegt?.length&&char.stufe>=91&&!plan(char).offen.length;if(p.chaos)return!!char.gelesen&&(require('./urteil').bedarf(char).find(x=>x.k==='chaos')?.jetzt||0)>=p.chaos;if(p.phiolen)return!!char.phiolen?.length&&!require('./phiolen').rat(char).tausch.length;if(p.tempo)return char.ausruestung?.stiefel?.werte.tempo>0;if(p.rein)return sk.length>0&&p.rein.every(x=>sk.includes(x))&&!p.raus.some(x=>sk.includes(x));return null}
 // Alles fuer die Seite „Build“. wahl: Index der Stufe, die angezeigt werden soll
@@ -54,4 +58,4 @@ function profil(id,VORLAGEN){const b=VON[id];if(!b||b.nurFolgen)return null;cons
   extra:Object.fromEntries(Object.entries(g.wid).map(([k,v])=>[k,v+(k==='chaos'?0:g.abzug)]))};c.geplant=plan(c).offen;return c}
 const EL=id=>{const x=require('./skills').VON[id],e=Object.entries(x?.el||{}).sort((a,b)=>b[1]-a[1])[0]?.[0];return{feuer:'Feuer',kaelte:'Kälte',blitz:'Blitz'}[e]||({IceTippedArrowsPlayer:'Kälte',WindDancerPlayer:'Ausweich'}[id])||'Angriff'};
 const liste=()=>L.map(b=>({id:b.id,ikone:b.ikone||'blitz',eigen:!!b.eigen,name:b.name,kurz:b.kurz,autor:b.autor,klasse:b.klasse,aszendenz:b.aszendenz,nurFolgen:!!b.nurFolgen}));
-module.exports={VON,von,stufe,plan,runden,tun,seite,profil,liste,bogen,namen};
+module.exports={gemDrin,gemFertig,gemAlle,VON,von,stufe,plan,runden,tun,seite,profil,liste,bogen,namen};

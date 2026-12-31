@@ -235,7 +235,7 @@ module.exports=function(datei){
     // Mit deinen echten Ringen und Widerstaenden rechnen
     if(x.einzig===RI.NAME&&!x.ok&&ri.weg)x.z+=` Er ersetzt „${ri.weg}“.`;
     if(x.wid&&!x.ok){const n=ri.fehlt.filter(y=>ri.min[y.k]);if(n.length){x.z=`${ri.zweit?`„${ri.zweit}“ fliegt raus. `:''}Der neue Ring braucht ${n.map(y=>`mindestens ${ri.min[y.k]} % ${y.n}`).join(' und ')}, am besten dazu Leben. Such nach einem ${ri.basis}.${ri.an?'':' Das passt schon zu „Flüstern der Bruderschaft“ auf dem anderen Platz.'}${ri.reicht?'':' Ein Ring allein reicht nicht, den Rest holst du über Runen oder ein anderes Teil.'}`;x.link=RZ.suche(liga,{klasse:'accessory.ring',selt:'nonunique',ilvl:1,pseudo:ri.min,preis:hoechst()},c.stufe)}}
-    if(x.dps)x.link=MA.link({typ:'Two Hand Sword',werte:{pdps:x.dps},preis:hoechst(),waehrung:'exalted',tragbar:true,sofort:true,selten:'nonunique',treffer:0},spieler(),liga,daten?.raten.exalted);if(x.einzig&&kf)Object.assign(x,{link:kf.link,preis:kf.ex});if(x.tempo)x.link=RZ.suche(liga,{klasse:'armour.boots',ilvl:1,selt:'nonunique',werte:{tempo:25,leben:60},preis:hoechst()},c.stufe);if(x.gemmen)x.liste=b.f.filter(y=>y.u.length).map(y=>({n:y.n,u:y.u,k:'g:'+y.n,ok:!!c.haken?.['g:'+y.n]}))}
+    if(x.dps)x.link=MA.link({typ:'Two Hand Sword',werte:{pdps:x.dps},preis:hoechst(),waehrung:'exalted',tragbar:true,sofort:true,selten:'nonunique',treffer:0},spieler(),liga,daten?.raten.exalted);if(x.einzig&&kf)Object.assign(x,{link:kf.link,preis:kf.ex});if(x.tempo)x.link=RZ.suche(liga,{klasse:'armour.boots',ilvl:1,selt:'nonunique',werte:{tempo:25,leben:60},preis:hoechst()},c.stufe);if(x.gemmen)x.liste=b.f.filter(y=>y.u.length).map(y=>({n:y.n,u:y.u,k:'g:'+y.n,ok:BU.gemFertig(c,y)}))}
    const nx=BU.von(c).stufen[b.aktuell+1];return{name:b.name,schritte:l,jetzt:j,fertig:l.filter(x=>x.ok).length,danach:nx?.schritte?{titel:nx.titel,ab:nx.ab,schritte:nx.schritte.map(x=>x[0])}:null}},
   // ---- Kampagne: bleibende Belohnungen, die man leicht uebersieht
   kampagneSeite:()=>{const c=char(),da=c.geholt||{},akt=c.gebiet?.akt||(c.stufe<16?1:c.stufe<31?2:c.stufe<44?3:c.stufe<54?4:c.stufe<60?5:6),l=RG.kampagne.map(k=>({...k,ok:!!da[k.id],hier:!!c.ort&&c.ort===k.ort}));return{akt,ort:c.ort||null,liste:l,fertig:l.filter(k=>k.ok).length,offen:l.filter(k=>!k.ok&&k.akt<=akt).sort((a,b)=>b.hier-a.hier||b.akt-a.akt)}},
@@ -247,11 +247,13 @@ module.exports=function(datei){
    if(e.art==='stufe'){const ich=c.imSpiel?c.imSpiel===e.name:e.stufe===c.stufe+1;if(!ich||e.stufe<=c.stufe||e.stufe>c.stufe+5)return null;c.imSpiel=e.name;const auf=e.stufe-c.stufe;c.stufe=e.stufe;buildPlan(c);sichern();const p=A.naechsterPunkt();return{stufe:e.stufe,hinweis:{t:`Stufe ${e.stufe}: ${auf>1?`${auf} Punkte`:'ein Punkt'} frei`,z:p?`Nächster Punkt: ${p.n}`:'Punkt im Passivbaum verteilen.'}}}return null},
   // ---- Gemmen
   gemmenSeite:()=>{const c=char(),p=GM.plan(c,vorratN(),exWert);if(!p)return null;return{...p,name:BU.von(c).name,frei:c.willeFrei??null,skills:(c.skills||[]).filter(Boolean).length,leiste:Object.fromEntries(p.liste.map(f=>{const x=BU.stufe(BU.von(c),c.stufe).f.find(y=>y.n===f.n);return[f.n,x?.id?(c.skills||[]).includes(x.id):null]})),f3:s.tastePanel,f4:s.tasteItem,gelesen:s.faecher?.gemmen||null,wille:p.wille.map(w=>({...w,ok:!!c.haken?.['w:'+w.n]}))}},
-  gemmeHaken:k=>{const c=char(),h={...(c.haken||{})};if(!/^[swg]:/.test(k))return false;
-   // War die ganze Fertigkeit abgehakt, erst in einzelne Haken aufteilen
-   const f=k.startsWith('s:')?k.slice(2).split('|')[0]:null,st=BU.von(c)&&BU.stufe(BU.von(c),c.stufe).f.find(x=>x.n===f);if(st&&h['g:'+f]){delete h['g:'+f];for(const u of st.u)h['s:'+f+'|'+u]=true}
-   h[k]=!h[k];if(st&&st.u.length&&st.u.every(u=>h['s:'+f+'|'+u]))h['g:'+f]=true;
-   const alle=BU.von(c)&&BU.stufe(BU.von(c),c.stufe).f.filter(x=>x.u.length);if(alle)h.gemmen=alle.every(x=>h['g:'+x.n]);c.haken=h;sichern();return true},
+  gemmeHaken:k=>{const c=char(),b=BU.von(c);if(!/^([swg]:|alle$)/.test(k))return false;const F=b?BU.stufe(b,c.stufe).f.filter(x=>x.u.length):[];
+   // Alles auf Haken je Gemme bringen, dann umschalten
+   const h={...(c.haken||{})};for(const f of F)for(const u of f.u)h['s:'+f.n+'|'+u]=BU.gemDrin(c,f.n,u);
+   if(k==='alle')for(const f of F)for(const u of f.u)h['s:'+f.n+'|'+u]=true;
+   else if(k.startsWith('g:')){const f=F.find(x=>x.n===k.slice(2)),an=!!f&&!BU.gemFertig(c,f);for(const u of f?.u||[])h['s:'+f.n+'|'+u]=an}
+   else h[k]=!h[k];
+   c.haken=h;for(const f of F)h['g:'+f.n]=BU.gemFertig(c,f);h.gemmen=BU.gemAlle(c);sichern();return true},
   // ---- Phiolen
   phiolenSeite:()=>{const c=spieler(),r=PH.rat(c),liga=daten?.liga||'Conquerors of Wraeclast';return{...r,liste:r.liste.map(x=>({...x,link:RZ.suche(liga,{basis:x.en,selt:'nonunique',ilvl:1},c.stufe)})),kennt:!!(c.phiolen||[]).length,geschaetzt:!!c.geschaetzt||!c.gelesen,f4:s.tasteItem}},
   // ---- Geld
