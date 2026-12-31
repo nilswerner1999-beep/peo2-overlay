@@ -17,7 +17,7 @@ async kurse(){const k=await R('kurse');const e=Z.s.einheit,f={exalted:'ex',divin
  $('#al').innerHTML=Z.alarme.map((a,i)=>`<div class="reihe" style="padding:3px 0"><span class="${a.an?'gelb':''}">${esc(a.name)} ${a.art==='ueber'?'≥':'≤'} ${zahl(a.grenze,6)} ${E[a.einheit]}</span><span class="leise">jetzt ${zahl(a.wert,4)}</span><button class="klein still" data-x="${i}">Entfernen</button></div>`).join('')||'';
  $('#al').onclick=async ev=>{const i=ev.target.dataset.x;if(i===undefined)return;await R('setze','alarme',Z.s.alarme.filter((_,j)=>j!=i));tab('kurse')};
  $('#ap').onclick=async()=>{const g=parseFloat($('#ag').value);if(!(g>0))return melde('Bitte eine Grenze eingeben');await R('setze','alarme',[...Z.s.alarme,{id:$('#aw').value,art:$('#aa').value,grenze:g,einheit:$('#ae').value}]);tab('kurse')};
- $('#ggg').textContent=`${Z.liga}, Preise von poe.ninja.`+(Z.ggg?.exalted?` Gegenprobe GGG-Währungsbörse: 1 Göttliche = ${zahl(Z.ggg.exalted,4)} Erhabene.`:'')},
+ H.insertAdjacentHTML('beforeend',nav([['geld','muenze','gold','Geld erklärt','Was Göttliche, Chaos und Erhabene wert sind und wie du tauschst']]));$('#ggg').textContent=`${Z.liga}, Preise von poe.ninja.`+(Z.ggg?.exalted?` Gegenprobe GGG-Währungsbörse: 1 Göttliche = ${zahl(Z.ggg.exalted,4)} Erhabene.`:'')},
 
 // Ankreuzen, Zahl anpassen, suchen. Die Handelsseite geht im Browser auf.
 async markt(){const A=await R('marktArten');const leer={typ:'Helmet',je:{},preis:Z.s.budget||'',waehrung:'exalted',tragbar:true,sofort:true,selten:'nonunique',treffer:0};const w={...leer,...(Z.s.marktWahl||{})};w.je={...w.je};

@@ -17,7 +17,7 @@ async function charakterLesen(bild,laut,ohneBilder){try{await new Promise(f=>set
  if(!w){if(dazu.length)panel.webContents.send('gelesen',{neu:dazu,fehlt:[]});if(laut)return ids?{ok:'Fertigkeiten gelesen. Für Widerstände das Charakterfenster öffnen, für deine Punkte den Passivbaum.'}:{fehler:`Weder Charakterfenster noch Passivbaum noch Truhe erkannt${bild.isEmpty()?'. Die Aufnahme war leer: Spiel auf „Randloses Vollbild“ stellen':''}.`};return}
  const r=dienst.ablesen(w);r.verdeckt=!!w.verdeckt;r.neu.push(...dazu);panel.webContents.send('gelesen',r);return r}catch(e){return{fehler:'Ablesen fehlgeschlagen: '+e.message}}}
 let liestGerade=false;
-async function lesenLaut(){const auf=()=>{panel.setOpacity(dienst._s().deckkraft/100*(durch?.8:1));karte.setOpacity(1)};panel.setOpacity(0);karte.setOpacity(0);await new Promise(f=>setTimeout(f,180));let b;try{b=await aufnahme()}finally{auf()}let r=await charakterLesen(b,true);
+async function lesenLaut(){const auf=()=>{panel.setOpacity(durch?.8:1);karte.setOpacity(1)};panel.setOpacity(0);karte.setOpacity(0);await new Promise(f=>setTimeout(f,180));let b;try{b=await aufnahme()}finally{auf()}let r=await charakterLesen(b,true);
   // Einmal in Ruhe nachfassen: Manchmal ist das erste Bild noch im Uebergang
   if(r?.fehler&&!/passt nicht|Startpunkt|geskillten/.test(r.fehler)){panel.setOpacity(0);karte.setOpacity(0);await new Promise(f=>setTimeout(f,600));try{b=await aufnahme()}finally{auf()}r=await charakterLesen(b,true)}return r}
 async function panelZeigen(){
@@ -25,7 +25,7 @@ async function panelZeigen(){
  if(panel.isVisible()&&dienst._s().angepinnt){if(liestGerade)return;liestGerade=true;try{const r=await lesenLaut();panel.webContents.send('pinmeldung',r?.fehler||r?.ok||'')}catch{}finally{liestGerade=false}return}
  if(panel.isVisible())return panelWeg();
  if(spielHwnd&&win.vorne()===spielHwnd){try{const b=await aufnahme();charakterLesen(b,false)}catch{}if(panel.isVisible())return}
- miniWeg();panel.setBounds(masse());panel.setOpacity(dienst._s().deckkraft/100);panel.show();panel.focus();panel.webContents.send('zeigen');updateSuchen();P.beiBedarf()}
+ miniWeg();panel.setBounds(masse());panel.setOpacity(1);panel.show();panel.focus();panel.webContents.send('zeigen');updateSuchen();P.beiBedarf()}
 // Schmale Leiste am Rand, breit nur fuer Baum und Tabellen. Gemerkt wird die Kante, an der sie haengt
 const SCHMAL=480,WEIT=960;
 function masse(){const {seite,leiste:l}=dienst._s(),re=seite==='rechts';const da=l&&screen.getAllDisplays().find(({workArea:a})=>l.kante>=a.x-20&&l.kante<=a.x+a.width+20&&l.y>=a.y-10&&l.y<a.y+a.height-100);const d=(da||screen.getDisplayNearestPoint(screen.getCursorScreenPoint())).workArea;
@@ -34,18 +34,27 @@ function masse(){const {seite,leiste:l}=dienst._s(),re=seite==='rechts';const da
 function masseMerken(){if(!panel.isVisible()||TEST)return;const b=panel.getBounds(),{seite,leiste:l}=dienst._s();dienst.setze('leiste',{...l,kante:seite==='rechts'?b.x+b.width:b.x,y:b.y,h:b.height,[weit?'w':'s']:b.width})}
 // Durchklicken: Die Leiste bleibt sichtbar, die Maus geht ins Spiel
 function durchklicken(){if(!panel.isVisible())return;setzeDurch(!durch);if(durch&&spielHwnd)win.nachVorne(spielHwnd)}
-function setzeDurch(an){durch=an;panel.setIgnoreMouseEvents(an);panel.setOpacity(dienst._s().deckkraft/100*(an?.8:1));panel.webContents.send('durch',an)}
+function setzeDurch(an){durch=an;panel.setIgnoreMouseEvents(an);panel.setOpacity(an?.8:1);panel.webContents.send('durch',an)}
 // Kleines Symbol: ein Klick oeffnet die Leiste, ziehen verschiebt es
-const MINI=54;function miniZeigen(){const m=dienst._s().mini;if(!m?.an||panel.isVisible()||mini.isVisible())return;const d=screen.getPrimaryDisplay().workArea,ok=m.x!==undefined&&screen.getAllDisplays().some(({workArea:a})=>m.x>=a.x-5&&m.x<a.x+a.width-20&&m.y>=a.y-5&&m.y<a.y+a.height-20);mini.setBounds({x:ok?m.x:d.x+8,y:ok?m.y:d.y+Math.round(d.height*.3),width:MINI,height:MINI});try{const n=dienst.heute({protokollDa:!!log.pfad}).hinweise.filter(x=>x.w>=5).length;mini.webContents.send('stand',{n,fest:!!m.fest})}catch{}mini.showInactive()}
-function miniWeg(){if(mini?.isVisible())mini.hide()}
+const MINI=54;function miniZeigen(){const m=dienst._s().mini;if(inselAn||!m?.an||panel.isVisible()||mini.isVisible())return;const d=screen.getPrimaryDisplay().workArea,ok=m.x!==undefined&&screen.getAllDisplays().some(({workArea:a})=>m.x>=a.x-5&&m.x<a.x+a.width-20&&m.y>=a.y-5&&m.y<a.y+a.height-20);mini.setBounds({x:ok?m.x:d.x+8,y:ok?m.y:d.y+Math.round(d.height*.3),width:MINI,height:MINI});try{const n=dienst.heute({protokollDa:!!log.pfad}).hinweise.filter(x=>x.w>=5).length;mini.webContents.send('stand',{n,fest:!!m.fest})}catch{}mini.showInactive()}
+function miniWeg(){if(inselAn)return inselWeg();if(mini?.isVisible())mini.hide()}
 // Das kleine Symbol darf nie auf dem Bild sein, das gelesen wird: Es koennte ein Truhenfach verdecken
 async function aufnahme(){const an=mini?.isVisible();if(an){miniWeg();await new Promise(f=>setTimeout(f,90))}try{return await lesen.aufnahme()}finally{if(an)miniZeigen()}}
-// Kurze Meldung oben in der Mitte, nimmt dem Spiel nie die Tasten weg
-let meldZeit=null;function meldung(m){if(!m||panel.isVisible()||karte.isVisible())return;const d=screen.getPrimaryDisplay().workArea;karte._maus={x:Math.round(d.x+d.width/2-228),y:d.y+80};karte._meldung=true;karte.webContents.send('item',{meldung:m});clearTimeout(meldZeit);meldZeit=setTimeout(()=>{if(karte._meldung)karteWeg()},7000)}
+// Die Insel: Das kleine Symbol klappt fuer eine Meldung auf und wird dann wieder klein. Klicks gehen dabei ins Spiel
+const INSEL={b:420,h:210};let inselZeit=null,inselAn=null;const schlange=[];
+function inselOrt(){const m=dienst._s().mini||{},d=screen.getPrimaryDisplay().workArea,da=m.an&&m.x!==undefined&&screen.getAllDisplays().find(({workArea:a})=>m.x>=a.x-5&&m.x<a.x+a.width-20&&m.y>=a.y-5&&m.y<a.y+a.height-20),w=da?da.workArea:d;
+ if(!m.an)return{x:Math.round(d.x+d.width/2-INSEL.b/2),y:d.y+14,seite:'mitte'};const x=da?m.x:d.x+8,y=da?m.y:d.y+Math.round(d.height*.3),re=x+MINI/2>w.x+w.width/2;return{x:re?x+MINI-INSEL.b:x,y:Math.min(y,w.y+w.height-INSEL.h),seite:re?'rechts':'links'}}
+function meldung(m){if(!m)return;const art=dienst._s().meldungen||'alle';if(art==='aus'||art==='wichtig'&&(m.w||1)<2)return;dienst.meldungMerken(m);if(panel.isVisible()){panel.webContents.send('hinweis',m);return}if(!spielHwnd||win.vorne()!==spielHwnd)return;
+ if(schlange.length>3)schlange.shift();schlange.push(m);if(!inselAn)inselNaechste()}
+function inselNaechste(){clearTimeout(inselZeit);const m=schlange.shift();if(!m){if(inselAn){inselAn=null;mini.webContents.send('insel',null);inselZeit=setTimeout(()=>{if(inselAn)return;mini.hide();mini.setIgnoreMouseEvents(false);miniZeigen()},420)}return}
+ const o=inselOrt();inselAn=m;mini.setIgnoreMouseEvents(true);mini.setBounds({x:o.x,y:o.y,width:INSEL.b,height:INSEL.h});mini.webContents.send('insel',{...m,seite:o.seite});if(!mini.isVisible())mini.showInactive();inselZeit=setTimeout(inselNaechste,(m.w>=3?8500:m.l?.length?7000:5000))}
+function inselWeg(){clearTimeout(inselZeit);if(inselAn){inselAn=null;mini.webContents.send('insel',null)}mini.setIgnoreMouseEvents(false);if(mini.isVisible())mini.hide()}
+// Glas, Schriftgroesse und Bewegung gelten fuer alle Fenster
+function aussehen(){const s=dienst._s(),x={glas:s.glas??84,schrift:s.schrift||'normal',bewegung:s.bewegung!==false};for(const w of [panel,karte,mini])w?.webContents.send('aussehen',x);return x}
 function panelWeg(){if(durch)setzeDurch(false);panel.hide();miniZeigen();if(spielHwnd)win.nachVorne(spielHwnd)}
 // Karte schliesst sich von selbst, sobald die Maus Item und Karte verlaesst
-let folge=null;function verfolge(){clearInterval(folge);let weg=0;folge=setInterval(()=>{if(!karte.isVisible()||karte._fest||karte._meldung)return;const p=screen.getCursorScreenPoint(),m=karte._maus,b=karte.getBounds(),r=45;const nah=Math.abs(p.x-m.x)<r&&Math.abs(p.y-m.y)<r||p.x>b.x-r&&p.x<b.x+b.width+20&&p.y>b.y-20&&p.y<b.y+b.height+20;weg=nah?0:weg+1;if(weg>=3)karteWeg()},80)}
-function karteWeg(){clearInterval(folge);karte._meldung=false;karte._fest=false;karte._ort=null;if(karte.isVisible())karte.hide();globalShortcut.unregister('Escape')}
+let folge=null;function verfolge(){clearInterval(folge);let weg=0;folge=setInterval(()=>{if(!karte.isVisible()||karte._fest)return;const p=screen.getCursorScreenPoint(),m=karte._maus,b=karte.getBounds(),r=45;const nah=Math.abs(p.x-m.x)<r&&Math.abs(p.y-m.y)<r||p.x>b.x-r&&p.x<b.x+b.width+20&&p.y>b.y-20&&p.y<b.y+b.height+20;weg=nah?0:weg+1;if(weg>=3)karteWeg()},80)}
+function karteWeg(){clearInterval(folge);karte._fest=false;karte._ort=null;if(karte.isVisible())karte.hide();globalShortcut.unregister('Escape')}
 async function itemPruefen(){
  if(laeuft)return;if(karte.isVisible()){const p=screen.getCursorScreenPoint(),m=karte._maus;const gleich=Math.hypot(p.x-m.x,p.y-m.y)<12;if(gleich||!karte._fest){karteWeg();if(gleich)return}}
  laeuft=true;
@@ -57,8 +66,8 @@ async function itemPruefen(){
   else{await new Promise(f=>setTimeout(f,30));const t=await clipboard.readText();const d=screen.getDisplayNearestPoint(maus).bounds;o=dienst.bewerte(t,{rechts:(d.x+d.width-maus.x)/d.height,oben:(maus.y-d.y)/d.height});if(o.angelegt){panel.webContents.send('neu');aufnahme().then(b=>charakterLesen(b,false,true)).catch(()=>{})}await clipboard.writeText(vorher)}
   karteZeigen(o,maus);return o;
  }finally{laeuft=false}}
-function karteZeigen(o,maus){karte._maus=maus;karte._meldung=false;karte.webContents.send('item',{...o,_fest:!!karte._fest});globalShortcut.register('Escape',karteWeg)}
-function karteLegen(h){const o=karte._fest?karte._ort:null,m=karte._maus||{x:0,y:0};const d=screen.getDisplayNearestPoint(o||m).workArea;const b=400;h=Math.min(Math.ceil(h),d.height-20);
+function karteZeigen(o,maus){karte._maus=maus;karte.webContents.send('item',{...o,_fest:!!karte._fest});globalShortcut.register('Escape',karteWeg)}
+function karteLegen(h){const o=karte._fest?karte._ort:null,m=karte._maus||{x:0,y:0};const d=screen.getDisplayNearestPoint(o||m).workArea;const z={klein:.9,gross:1.14}[dienst._s().schrift]||1,b=Math.round(400*z);h=Math.min(Math.ceil(h),d.height-20);
  let x=m.x+28;if(x+b>d.x+d.width)x=m.x-b-28;const y=Math.max(d.y+8,Math.min(m.y-60,d.y+d.height-h-8));
  if(o){karte.setBounds({x:o.x,y:Math.max(d.y,Math.min(o.y,d.y+d.height-h)),width:b,height:h});if(!karte.isVisible())karte.showInactive();return}
  karte.setBounds({x:Math.max(d.x,Math.round(x)),y:Math.round(y),width:b,height:h});if(!karte.isVisible()){karte.showInactive();verfolge()}}
@@ -66,7 +75,7 @@ function karteLegen(h){const o=karte._fest?karte._ort:null,m=karte._maus||{x:0,y
 const PK=require('./logik/protokoll');const log={pfad:null,pos:0,rest:''};
 function logFinden(){const p=dienst._s().protokoll;if(!p?.an)return null;if(p.pfad&&fs.existsSync(p.pfad))return p.pfad;let b=null;for(const f of PK.PFADE)try{const m=fs.statSync(f).mtimeMs;if(!b||m>b.m)b={f,m}}catch{}return b?.f||null}
 function logLesen(von,bis){const h=fs.openSync(log.pfad,'r');try{const b=Buffer.alloc(bis-von);fs.readSync(h,b,0,b.length,von);return b.toString('utf8')}finally{fs.closeSync(h)}}
-function logEreignis(e,still){const r=dienst.protokollEreignis(e);if(!r)return;if(r.stufe&&dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();if(!still){if(r.hinweis)meldung(r.hinweis);if(r.stufe)panel.webContents.send('neu')}}
+function logEreignis(e,still){const r=dienst.protokollEreignis(e,still);if(!r)return;if(r.stufe&&dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();if(!still){if(r.hinweis)meldung(r.hinweis);if(r.stufe||r.neu)panel.webContents.send('neu')}}
 function logStart(){log.pfad=logFinden();log.rest='';if(!log.pfad)return;try{log.pos=fs.statSync(log.pfad).size;
   // Zum Start nur das letzte Gebiet, damit nichts Altes gemeldet wird
   const l=PK.lies(logLesen(Math.max(0,log.pos-262144),log.pos)),g=l.filter(x=>x.art==='gebiet').at(-1);if(g)logEreignis(g,true)}catch{log.pfad=null}}
@@ -75,20 +84,22 @@ function logSchauen(){if(!log.pfad)return;try{const n=fs.statSync(log.pfad).size
 const regelDatei=()=>path.join(app.getPath('userData'),'regeln.json');
 async function regelnHolen(){try{const r=await fetch('https://raw.githubusercontent.com/nilswerner1999-beep/peo2-overlay/daten/regeln.json',{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)return;const t=await r.text();if(t.length>3e6)return;if(dienst.regelnNeu(JSON.parse(t)).ok){fs.writeFileSync(regelDatei(),t);if(dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();panel.webContents.send('neu')}}catch{}}
 // Bild und Stand in eine Datei. Der GitHub-Zugang ist nie dabei
-async function problem(){const b=dienst.problemBericht();const an=panel.isVisible();let bild=null;try{if(an)panel.setOpacity(0);miniWeg();await new Promise(f=>setTimeout(f,200));bild=await aufnahme()}catch{}finally{if(an)panel.setOpacity(dienst._s().deckkraft/100)}
+async function problem(){const b=dienst.problemBericht();const an=panel.isVisible();let bild=null;try{if(an)panel.setOpacity(0);miniWeg();await new Promise(f=>setTimeout(f,200));bild=await aufnahme()}catch{}finally{if(an)panel.setOpacity(1)}
  const n=new Date().toISOString().slice(0,16).replace(/[:T]/g,'-'),f=path.join(app.getPath('downloads'),`PoE2-Overlay-Problem-${n}.json`);fs.writeFileSync(f,JSON.stringify({version:app.getVersion(),...b,protokollGefunden:!!log.pfad,bild:bild?'data:image/jpeg;base64,'+bild.toJPEG(82).toString('base64'):null}));if(!TEST)shell.showItemInFolder(f);return{ok:true,datei:f}}
 function filterSchreiben(){const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2');fs.mkdirSync(o,{recursive:true});const f=path.join(o,'PoE2-Overlay.filter');fs.writeFileSync(f,dienst.filterText());return f}
 // Neue Versionen laden im Hintergrund, installiert wird erst auf Klick
 // Gesucht wird beim Start, beim Oeffnen des Panels (hoechstens alle 10 Minuten) und auf Klick in den Einstellungen
-const up=require('./update')(autoUpdater,{melde:s=>panel?.webContents.send('updatestand',s),fertig:v=>panel?.webContents.send('update',v)});
+const up=require('./update')(autoUpdater,{melde:s=>panel?.webContents.send('updatestand',s),fertig:v=>{panel?.webContents.send('update',v);vonSelbst(v)}});
 const updateSuchen=klick=>TEST?Promise.resolve(up.stand):up.suchen(klick);
+// Ohne Klick: beim Beenden, oder direkt nach dem Start, solange das Spiel noch nicht laeuft. Jede Version nur ein Versuch, damit nichts im Kreis laeuft
+const startZeit=Date.now();function vonSelbst(v){const s=dienst?._s();if(TEST||!v||!s||s.updateAuto===false||s.updateVersuch===v||spielHwnd||Date.now()-startZeit>120e3)return;dienst.setze('updateVersuch',v);lesen.ende().finally(()=>{app.beendet=true;autoUpdater.quitAndInstall(true,true)})}
 function updates(){autoUpdater.logger=null;autoUpdater.autoInstallOnAppQuit=false;updateSuchen();setInterval(()=>updateSuchen(),30*60e3)}
 // Preise. Der Zugang fuer GitHub liegt verschluesselt auf diesem PC und verlaesst main.js nur in Richtung GitHub.
 let prStand={art:'',text:''};const zugangDatei=()=>path.join(app.getPath('userData'),'zugang.bin'),cacheDatei=()=>path.join(app.getPath('userData'),'daten.json');
 const zugang=()=>{try{return safeStorage.decryptString(fs.readFileSync(zugangDatei()))}catch{return null}};
 function zugangSetzen(t){t=String(t||'').trim();if(!t){fs.rmSync(zugangDatei(),{force:true});return{ok:true}}if(!/^github_pat_\w{20,}$/.test(t))return{fehler:'Das sieht nicht nach einem Zugang aus. Er beginnt mit „github_pat_“.'};if(!safeStorage.isEncryptionAvailable())return{fehler:'Windows kann hier nichts verschlüsselt speichern.'};fs.writeFileSync(zugangDatei(),safeStorage.encryptString(t));return{ok:true}}
 const P=require('./preise')({hole:(...a)=>fetch(...a),warte:ms=>new Promise(f=>setTimeout(f,ms)),jetzt:()=>Date.now(),zugang,
- neu:d=>{dienst.daten(d);fs.writeFileSync(cacheDatei(),JSON.stringify(d));if(dienst._s().filterAuto)filterSchreiben();panel.webContents.send('neu')},melde:m=>{prStand=m;panel.webContents.send('preisstand',m)}});
+ neu:d=>{dienst.daten(d);fs.writeFileSync(cacheDatei(),JSON.stringify(d));if(dienst._s().filterAuto)filterSchreiben();panel.webContents.send('neu');for(const m of dienst.preisMeldungen())meldung(m)},melde:m=>{prStand=m;panel.webContents.send('preisstand',m)}});
 async function preiseStart(){try{const d=JSON.parse(fs.readFileSync(cacheDatei(),'utf8'));if(P.gueltig(d)){dienst.daten(d);P.merke(d);if(dienst._s().filterAuto)filterSchreiben();panel.webContents.send('neu')}}catch{}
  const p=P.aktualisieren(false);if(TEST)await p;setInterval(()=>P.beiBedarf(),30*60e3)}
 function tasten(an){if(an===tastenAn)return;tastenAn=an;const s=dienst._s();for(const [t,f] of [[s.tastePanel,panelZeigen],[s.tasteItem,itemPruefen],[s.tasteDurch,durchklicken]])try{an?globalShortcut.register(t,f):globalShortcut.unregister(t)}catch{}
@@ -101,6 +112,9 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='klein'){dienst.setze('mini',{...dienst._s().mini,an:true});panelWeg();return true}
  if(k==='auf'){if(!panel.isVisible())panelZeigen();return true}
  if(k==='ziehen'){const m=dienst._s().mini;if(m.fest)return;const c=screen.getCursorScreenPoint();if(a[0]==='los')mini._zug={x:c.x-mini.getBounds().x,y:c.y-mini.getBounds().y};else if(mini._zug){const x=c.x-mini._zug.x,y=c.y-mini._zug.y;mini.setBounds({x,y,width:MINI,height:MINI});if(a[0]==='ende'){mini._zug=null;dienst.setze('mini',{...m,x,y})}}return}
+ // Durchsichtige Fenster kann Windows nicht selbst in der Groesse aendern: Griffe am Rand
+ if(k==='groesse'){const c=screen.getCursorScreenPoint(),b=panel.getBounds();if(a[0]==='los')panel._gr={c,b,re:dienst._s().seite==='rechts',art:a[1]};else if(panel._gr){const g=panel._gr,d=screen.getDisplayMatching(g.b).workArea;let{x,y,width:w,height:h}=g.b;if(g.art!=='unten'){const dx=c.x-g.c.x;w=Math.max(420,Math.min(d.width,g.b.width+(g.re?-dx:dx)));if(g.re)x=g.b.x+g.b.width-w}if(g.art!=='seite')h=Math.max(420,Math.min(d.y+d.height-y,g.b.height+c.y-g.c.y));panel.setBounds({x:Math.round(x),y,width:Math.round(w),height:Math.round(h)});if(a[0]==='ende'){panel._gr=null;masseMerken()}}return}
+ if(k==='aussehen')return aussehen();
  if(k==='problem')return problem().catch(e=>({fehler:'Speichern fehlgeschlagen: '+e.message}));
  if(k==='protokollStand')return!dienst._s().protokoll?.an?{text:'Ausgeschaltet.'}:log.pfad?{gut:true,text:'Gefunden: '+log.pfad}:{text:'Client.txt nicht gefunden. Sie liegt im Spielordner unter „logs“.'};
  if(k==='protokollWahl'){const r=await dialog.showOpenDialog(panel,{title:'Client.txt im Ordner „logs“ von Path of Exile 2 wählen',filters:[{name:'Client.txt',extensions:['txt']}],properties:['openFile']});if(r.canceled)return{};const f=r.filePaths[0];if(!/client\.txt$/i.test(f))return{fehler:'Das ist nicht die Client.txt.'};dienst.setze('protokoll',{an:true,pfad:f});logStart();return{ok:true}}
@@ -110,7 +124,7 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='anpinnen'){const an=!dienst._s().angepinnt;dienst.setze('angepinnt',an);if(spielHwnd)win.nachVorne(spielHwnd);return an}
  if(k==='fest'){karte._fest=!karte._fest;if(!karte._fest)karte._ort=null;return karte._fest}
  if(k==='craften'){karteWeg();if(!panel.isVisible())panelZeigen();panel.webContents.send('reiter',a[0]==='rezepte'?'rezepte':'craft');return}
- if(k==='setze'&&['goldKnapp','modus','filterStrenge'].includes(a[0])){dienst.setze(...a);if(dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();return true}
+ if(k==='setze'&&['goldKnapp','modus','filterStrenge','toene'].includes(a[0])){dienst.setze(...a);if(dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();return true}
  if(k==='chanceGehtNicht'){const r=dienst.chanceGehtNicht(...a);if(r&&dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();return r}
  if(k==='filter'){const f=filterSchreiben();dienst.setze('filterAuto',true);return f}
  if(k==='version')return{version:app.getVersion(),update:up.bereit,stand:up.stand};
@@ -123,9 +137,9 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='preisstand')return{...prStand,zugang:fs.existsSync(zugangDatei())};
  if(k==='build'){const b=dienst.buildDatei();const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2','BuildPlanner');fs.mkdirSync(o,{recursive:true});const f=path.join(o,b.name+'.build');fs.writeFileSync(f,b.inhalt);return f}
  if(k==='mitte'){dienst.setze('leiste',null);panel.setBounds(masse());return}
- if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||k==='skillsLesen'||k==='bilderPruefen'||k==='urteile'||k==='protokollEreignis'||k==='regelnNeu'||k==='problemBericht'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
+ if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||k==='skillsLesen'||k==='bilderPruefen'||k==='urteile'||k==='protokollEreignis'||k==='meldungMerken'||k==='preisMeldungen'||k==='regelnNeu'||k==='problemBericht'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
  let vor=null;if(k==='setze'&&/^taste/.test(a[0])){vor=true;tasten(false)}
- const r=await dienst[k](...a);if(vor)waechter();if(k==='setze'&&a[0]==='deckkraft')panel.setOpacity(a[1]/100);
+ const r=await dienst[k](...a);if(vor)waechter();if(k==='setze'&&['glas','schrift','bewegung'].includes(a[0]))aussehen();
  if(k==='setze'&&a[0]==='protokoll')logStart();if(k==='setze'&&a[0]==='mini'&&!a[1]?.an)miniWeg();
  if(k==='anlegen'||k==='zurueck')panel.webContents.send('neu');return r});
 app.on('second-instance',()=>panel&&!panel.isVisible()&&panelZeigen());
@@ -133,12 +147,12 @@ app.on('window-all-closed',()=>{});
 app.whenReady().then(async()=>{
  dienst=require('./dienst')(path.join(app.getPath('userData'),'speicher.json'));
  try{dienst.regelnNeu(JSON.parse(fs.readFileSync(regelDatei(),'utf8')))}catch{}
- panel=new BrowserWindow({...opt,backgroundColor:'#12171b',width:SCHMAL,height:800,minWidth:420,minHeight:420,title:'PoE2-Overlay'});mini=new BrowserWindow({...opt,width:MINI,height:MINI,resizable:false,transparent:true,backgroundColor:'#00000000',focusable:false,hasShadow:false,title:'PoE2-Overlay Symbol'});sicher(mini);await seite(mini,'mini.html');karte=new BrowserWindow({...opt,width:400,height:300,resizable:false,title:'PoE2-Overlay Karte'});
+ panel=new BrowserWindow({...opt,transparent:true,backgroundColor:'#00000000',resizable:false,hasShadow:false,width:SCHMAL,height:800,minWidth:420,minHeight:420,title:'PoE2-Overlay'});mini=new BrowserWindow({...opt,width:MINI,height:MINI,resizable:false,transparent:true,backgroundColor:'#00000000',focusable:false,hasShadow:false,title:'PoE2-Overlay Symbol'});sicher(mini);await seite(mini,'mini.html');karte=new BrowserWindow({...opt,transparent:true,backgroundColor:'#00000000',hasShadow:false,width:400,height:300,resizable:false,title:'PoE2-Overlay Karte'});
  sicher(panel);sicher(karte);await seite(panel,'panel.html');await seite(karte,'karte.html');
- panel.on('moved',masseMerken);panel.on('resized',masseMerken);mini.on('close',e=>{if(!app.beendet)e.preventDefault()});
- karte.on('will-move',()=>{if(karte._meldung||karte._fest)return;karte._fest=true;karte.webContents.send('festgesteckt')});karte.on('moved',()=>{if(karte._fest){const b=karte.getBounds();karte._ort={x:b.x,y:b.y}}});
+ panel.on('moved',masseMerken);mini.on('close',e=>{if(!app.beendet)e.preventDefault()});
+ karte.on('will-move',()=>{if(karte._fest)return;karte._fest=true;karte.webContents.send('festgesteckt')});karte.on('moved',()=>{if(karte._fest){const b=karte.getBounds();karte._ort={x:b.x,y:b.y}}});
  panel.on('close',e=>{if(!app.beendet){e.preventDefault();panelWeg()}});karte.on('close',e=>{if(!app.beendet){e.preventDefault();karteWeg()}});
- app.on('before-quit',e=>{if(app.beendet)return;app.beendet=true;e.preventDefault();win.waechter(8000);lesen.ende().finally(()=>app.quit())});
+ app.on('before-quit',e=>{if(app.beendet)return;app.beendet=true;e.preventDefault();win.waechter(8000);lesen.ende().finally(()=>{const v=up.bereit,s=dienst._s();if(!TEST&&v&&s.updateAuto!==false&&s.updateVersuch!==v){dienst.setze('updateVersuch',v);autoUpdater.quitAndInstall(true,false)}else app.quit()})});
  tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'fenster','symbol.png')));tray.setToolTip('PoE2-Overlay: F3 Leiste, F4 Item');
  tray.setContextMenu(Menu.buildFromTemplate([{label:'Leiste öffnen',click:panelZeigen},{label:'Mit Windows starten',type:'checkbox',checked:app.getLoginItemSettings().openAtLogin,click:m=>app.setLoginItemSettings({openAtLogin:m.checked})},{type:'separator'},{label:'Beenden',click:()=>app.quit()}]));tray.on('click',panelZeigen);
  setInterval(waechter,300);logStart();setInterval(logSchauen,2000);setInterval(()=>{if(!log.pfad)logStart()},60e3);lesen.start().catch(()=>{});await preiseStart();

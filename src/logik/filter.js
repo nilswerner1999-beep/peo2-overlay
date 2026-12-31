@@ -26,13 +26,15 @@ for(const s in FARBE){const [f,form]=FARBE[s];
  STIL[s]=stil(s,41,{hell:.52,...(s==='gemme'?{grund:[52,78,140]}:{}),strahl:f+' Temp',punkt:`1 ${f} ${form}`});
  STIL[s+'K']=stil(s,36,{hell:.28,...(s==='gemme'?{grund:[30,45,82]}:{}),rand:200,...(s==='keim'||s==='bau'?{punkt:`2 ${f} ${form}`}:{})});
  STIL[s+'0']=stil(s,31,{hell:.16,...(s==='gemme'?{grund:[18,26,46]}:{}),deck:190,rand:110,text:[215,210,205,235]})}
+// Farbe zu einem Stil: rune5, runeK und rune0 gehoeren zu rune
+const famVon=s=>s.replace(/[05K]$/,'');
 // Marktgruppe zu Farbe
 const GRUPPE={Fragments:'karte',Breach:'keim',Essences:'zutat',Delirium:'zutat',Ritual:'zutat',Abyss:'zutat',Runes:'rune',SoulCores:'rune',Idols:'rune',Verisium:'rune',Forgemarks:'rune',Expedition:'rune',UncutGems:'gemme',LineageSupportGems:'gemme'};
 const RA=require('../daten/raenge.json');
 // streng: entspannt (nichts verschwindet), lohnend, spitze. Alte Namen bleiben gueltig. schwach: Itemklassen, in denen dein Teil am meisten Luft nach oben hat
 const STUFEN={entspannt:'Entspannt',lohnend:'Lohnend',spitze:'Nur Spitze'};const alsStufe=s=>({kampagne:'entspannt',maps:'lohnend'})[s]||(STUFEN[s]?s:'lohnend');
-function baue({kurse,uniques,exProDiv,char,streng,stand,gold=true,ex=null,kampagne=false,schwach=[],phiolen=[],gesperrt=[],regeln=null}){const out=[];const R4=regeln||RA;const st=alsStufe(streng);
- const block=(titel,bed,stil,art='Show')=>out.push(`${art} # ${titel}`,...bed.map(b=>'\t'+b),...(art==='Hide'?[]:STIL[stil].map(z=>'\t'+z)),'');
+function baue({kurse,uniques,exProDiv,char,streng,stand,gold=true,ex=null,kampagne=false,stumm=[],schwach=[],phiolen=[],gesperrt=[],regeln=null}){const out=[];const R4=regeln||RA;const st=alsStufe(streng);
+ const block=(titel,bed,stil,art='Show')=>out.push(`${art} # ${titel}`,...bed.map(b=>'\t'+b),...(art==='Hide'?[]:STIL[stil].filter(z=>!stumm.includes(famVon(stil))||!/^PlayAlert/.test(z)).map(z=>'\t'+z)),'');
  const viel=exProDiv/4,grad=(e,f)=>e>=viel?'viel':e>=20?f+'5':e>=5?f:e>=.5?f+'K':f+'0';
  const NAME={geld:'Waehrung',zutat:'Zutaten zum Craften',rune:'Runen und Seelenkerne',gemme:'Gemmen',karte:'Schluessel und Fragmente',keim:'Risse'};
  {const g=new Map();for(const k of kurse){if(!EN.has(k.n)||/^(Uncut|Waystone)/.test(k.n))continue;const e=k.div*exProDiv,f=GRUPPE[k.k]||'geld',s=grad(e,f),z=e>=viel?0:e>=20?1:e>=5?2:e>=.5?3:4,id=s==='viel'?s:z+f;if(!g.has(id))g.set(id,{s,z,f,l:new Set()});g.get(id).l.add(k.n)}
@@ -117,4 +119,4 @@ function baue({kurse,uniques,exProDiv,char,streng,stand,gold=true,ex=null,kampag
  block('Ohne Kurs, Preis pruefen',['Class == "Incubators" "Stackable Currency" "Augment" "Map Fragments"'],'pruefK');
  out.push('Show # Alles, was hier nicht vorkommt, bleibt immer sichtbar','\tSetFontSize 38','');
  return [`# PoE2-Overlay Itemfilter, ${STUFEN[st]}`,`# Preise vom ${stand}. Neu erzeugen: Panel, Beute, Filter.`,`# Basis-Raenge und gesuchte Werte nach NeverSink's Filter (MIT).`,`# This product isn't affiliated with or endorsed by Grinding Gear Games in any way.`,'',...out].join('\r\n')}
-module.exports={SONDER,baue,STIL,SIG,STUFEN,alsStufe,WAFFE};
+module.exports={SONDER,GRUPPE,baue,STIL,SIG,STUFEN,alsStufe,WAFFE};
