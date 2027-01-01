@@ -51,9 +51,14 @@ const dingArt=(id,fam)=>{id=String(id||'');if(DING[id])return DING[id];const sch
  return[{zutat:'flamme',rune:'gemme',gemme:'gemme',karte:'karte',keim:'baum'}[fam]||'muenze',BUNT[hash(id)%BUNT.length]]};
 const hell=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>165};
 const dingKachel=(id,fam)=>{const [i,f]=dingArt(id,fam);return`<span class="ka bd k-x"${id?` data-bild="${String(id).replace(/[^\p{L}\d~-]/gu,'')}"`:''} style="--k:${f}${hell(f)?';color:#101012':''}">${ikon(i)}</span>`};
+// Bild nach Namen: Gemmen, Basen, Einzigartige. Gibt es keins, bleibt das gezeichnete Symbol
+const nameKachel=(n,i='stern',f='gold',zs='')=>`<span class="ka bd nb k-${f} ${zs}" data-bild="n:${esc(n)}">${ikon(i)}</span>`;
+const SELT=o=>({einzig:'einzig',selten:'selten',magisch:'magisch'}[loot(o)]||'normal');
+// Ein Ausruestungsteil mit dem Rahmen seiner Seltenheit
+const teilKachel=(it,platz,zs='')=>nameKachel(`${it?.name||''}|${it?.basis||''}|platz:${platz||it?.slot||''}`,{waffe:'schwert',ring:'gemme',ring1:'gemme',ring2:'gemme',amulett:'gemme'}[platz]||'schild','teil',`r-${it?SELT(it):'normal'} ${zs}`);
 const dunkler=(h,q=.62)=>'#'+[16,8,0].map(s=>Math.round((parseInt(h.slice(1),16)>>s&255)*q).toString(16).padStart(2,'0')).join('');
 
 // Echte Bilder aus dem Spiel, sobald sie auf dem PC liegen. Bis dahin und ohne Bild bleibt das gezeichnete Symbol stehen
-const BILD=new Map();const bildSetzen=e=>{const id=e.dataset.bild;e.removeAttribute('data-bild');if(!BILD.has(id))BILD.set(id,api.ruf('bild',id).catch(()=>null));BILD.get(id).then(u=>{if(!u||!e.isConnected)return;const i=new Image();i.alt='';i.src=u;i.onload=()=>{e.replaceChildren(i);e.classList.add('bild')}})};
+const BILD=new Map();const bildSetzen=e=>{const id=e.dataset.bild;e.removeAttribute('data-bild');if(!BILD.has(id))BILD.set(id,api.ruf('bild',id).catch(()=>null));BILD.get(id).then(u=>{if(!u)BILD.delete(id);if(!u||!e.isConnected)return;const i=new Image();i.alt='';i.src=u;i.onload=()=>{const z=e.querySelector('.zahl');e.replaceChildren(i,...(z?[z]:[]));e.classList.add('bild')}})};
 const bilderSuchen=w=>{if(w.nodeType!==1)return;if(w.dataset.bild)bildSetzen(w);w.querySelectorAll('[data-bild]').forEach(bildSetzen)};
 if(typeof MutationObserver!=='undefined')new MutationObserver(l=>{for(const m of l)m.addedNodes.forEach(bilderSuchen)}).observe(document.documentElement,{childList:true,subtree:true});

@@ -1,0 +1,4 @@
+Die Gegenstands- und Fertigkeitsbilder sind Eigentum von Grinding Gear Games.
+Geladen werden sie bei Bedarf aus dem Datenauszug https://github.com/repoe-fork/poe2 und bleiben auf dem PC.
+Die kleinen Symbole in src/daten/gemmenbilder stammen aus Path of Building 2, https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2
+This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

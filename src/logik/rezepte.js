@@ -10,7 +10,7 @@ const ETWA={resring:[4,5],tempo:[15,35],abgrund:[40,60]};
 function liste({ex,da={},liga='Conquerors of Wraeclast',stufe=80}){return G.rezepte.rezepte.map(z=>{const frei={...da};let kosten=0,offen=0,unklar=false;
  const schritte=z.schritte.map(([t,mats,x])=>({t,x,mats:mats.map(([id,n])=>{const p=ex(id),hab=Math.min(n,Math.max(0,frei[id]||0));frei[id]=(frei[id]||0)-hab;if(p===null)unklar=true;else{kosten+=p*n;offen+=p*(n-hab)}return{id,n,hab,name:W[id],preis:p}})}));
  const alle=schritte.flatMap(s=>s.mats),e=ETWA[z.id]||null,mitte=e?(e[0]+e[1])/2:null;
- return{id:z.id,n:z.n,fuer:z.fuer,roh:z.roh,stopp:z.stopp,schritte,kosten:unklar&&!kosten?null:kosten,offen,unklar,da:alle.length>0&&alle.every(m=>m.hab>=m.n),teils:alle.some(m=>m.hab>0),etwa:e,
+ return{id:z.id,n:z.n,slot:z.slot,selt:z.selt,start:[...Object.keys(z.werte||{}),...(z.mods||[])].length,fuer:z.fuer,roh:z.roh,stopp:z.stopp,schritte,kosten:unklar&&!kosten?null:kosten,offen,unklar,da:alle.length>0&&alle.every(m=>m.hab>=m.n),teils:alle.some(m=>m.hab>0),etwa:e,
   // Nur zum Verkaufen gerechnet: Material muss deutlich unter dem Erloes liegen, die Basis kommt noch dazu
   lohnt:mitte===null?null:kosten<mitte*.7,eigen:/dich|dein/i.test(z.fuer),basisLink:suche(liga,z),fertigLink:FERTIG[z.id]?suche(liga,{...FERTIG[z.id],ilvl:1,selt:'rare'},/dich|dein/i.test(z.fuer)?stufe:null):null}})
  .sort((a,b)=>(b.da-a.da)||((b.lohnt===true)-(a.lohnt===true))||(b.eigen-a.eigen)||((a.lohnt===false)-(b.lohnt===false)))}
