@@ -134,7 +134,7 @@ const HUD={b:314,h:216};function hudSenden(){if(!hud||TEST&&!hud._test)return;co
  const lt=spielVorn()&&!panel.isVisible()&&!(log.pfad&&!ruheOrt&&boss)?dienst.leiterJetzt():null;if(lt?.schritte&&(ruheOrt||!log.pfad||!dienst.leiste())){const d=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).bounds;hud.setBounds({x:d.x+Math.round((d.width-HUD.b)/2),y:d.y+Math.round(d.height*.1),width:HUD.b,height:Math.min(620,d.height-120)});hud.webContents.send('hud',{leiter:lt,taste:s.tasteItem});if(!hud.isVisible()){hud.showInactive();hud.moveTop()}return}
  const l=v.leiste?dienst.leiste():null,an=!!l&&!ruheOrt&&spielVorn();if(!an){if(hud.isVisible())hud.hide();return}
  const d=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).bounds,re=s.seite==='links'&&panel.isVisible();hud.setBounds({x:re?d.x+d.width-HUD.b-12:d.x+12,y:d.y+Math.round(d.height*(re?.5:.15)),width:HUD.b,height:HUD.h});
- hud.webContents.send('hud',{...l,rechts:re,zeigSerie:true,xp:v.xp?l.xp:null,boss:v.bossUhr&&boss?{name:boss.name||boss.key,seit:boss.seit,ende:boss.ende||null,best:boss.best}:null});if(!hud.isVisible()){hud.showInactive();hud.moveTop()}}
+ hud.webContents.send('hud',{...l,rechts:re,zeigSerie:true,xp:v.xp?l.xp:null,boss:v.bossUhr&&boss?{name:boss.name||'Boss',seit:boss.seit,ende:boss.ende||null,best:boss.best}:null});if(!hud.isVisible()){hud.showInactive();hud.moveTop()}}
 // Zahlen aus dem Spielprotokoll fuer Erfolge, Bilanz und Vergleich
 const stSeite=()=>{const n=dienst.zustand().char.imSpiel;return statVoll&&n&&stat?.seite(n)||null};
 function erfolgCheck(){try{for(const x of dienst.erfolgPruefen(stSeite()).slice(0,3))hypeZeig({art:'erfolg',n:x.n,t:x.t,stufe:x.stufe,wort:x.art})}catch{}}

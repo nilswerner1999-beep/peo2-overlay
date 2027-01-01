@@ -100,3 +100,4 @@ button:active{transform:translateY(1px) scale(.97)}
 .pa #neb i{animation-duration:34s}.pa #neb i:nth-child(2){animation-duration:55s}
 .pa header>#unter{margin-left:-8px}.pa .sit div{padding-left:3px;padding-right:3px}.pa .sit div :last-child{white-space:nowrap}
 .dran .gb .tief::after,.dran .gb .ka::after{display:none}.pa p,.pa b,.pa small{text-wrap:pretty}
+.pa .mu{background:#2c1f0ef2;border-color:#9a763a;bottom:-34px}
