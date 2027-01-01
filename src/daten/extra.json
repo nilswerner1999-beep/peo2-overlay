@@ -1,0 +1,1081 @@
+{
+"tafel": {
+"MapMonsterEffectiveness": {
+"a": "P",
+"de": "Monster haben (10-15)% erhöhte Schlagkraft",
+"k": [
+"monster haben #% erhöhte schlagkraft",
+"monsters have #% increased effectiveness"
+],
+"max": 15.0
+},
+"MapDroppedItemRarityIncrease": {
+"a": "P",
+"de": "(8-12)% erhöhte Seltenheit gefundener Gegenstände in der Karte",
+"k": [
+"#% erhöhte seltenheit gefundener gegenstände in der karte",
+"#% increased rarity of items found in map"
+],
+"max": 12.0
+},
+"MapPackSizeIncrease": {
+"a": "P",
+"de": "(5-7)% erhöhte Gruppengröße in der Karte",
+"k": [
+"#% erhöhte gruppengröße in der karte",
+"#% increased pack size in map"
+],
+"max": 7.0
+},
+"MapMagicPackIncrease": {
+"a": "P",
+"de": "Karte hat (30-40)% erhöhte magische Monster",
+"k": [
+"karte hat #% erhöhte magische monster",
+"map has #% increased magic monsters"
+],
+"max": 40.0
+},
+"MapRarePackIncrease": {
+"a": "P",
+"de": "Karte hat (25-35)% erhöhte Anzahl seltener Monster",
+"k": [
+"karte hat #% erhöhte anzahl seltener monster",
+"map has #% increased number of rare monsters"
+],
+"max": 35.0
+},
+"MapMonsterRarityIncrease": {
+"a": "P",
+"de": "Karte hat (15-20)% erhöhte Monsterseltenheit",
+"k": [
+"karte hat #% erhöhte monsterseltenheit",
+"map has #% increased monster rarity"
+],
+"max": 20.0
+},
+"MapDroppedGoldIncrease": {
+"a": "P",
+"de": "(25-35)% erhöhtes gefundenes Gold in der Karte",
+"k": [
+"#% erhöhtes gefundenes gold in der karte",
+"#% increased gold found in map"
+],
+"max": 35.0
+},
+"MapExperienceGainIncrease": {
+"a": "P",
+"de": "(12-18)% erhöhter Erfahrungsgewinn in der Karte",
+"k": [
+"#% erhöhter erfahrungsgewinn in der karte",
+"#% increased experience gain in map"
+],
+"max": 18.0
+},
+"MapAdditionalChests": {
+"a": "P",
+"de": "Karte enthält (2-3) zusätzliche seltene Truhen",
+"k": [
+"karte enthält # zusätzliche seltene truhen",
+"map contains # additional rare chests"
+],
+"max": 3.0
+},
+"MapDroppedMapsIncrease": {
+"a": "S",
+"de": "(30-40)% erhöhte Menge gefundener Wegsteine in der Karte",
+"k": [
+"#% erhöhte menge gefundener wegsteine in der karte",
+"#% increased quantity of waystones found in map"
+],
+"max": 40.0
+},
+"MapRareMonstersAdditionalModifier": {
+"a": "S",
+"de": "Seltene Monster in der Karte haben (50-80)% übertreffende Chance, einen zusätzlichen Modifikator zu haben",
+"k": [
+"rare monsters in map have a #% surpassing chance to have an additional modifier",
+"seltene monster in der karte haben #% übertreffende chance, einen zusätzlichen modifikator zu haben"
+],
+"max": 80.0
+},
+"MapAdditionalShrine": {
+"a": "S",
+"de": "Karte hat (70-100)% erhöhte Chance, Schreine zu enthalten",
+"k": [
+"karte enthält einen zusätzlichen schrein",
+"karte hat #% erhöhte chance, schreine zu enthalten",
+"map contains an additional shrine",
+"map has #% increased chance to contain shrines"
+],
+"max": 100.0
+},
+"MapAdditionalStrongbox": {
+"a": "S",
+"de": "Karte hat (70-100)% erhöhte Chance, Tresore zu enthalten",
+"k": [
+"karte enthält einen zusätzlichen tresor",
+"karte hat #% erhöhte chance, tresore zu enthalten",
+"map contains an additional strongbox",
+"map has #% increased chance to contain strongboxes"
+],
+"max": 100.0
+},
+"MapAdditionalEssence": {
+"a": "S",
+"de": "Karte hat (70-100)% erhöhte Chance, Essenzen zu enthalten",
+"k": [
+"karte enthält eine zusätzliche essenz",
+"karte hat #% erhöhte chance, essenzen zu enthalten",
+"map contains an additional essence",
+"map has #% increased chance to contain essences"
+],
+"max": 100.0
+},
+"MapAdditionalSpirit": {
+"a": "S",
+"de": "Karte hat (70-100)% erhöhte Chance, Azmeri-Geister zu enthalten",
+"k": [
+"karte hat #% erhöhte chance, azmeri-geister zu enthalten",
+"map has #% increased chance to contain azmeri spirits"
+],
+"max": 100.0
+},
+"MapAdditionalAzmeriWisp": {
+"a": "P",
+"de": "Karte enthält 1 zusätzlichen Azmeri-Geist",
+"k": [
+"karte enthält # zusätzlichen azmeri-geist",
+"map contains # additional azmeri spirit"
+],
+"max": 1.0
+},
+"MapAdditionalExile": {
+"a": "S",
+"de": "Karte hat (70-100)% erhöhte Chance, Abtrünnige Verbannte zu enthalten",
+"k": [
+"karte hat #% erhöhte chance, abtrünnige verbannte zu enthalten",
+"karte ist von # zusätzlichen abtrünnigen verbannten besiedelt",
+"map has #% increased chance to contain rogue exiles",
+"map is inhabited by # additional rogue exile"
+],
+"max": 100.0
+},
+"MapAdditionalStoneCircle": {
+"a": "P",
+"de": "Karte enthält einen zusätzlichen Beschwörungskreis",
+"k": [
+"karte enthält einen zusätzlichen beschwörungskreis",
+"karte hat #% erhöhte chance, einen beschwörungskreis zu enthalten",
+"map contains an additional summoning circle",
+"map has #% increased chance to contain a summoning circle"
+],
+"max": 100.0
+},
+"MapAdditionalModifier": {
+"a": "S",
+"de": "Karte verfügt über 1 zufälligen zusätzlichen Modifikator",
+"k": [
+"karte verfügt über # zufälligen zusätzlichen modifikator",
+"map has # additional random modifier"
+],
+"max": 1.0
+},
+"MapAdditionalUniqueMonsterModifier": {
+"a": "S",
+"de": "Einzigartige Monster haben 1 zusätzlichen Modifikator",
+"k": [
+"einzigartige monster haben # zusätzlichen modifikator",
+"unique monsters have # additional rare modifier"
+],
+"max": 1.0
+},
+"BreachHivebloodQuantity": {
+"a": "S",
+"de": "(30-60)% erhöhte Menge gefundenen Schwarmbluts in der Karte",
+"k": [
+"#% erhöhte menge gefundenen schwarmbluts in der karte",
+"#% increased quantity of hiveblood found in map"
+],
+"max": 60.0
+},
+"BreachWombgiftQuantity": {
+"a": "S",
+"de": "(30-60)% erhöhte Menge gefundener Fruchtkeime in der Karte",
+"k": [
+"#% erhöhte menge gefundener fruchtkeime in der karte",
+"#% increased quantity of wombgifts found in map"
+],
+"max": 60.0
+},
+"BreachWombgiftLevelChance": {
+"a": "S",
+"de": "Fruchtkeime in Karte haben (10-30)% Chance, eine Stufe höher fallen gelassen zu werden",
+"k": [
+"fruchtkeime in karte haben #% chance, eine stufe höher fallen gelassen zu werden",
+"wombgifts have #% chance to drop one level higher in map"
+],
+"max": 30.0
+},
+"BreachBossChance": {
+"a": "S",
+"de": "Instabile Risse in der Karte haben (20-50)% erhöhte Chance, Vruun, Marschall von Xesht zu enthalten",
+"k": [
+"instabile risse in der karte haben #% erhöhte chance, vruun, marschall von xesht zu enthalten",
+"unstable breaches in map have #% increased chance to contain vruun, marshal of xesht"
+],
+"max": 50.0
+},
+"BreachAdditionalRares": {
+"a": "S",
+"de": "Instabile Risse in Karten erzeugen (1-2) zusätzliche seltene Monster, wenn sie stabilisiert werden",
+"k": [
+"instabile risse in karten erzeugen # zusätzliche seltene monster, wenn sie stabilisiert werden",
+"unstable breaches in map spawn # additional rare monsters when stabilised"
+],
+"max": 2.0
+},
+"BreachRareMonsterPotency": {
+"a": "S",
+"de": "(5-20)% erhöhte Schlagkraft von seltenen Riss-Monstern in Karten",
+"k": [
+"#% erhöhte schlagkraft von seltenen riss-monstern in karten",
+"#% increased effectiveness of rare breach monsters in map"
+],
+"max": 20.0
+},
+"BreachMonsterQuantity": {
+"a": "S",
+"de": "Risse in der Karte haben (5-15)% erhöhte Gruppengröße",
+"k": [
+"breaches in map have #% increased pack size",
+"risse in der karte haben #% erhöhte gruppengröße"
+],
+"max": 15.0
+},
+"ExpeditionExplosionRadius": {
+"a": "S",
+"de": "(5-10)% vergrößerter Wirkungsbereich von Expedition-Sprengstoffen in der Karte",
+"k": [
+"#% increased expedition explosive area of effect in map",
+"#% vergrößerter wirkungsbereich von expedition-sprengstoffen in der karte"
+],
+"max": 10.0
+},
+"ExpeditionExplosionPlacement": {
+"a": "S",
+"de": "(10-20)% erhöhte Expedition-Sprengstoff-Platzierungsreichweite in der Karte",
+"k": [
+"#% erhöhte expedition-sprengstoff-platzierungsreichweite in der karte",
+"#% increased expedition explosive placement range in map"
+],
+"max": 20.0
+},
+"ExpeditionLogbookIncrease": {
+"a": "S",
+"de": "(15-25)% erhöhte Menge fallen gelassener Expedition-Logbücher von Runenmonstern in der Karte",
+"k": [
+"#% erhöhte menge fallen gelassener expedition-logbücher von runenmonstern in der karte",
+"#% increased quantity of expedition logbooks dropped by runic monsters in map"
+],
+"max": 25.0
+},
+"ExpeditionRareMonsters": {
+"a": "S",
+"de": "(25-35)% erhöhte Anzahl seltener Expeditions-Monster in der Karte",
+"k": [
+"#% erhöhte anzahl seltener expeditions-monster in der karte",
+"#% increased number of rare expedition monsters in map"
+],
+"max": 35.0
+},
+"ExpeditionRunicMonsters": {
+"a": "S",
+"de": "Karte enthält (15-25)% erhöhte Anzahl von Markierungen für Runenmonster",
+"k": [
+"karte enthält #% erhöhte anzahl von markierungen für runenmonster",
+"map contains #% increased number of runic monster markers"
+],
+"max": 25.0
+},
+"ExpeditionIncreasedVerisium": {
+"a": "S",
+"de": "Monster von Verisium-Relikten lassen (15-25)% erhöhtes Verisium fallen",
+"k": [
+"monster von verisium-relikten lassen #% erhöhtes verisium fallen",
+"monsters from verisium remnants drop #% increased verisium"
+],
+"max": 25.0
+},
+"ExpeditionUnearthedRares": {
+"a": "S",
+"de": "Die ersten (1-2) freigelegten Runenmonster in der Karte werden seltene Monster sein",
+"k": [
+"die ersten # freigelegten runenmonster in der karte werden seltene monster sein",
+"the first # unearthed runic monsters will be rare monsters in map"
+],
+"max": 2.0
+},
+"ExpeditionAdditionalSentinels": {
+"a": "S",
+"de": "Expeditionen in der Karte enthalten (1-2) zusätzliche Verisium-Wächter",
+"k": [
+"expeditionen in der karte enthalten # zusätzliche verisium-wächter",
+"expeditions contain # additional verisium sentries in map"
+],
+"max": 2.0
+},
+"ExpeditionIncreasedMonsterRarity": {
+"a": "S",
+"de": "(15-25)% erhöhte Monsterseltenheit bei Expeditionen in der Karte",
+"k": [
+"#% erhöhte monsterseltenheit bei expeditionen in der karte",
+"#% increased expedition monster rarity in map"
+],
+"max": 25.0
+},
+"ExpeditionFrozenBosses": {
+"a": "S",
+"de": "Expeditionen in der Karte enthalten 1 zusätzlichen Boss, der in Eis eingeschlossen ist",
+"k": [
+"expeditionen in der karte enthalten # zusätzlichen boss, der in eis eingeschlossen ist",
+"expeditions contain # additional boss encased in ice in map"
+],
+"max": 1.0
+},
+"ExpeditionBuriedStrongboxes": {
+"a": "S",
+"de": "Expeditionen in der Karte enthalten (1-2) vergrabene Tresore",
+"k": [
+"expeditionen in der karte enthalten # vergrabene tresore",
+"expeditions contain # buried strongboxes in map"
+],
+"max": 2.0
+},
+"ExpeditionVaalRemnants": {
+"a": "S",
+"de": "Expeditionen in der Karte enthalten (1-2) Vaal-Relikte",
+"k": [
+"expeditionen in der karte enthalten # vaal-relikte",
+"expeditions contain # vaal relics in map"
+],
+"max": 2.0
+},
+"ExpeditionChanceForVerisiumRemnant": {
+"a": "S",
+"de": "Expeditionen in der Karte haben +(30-40)% übertreffende Chance, ein zusätzliches Verisium-Relikt zu enthalten",
+"k": [
+"expeditionen in der karte haben #% übertreffende chance, ein zusätzliches verisium-relikt zu enthalten",
+"expeditions have #% surpassing chance to contain an additional verisium remnant"
+],
+"max": 40.0
+},
+"ExpeditionChanceForTwinnedElites": {
+"a": "S",
+"de": "Expeditionen in der Karte haben +(30-40)% übertreffende Chance, Runenmonster zu duplizieren",
+"k": [
+"expeditionen in der karte haben #% übertreffende chance, runenmonster zu duplizieren",
+"expeditions have #% surpassing chance to duplicate runic monsters in map"
+],
+"max": 40.0
+},
+"Expedition2RunicModPassoverChance": {
+"a": "S",
+"de": "Verisium-Relikte in der Karte haben +(25-35)% Chance, einen zusätzlichen Runen-Modifikator hinzuzufügen",
+"k": [
+"verisium remnants have #% chance to add an additional runic modifier in map",
+"verisium-relikte in der karte haben #% chance, einen zusätzlichen runen-modifikator hinzuzufügen"
+],
+"max": 35.0
+},
+"DeliriumMonsterSplinterIncrease": {
+"a": "S",
+"de": "(15-30)% erhöhte Stapelgröße gefundener Simulacrum-Splitter in der Karte",
+"k": [
+"#% erhöhte stapelgröße gefundener simulacrum-splitter in der karte",
+"#% increased stack size of simulacrum splinters found in map"
+],
+"max": 30.0
+},
+"DeliriumFogDissipationDelay": {
+"a": "S",
+"de": "Delirium-Nebel in der Karte hält (6-12) zusätzliche Sekunden an, bevor er sich auflöst",
+"k": [
+"delirium fog in map lasts # additional seconds before dissipating",
+"delirium-nebel in der karte hält # zusätzliche sekunden an, bevor er sich auflöst"
+],
+"max": 12.0
+},
+"DeliriumFogPersistence": {
+"a": "S",
+"de": "Delirium-Nebel in der Karte löst sich (30-20)% langsamer auf",
+"k": [
+"delirium fog in map dissipates #% slower",
+"delirium-nebel in der karte löst sich #% langsamer auf"
+],
+"max": 30.0
+},
+"DeliriumDifficultyIncrease": {
+"a": "S",
+"de": "Delirium-Nebel in der Karte wendet auf Spieler (15-30)% erhöhte Deliriösität an",
+"k": [
+"delirium fog in map applies #% increased deliriousness to players",
+"delirium-nebel in der karte wendet auf spieler #% erhöhte deliriösität an"
+],
+"max": 30.0
+},
+"DeliriumPackSizeIncrease": {
+"a": "S",
+"de": "Delirium-Monster in der Karte haben (15-30)% erhöhte Gruppengröße",
+"k": [
+"delirium monsters in map have #% increased pack size",
+"delirium-monster in der karte haben #% erhöhte gruppengröße"
+],
+"max": 30.0
+},
+"DeliriumDoodadsIncrease": {
+"a": "S",
+"de": "Delirium-Nebel in der Karte beschwört (15-30)% erhöhte zerbrechende Spiegel",
+"k": [
+"delirium fog in map spawns #% increased fracturing mirrors",
+"delirium-nebel in der karte beschwört #% erhöhte zerbrechende spiegel"
+],
+"max": 30.0
+},
+"DeliriumRareMonsterPause": {
+"a": "S",
+"de": "Das Töten von seltenen Monstern in der Karte pausiert den Timer des Deliriumspiegels für (3-5) Sekunden",
+"k": [
+"das töten von seltenen monstern in der karte pausiert den timer des deliriumspiegels für # sekunden",
+"slaying rare monsters in map pauses the delirium mirror timer for # seconds"
+],
+"max": 5.0
+},
+"DeliriumBossChance": {
+"a": "S",
+"de": "Delirium-Begegnungen in der Karte beschwören mit (15-30)% größerer Wahrscheinlichkeit einzigartige Bosse",
+"k": [
+"delirium encounters in map are #% more likely to spawn unique bosses",
+"delirium-begegnungen in der karte beschwören mit #% größerer wahrscheinlichkeit einzigartige bosse"
+],
+"max": 30.0
+},
+"DeliriumAdditionalShardsChance": {
+"a": "S",
+"de": "Delirium-Nebel in Karte beschwört (12-26)% erhöhte Spiegel-Splitter",
+"k": [
+"delirium fog in map spawns #% increased mirror shards",
+"delirium-nebel in karte beschwört #% erhöhte spiegel-splitter"
+],
+"max": 26.0
+},
+"RitualTributeIncrease": {
+"a": "S",
+"de": "Bei Ritual-Altären geopferte Monster in der Karte gewähren (18-30)% erhöhten Tribut",
+"k": [
+"bei ritual-altären geopferte monster in der karte gewähren #% erhöhten tribut",
+"monsters sacrificed at ritual altars in map grant #% increased tribute"
+],
+"max": 30.0
+},
+"RitualRerollCostIncrease": {
+"a": "S",
+"de": "Das Würfeln von Gaben bei Ritual-Altären in der Karte kostet (30-20)% verringerten Tribut",
+"k": [
+"das würfeln von gaben bei ritual-altären in der karte kostet #% verringerten tribut",
+"rerolling favours at ritual altars in map costs #% reduced tribute"
+],
+"max": 30.0
+},
+"RitualDeferCostIncrease": {
+"a": "S",
+"de": "Das Aufbewahren von Gaben in Ritual-Altären in der Karte kostet (30-20)% verringerten Tribut",
+"k": [
+"das aufbewahren von gaben in ritual-altären in der karte kostet #% verringerten tribut",
+"deferring favours at ritual altars in map costs #% reduced tribute"
+],
+"max": 30.0
+},
+"RitualDeferSpeed": {
+"a": "S",
+"de": "Aufbewahrte Gaben in Ritual-Altären in der Karte erscheinen (25-40)% früher wieder",
+"k": [
+"aufbewahrte gaben in ritual-altären in der karte erscheinen #% früher wieder",
+"favours deferred at ritual altars in map reappear #% sooner"
+],
+"max": 40.0
+},
+"RitualAdditionalReroll": {
+"a": "S",
+"de": "Gaben von Ritual-Altäre in der Karte können (1-3) zusätzliche Male gewürfelt werden",
+"k": [
+"gaben von ritual-altäre in der karte können # zusätzliche male gewürfelt werden",
+"ritual altars in map allow rerolling favours # additional times"
+],
+"max": 3.0
+},
+"RitualChanceForNoCost": {
+"a": "S",
+"de": "Neu gewürfelte Gaben in Ritual-Altären in der Karte haben (3-6)% Chance, kein Tribut zu kosten",
+"k": [
+"favours rerolled at ritual altars in map have #% chance to cost no tribute",
+"neu gewürfelte gaben in ritual-altären in der karte haben #% chance, kein tribut zu kosten"
+],
+"max": 6.0
+},
+"RitualRareMonsters": {
+"a": "S",
+"de": "Wiederbelebte Monster von Ritual-Altären in der Karte haben (35-70)% erhöhte Chance, magisch zu sein",
+"k": [
+"revived monsters from ritual altars in map have #% increased chance to be magic",
+"wiederbelebte monster von ritual-altären in der karte haben #% erhöhte chance, magisch zu sein"
+],
+"max": 70.0
+},
+"RitualMagicMonsters": {
+"a": "S",
+"de": "Wiederbelebte Monster von Ritual-Altären in der Karte haben (25-40)% erhöhte Chance, selten zu sein",
+"k": [
+"revived monsters from ritual altars in map have #% increased chance to be rare",
+"wiederbelebte monster von ritual-altären in der karte haben #% erhöhte chance, selten zu sein"
+],
+"max": 40.0
+},
+"RitualOmenChance": {
+"a": "S",
+"de": "Ritualgaben in der Karte haben (35-70)% erhöhte Chance, Omen zu sein",
+"k": [
+"ritual favours in map have #% increased chance to be omens",
+"ritualgaben in der karte haben #% erhöhte chance, omen zu sein"
+],
+"max": 70.0
+},
+"MapBossAdditionalStrongbox": {
+"a": "S",
+"de": "Karte enthält (1-2) zusätzliche Tresore",
+"k": [
+"karte enthält # zusätzliche tresore",
+"map contains # additional strongboxes"
+],
+"max": 2.0
+},
+"MapBossAdditionalShrine": {
+"a": "S",
+"de": "Karte enthält (1-2) zusätzliche Schreine",
+"k": [
+"karte enthält # zusätzliche schreine",
+"map contains # additional shrines"
+],
+"max": 2.0
+},
+"MapBossAdditionalEssence": {
+"a": "S",
+"de": "Karte enthält (1-2) zusätzliche Essenzen",
+"k": [
+"karte enthält # zusätzliche essenzen",
+"map contains # additional essences"
+],
+"max": 2.0
+},
+"MapBossAdditionalSpirit": {
+"a": "S",
+"de": "Karte enthält (1-2) zusätzliche Azmeri-Geister",
+"k": [
+"karte enthält # zusätzliche azmeri-geister",
+"map contains # additional azmeri spirits"
+],
+"max": 2.0
+},
+"MapBossWaystoneChance": {
+"a": "S",
+"de": "(18-30)% erhöhte Menge fallen gelassener Wegsteine von Kartenbossen",
+"k": [
+"#% erhöhte menge fallen gelassener wegsteine von kartenbossen",
+"#% increased quantity of waystones dropped by map bosses"
+],
+"max": 30.0
+},
+"MapBossExperience": {
+"a": "S",
+"de": "Kartenbosse gewähren (40-80)% erhöhte Erfahrung",
+"k": [
+"kartenbosse gewähren #% erhöhte erfahrung",
+"map bosses grant #% increased experience"
+],
+"max": 80.0
+},
+"MapBossRarity": {
+"a": "S",
+"de": "(35-60)% erhöhte Seltenheit fallen gelassener Gegenstände von Kartenbossen",
+"k": [
+"#% erhöhte seltenheit fallen gelassener gegenstände von kartenbossen",
+"#% increased rarity of items dropped by map bosses"
+],
+"max": 60.0
+},
+"MapBossQuantity": {
+"a": "S",
+"de": "(13-20)% erhöhte Menge fallen gelassener Gegenstände von Kartenbossen",
+"k": [
+"#% erhöhte menge fallen gelassener gegenstände von kartenbossen",
+"#% increased quantity of items dropped by map bosses"
+],
+"max": 20.0
+},
+"AbyssMonsterIncrease": {
+"a": "S",
+"de": "Abgründe in der Karte beschwören (20-30)% erhöhte Monster",
+"k": [
+"abgründe in der karte beschwören #% erhöhte monster",
+"abysses in map spawn #% increased monsters"
+],
+"max": 30.0
+},
+"AbyssRareMonsterIncrease": {
+"a": "S",
+"de": "(2-3) zusätzliche seltene Monster werden von Abgründen in der Karte beschworen",
+"k": [
+"# additional rare monsters are spawned from abysses in map",
+"# zusätzliche seltene monster werden von abgründen in der karte beschworen"
+],
+"max": 3.0
+},
+"AbyssEnhancedMonstersPerChasm": {
+"a": "S",
+"de": "Abgrund-Monster in der Karte haben erhöhte Schwierigkeit und Belohnungen für jede geschlossene Grube",
+"k": [
+"abgrund-monster haben #% erhöhte schlagkraft für jede geschlossene grube, bis zu #%",
+"abgrund-monster in der karte haben erhöhte schwierigkeit und belohnungen für jede geschlossene grube",
+"abyssal monsters have #% increased effectiveness for each closed pit, up to #%",
+"abyssal monsters in map have increased difficulty and reward for each closed pit"
+],
+"max": 100.0
+},
+"AbyssDepthsChance": {
+"a": "S",
+"de": "Abgründe in der Karte haben (10-20)% erhöhte Chance, in Abgründige Tiefen zu führen",
+"k": [
+"abgründe in der karte haben #% erhöhte chance, in abgründige tiefen zu führen",
+"abysses in map have #% increased chance to lead to an abyssal depths"
+],
+"max": 20.0
+},
+"AbyssAdditionalChance": {
+"a": "S",
+"de": "Karte enthält einen zusätzlichen Abgrund",
+"k": [
+"karte enthält einen zusätzlichen abgrund",
+"map contains an additional abyss"
+]
+},
+"AbyssIncreasedRewards": {
+"a": "S",
+"de": "Abgrund-Gruben in der Karte haben mit doppelter Wahrscheinlichkeit Belohnungen",
+"k": [
+"abgrund-gruben in der karte haben mit doppelter wahrscheinlichkeit belohnungen",
+"abyss pits in map are twice as likely to have rewards"
+]
+},
+"Abyss4AdditionalChance": {
+"a": "S",
+"de": "Karte hat (20-40)% Chance, vier zusätzliche Abgründe zu enthalten",
+"k": [
+"karte hat #% chance, vier zusätzliche abgründe zu enthalten",
+"map has #% chance to contain four additional abysses"
+],
+"max": 40.0
+},
+"AbyssExtraModifiers": {
+"a": "S",
+"de": "(20-30)% erhöhte Chance, dass Abgrund-Monster in der Karte Abgrund-Modifikatoren haben",
+"k": [
+"#% erhöhte chance, dass abgrund-monster in der karte abgrund-modifikatoren haben",
+"#% increased chance for abyssal monsters in map to have abyssal modifiers"
+],
+"max": 30.0
+},
+"AbyssExtraTickets": {
+"a": "S",
+"de": "(20-30)% erhöhte Chance auf entweihte Währung aus Abgründen in der Karte",
+"k": [
+"#% erhöhte chance auf entweihte währung aus abgründen in der karte",
+"#% increased chance for desecrated currency from abysses in map"
+],
+"max": 30.0
+},
+"IncursionPackSize": {
+"a": "S",
+"de": "(10-30)% erhöhte Gruppengröße von Monstern um Vaal-Leuchtfeuer in der Karte",
+"k": [
+"#% erhöhte gruppengröße von monstern um vaal-leuchtfeuer in der karte",
+"#% increased pack size for monsters around vaal beacons in map"
+],
+"max": 30.0
+},
+"IncursionExtraPacks": {
+"a": "S",
+"de": "1 extra Gruppe von Monstern um Vaal-Leuchtfeuer in der Karte",
+"k": [
+"# extra gruppe von monstern um vaal-leuchtfeuer in der karte",
+"# extra pack of monsters around vaal beacons in map",
+"#% chance auf eine extra gruppe von monstern um vaal-leuchtfeuer in der karte",
+"#% chance for an extra packs of monsters around vaal beacons in map"
+],
+"max": 60.0
+},
+"IncursionSecondaryEncounters": {
+"a": "S",
+"de": "(25-50)% erhöhte Chance, dass Vaal-Leuchtfeuer in der Karte zusätzliche Monster beschwören",
+"k": [
+"#% erhöhte chance, dass vaal-leuchtfeuer in der karte zusätzliche monster beschwören",
+"#% increased chance vaal beacons summon additional monsters in map"
+],
+"max": 50.0
+},
+"IncursionTokenChance": {
+"a": "S",
+"de": "(5-10)% Chance, einen zusätzlichen Kristall von Vaal-Leuchtfeuern in der Karte zu erhalten",
+"k": [
+"#% chance to gain an additional crystal from vaal beacons in map",
+"#% chance, einen zusätzlichen kristall von vaal-leuchtfeuern in der karte zu erhalten"
+],
+"max": 10.0
+},
+"IncursionBossChance": {
+"a": "S",
+"de": "(10-25)% Chance, der Karte ein einzigartiges Monster von Vaal-Leuchtfeuern hinzuzufügen",
+"k": [
+"#% chance to add a vaal beacon unique monster to the map",
+"#% chance, der karte ein einzigartiges monster von vaal-leuchtfeuern hinzuzufügen"
+],
+"max": 25.0
+},
+"IncursionRareChestChance": {
+"a": "S",
+"de": "(30-60)% erhöhte Chance, dass Vaal-Leuchtfeuer-Truhen in der Karte selten sind",
+"k": [
+"#% erhöhte chance, dass vaal-leuchtfeuer-truhen in der karte selten sind",
+"#% increased chance vaal beacon chests are rare in map"
+],
+"max": 60.0
+}
+},
+"relikt": {
+"SanctumMaximumLife": {
+"a": "P",
+"de": "(5-8)% erhöhtes maximales Leben",
+"k": [
+"#% erhöhtes maximales leben",
+"#% increased maximum life"
+],
+"max": 25.0
+},
+"SanctumMaximumHonour": {
+"a": "P",
+"de": "(9-12)% erhöhte maximale Ehre",
+"k": [
+"#% erhöhte maximale ehre",
+"#% increased maximum honour"
+],
+"max": 45.0
+},
+"SanctumResolveRecovery": {
+"a": "P",
+"de": "(16-20)% erhöhte wiederhergestellte Ehre",
+"k": [
+"#% erhöhte wiederhergestellte ehre",
+"#% increased honour restored"
+],
+"max": 45.0
+},
+"SanctumMonstersDoubleGoldChance": {
+"a": "S",
+"de": "Monster haben (5-6)% Chance, doppeltes Heiliges Wasser fallen zu lassen",
+"k": [
+"monster haben #% chance, doppeltes heiliges wasser fallen zu lassen",
+"monsters have #% chance to drop double sacred water"
+],
+"max": 15.0
+},
+"SanctumFountainDoubleGoldChance": {
+"a": "S",
+"de": "Brunnen haben (5-6)% Chance, doppeltes Heiliges Wasser zu gewähren",
+"k": [
+"brunnen haben #% chance, doppeltes heiliges wasser zu gewähren",
+"fountains have #% chance to grant double sacred water"
+],
+"max": 15.0
+},
+"SanctumMerchantReducedCosts": {
+"a": "S",
+"de": "(7-6)% verringerte Händler-Preise",
+"k": [
+"#% reduced merchant prices",
+"#% verringerte händler-preise"
+],
+"max": 10.0
+},
+"SanctumMaximumResolveOnBossKill": {
+"a": "S",
+"de": "Stellt beim Töten eines Bosses (40-59) Ehre wieder her",
+"k": [
+"restore # honour on killing a boss",
+"stellt beim töten eines bosses # ehre wieder her"
+],
+"max": 150.0
+},
+"SanctumMaximumResolveOnFountainUse": {
+"a": "S",
+"de": "Stellt beim Verehren eines Maraketh-Schreins (25-35) Ehre wieder her",
+"k": [
+"restore # honour on venerating a maraketh shrine",
+"stellt beim verehren eines maraketh-schreins # ehre wieder her"
+],
+"max": 75.0
+},
+"SanctumStartingGold": {
+"a": "P",
+"de": "Erhaltet (30-39) Heiliges Wasser am Anfang der Prüfung",
+"k": [
+"erhaltet # heiliges wasser am anfang der prüfung",
+"gain # sacred water at the start of the trial"
+],
+"max": 59.0
+},
+"SanctumGoldOnRoomCompletion": {
+"a": "S",
+"de": "Erhaltet (11-15) Heiliges Wasser beim Abschluss eines Raums",
+"k": [
+"erhaltet # heiliges wasser beim abschluss eines raums",
+"gain # sacred water when you complete a room"
+],
+"max": 30.0
+},
+"SanctumResolveOnRoomComplete": {
+"a": "S",
+"de": "Stellt beim Abschluss eines Raums (10-14) Ehre wieder her",
+"k": [
+"restore # honour on room completion",
+"stellt beim abschluss eines raums # ehre wieder her"
+],
+"max": 30.0
+},
+"SanctumRevealExtraRoomEachFloor": {
+"a": "S",
+"de": "Auf der Prüfungs-Karte ist ein zusätzlicher Raum aufgedeckt",
+"k": [
+"# additional rooms are revealed on the trial map",
+"an additional room is revealed on the trial map",
+"auf der prüfungs-karte ist ein zusätzlicher raum aufgedeckt",
+"auf der prüfungs-karte sind # zusätzliche räume aufgedeckt"
+],
+"max": 4.0
+},
+"SanctumAvoidAfflictionChance": {
+"a": "S",
+"de": "(6-7)% Chance, den Erhalt einer Bürde zu vermeiden",
+"k": [
+"#% chance to avoid gaining an affliction",
+"#% chance, den erhalt einer bürde zu vermeiden"
+],
+"max": 15.0
+},
+"SanctumMonstersIncreasedDamageTaken": {
+"a": "P",
+"de": "Monster erleiden (11-15)% erhöhten Schaden",
+"k": [
+"monster erleiden #% erhöhten schaden",
+"monsters take #% increased damage"
+],
+"max": 30.0
+},
+"SanctumGuardsIncreasedDamageTaken": {
+"a": "P",
+"de": "Seltene Monster erleiden (11-15)% erhöhten Schaden",
+"k": [
+"rare monsters take #% increased damage",
+"seltene monster erleiden #% erhöhten schaden"
+],
+"max": 30.0
+},
+"SanctumBossIncreasedDamageTaken": {
+"a": "P",
+"de": "Bosse erleiden (11-15)% erhöhten Schaden",
+"k": [
+"bosse erleiden #% erhöhten schaden",
+"bosses take #% increased damage"
+],
+"max": 30.0
+},
+"SanctumMerchantExtraOptions": {
+"a": "P",
+"de": "Der Händler hat eine zusätzliche Auswahl",
+"k": [
+"der händler hat eine zusätzliche auswahl",
+"the merchant has an additional choice"
+]
+},
+"SanctumMonstersReducedDamage": {
+"a": "P",
+"de": "Monster verursachen 6% verringerten Schaden",
+"k": [
+"monster verursachen #% verringerten schaden",
+"monsters deal #% reduced damage"
+],
+"max": 12.0
+},
+"SanctumGuardsReducedDamage": {
+"a": "P",
+"de": "Seltene Monster verursachen 5% verringerten Schaden",
+"k": [
+"rare monsters deal #% reduced damage",
+"seltene monster verursachen #% verringerten schaden"
+],
+"max": 10.0
+},
+"SanctumBossReducedDamage": {
+"a": "P",
+"de": "Bosse verursachen 5% verringerten Schaden",
+"k": [
+"bosse verursachen #% verringerten schaden",
+"bosses deal #% reduced damage"
+],
+"max": 10.0
+},
+"SanctumRelicQuantity": {
+"a": "S",
+"de": "(6-10)% erhöhte Menge fallen gelassener Relikte von Monstern",
+"k": [
+"#% erhöhte menge fallen gelassener relikte von monstern",
+"#% increased quantity of relics dropped by monsters"
+],
+"max": 20.0
+},
+"SanctumDefences": {
+"a": "P",
+"de": "(20-29)% erhöhte Rüstung, Ausweichwert und Energieschild",
+"k": [
+"#% erhöhte rüstung, ausweichwert und energieschild",
+"#% increased armour, evasion and energy shield"
+],
+"max": 70.0
+},
+"SanctumTrapDamage": {
+"a": "P",
+"de": "Fallen verursachen (4-3)% verringerten Schaden",
+"k": [
+"fallen verursachen #% verringerten schaden",
+"traps deal #% reduced damage"
+],
+"max": 10.0
+},
+"SanctumMovementSpeed": {
+"a": "P",
+"de": "(3-4)% erhöhte Bewegungsgeschwindigkeit",
+"k": [
+"#% erhöhte bewegungsgeschwindigkeit",
+"#% increased movement speed"
+],
+"max": 10.0
+},
+"SanctumDodgeRollDistance": {
+"a": "S",
+"de": "+(0.3-0.4) Meter zur Ausweichrollen-Distanz",
+"k": [
+"# meter zur ausweichrollen-distanz",
+"# metres to dodge roll distance"
+],
+"max": 0.7
+},
+"SanctumSlowResistance": {
+"a": "S",
+"de": "(11-8)% verringerte verlangsamende Wirkung von Schwächungen auf Euch",
+"k": [
+"#% reduced slowing potency of debuffs on you",
+"#% verringerte verlangsamende wirkung von schwächungen auf euch"
+],
+"max": 20.0
+},
+"SanctumReducedCritDamage": {
+"a": "S",
+"de": "Treffer gegen Euch haben (12-15)% verringerten Bonus für kritische Treffer",
+"k": [
+"hits against you have #% reduced critical damage bonus",
+"treffer gegen euch haben #% verringerten bonus für kritische treffer"
+],
+"max": 25.0
+},
+"SanctumAdditionalKeyChance": {
+"a": "P",
+"de": "Wenn Ihr einen Schlüssel erhaltet, habt Ihr (7-9)% Chance, einen weiteren zu erhalten",
+"k": [
+"wenn ihr einen schlüssel erhaltet, habt ihr #% chance, einen weiteren zu erhalten",
+"when you gain a key #% chance to gain another"
+],
+"max": 16.0
+},
+"SanctumHonourOnGainKey": {
+"a": "S",
+"de": "Stellt beim Aufheben eines Schlüssels (25-35) Ehre wieder her",
+"k": [
+"restore # honour on picking up a key",
+"stellt beim aufheben eines schlüssels # ehre wieder her"
+],
+"max": 75.0
+},
+"SanctumMonsterSpeed": {
+"a": "P",
+"de": "Monster haben 4% verringerte Angriffs-, Zauber- und Bewegungsgeschwindigkeit",
+"k": [
+"monster haben #% verringerte angriffs-, zauber- und bewegungsgeschwindigkeit",
+"monsters have #% reduced attack, cast and movement speed"
+],
+"max": 7.0
+},
+"SanctumHonourResistance": {
+"a": "S",
+"de": "+(8-10)% zu Ehre-Widerstand",
+"k": [
+"#% to honour resistance",
+"#% zu ehre-widerstand"
+],
+"max": 40.0
+},
+"SanctumMaximumHonourResistance": {
+"a": "S",
+"de": "+(2-3)% zu maximalem Ehre-Widerstand",
+"k": [
+"#% to maximum honour resistance",
+"#% zu maximalem ehre-widerstand"
+],
+"max": 5.0
+},
+"SanctumKeyDropChance": {
+"a": "S",
+"de": "(6-10)% erhöhte Menge fallen gelassener Schlüssel von Monstern",
+"k": [
+"#% erhöhte menge fallen gelassener schlüssel von monstern",
+"#% increased quantity of keys dropped by monsters"
+],
+"max": 25.0
+},
+"SanctumChanceToPreventHonourDeath": {
+"a": "P",
+"de": "(5-8)% Chance, wenn Ihr sämtliche Ehre verlieren würdet, stattdessen 1 Ehre zu haben",
+"k": [
+"#% chance if you were to lose all your honour to have # honour instead",
+"#% chance, wenn ihr sämtliche ehre verlieren würdet, stattdessen # ehre zu haben"
+],
+"max": 12.0
+},
+"SanctumKeyUpgradeChance": {
+"a": "P",
+"de": "(3-4)% Chance, für jeden Eurer Schlüssel bei Raumabschluss aufgewertet zu werden",
+"k": [
+"#% chance for each of your keys to upgrade on completing a floor",
+"#% chance, für jeden eurer schlüssel bei raumabschluss aufgewertet zu werden"
+],
+"max": 9.0
+}
+}
+}

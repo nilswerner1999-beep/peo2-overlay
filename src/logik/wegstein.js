@@ -60,7 +60,9 @@ function pruefe(it,o){const {x}=o,t=stufeVon(it),r=/Magisch|Magic/.test(it.selte
  const offen=vor.filter(v=>!v.ok&&!v.weich&&!v.unklar).length,rot=sum+offen*2+(lebt===0&&(o.tode||0)>0?2:0);
  const farbe=rot>=7||schlecht.some(m=>m.s===3)&&offen?'rot':rot>=4||offen?'gelb':'gruen',u=it.unidentifiziert;
  const kopf=u?['gelb','Erst identifizieren','Dann siehst du, ob sie zu dir passt']:farbe==='rot'?['rot','Lieber nicht',schlecht[0]?schlecht[0].warum:'Dir fehlt dafür noch etwas']:farbe==='gelb'?['gelb','Geht, aber pass auf',schlecht[0]?schlecht[0].warum:offen?vor.find(v=>!v.ok).z:'']:['gruen','Passt zu dir',schlecht.length?`Nur ${schlecht.length===1?'eine Kleinigkeit':'Kleinigkeiten'} zu beachten`:n?'Kein Wert tut dir weh':'Noch ohne Werte, also leicht'];
- return{farbe:kopf[0],t:kopf[1],z:kopf[2],tier:t,n,r,lebt,l:schlecht,egal,lohn:Object.entries(LOHN).filter(([k])=>lohn[k]>0).map(([k,[nm]])=>({k,n:nm,p:lohn[k]})),vor,plan:plan(it,{...o,t,r,n,schlecht,offen,lebt}),tafeln:n>=6?3:r==='selten'?2:r==='magisch'?1:0}}
+ // Spielbarkeit in Prozent: eine Faustzahl aus Gefahr, fehlenden Voraussetzungen und Wiederbelebungen, kein Spielwert
+ const spiel=u?null:Math.max(5,Math.min(100,100-schlecht.reduce((a,m)=>a+[0,5,13,24][m.s],0)-vor.filter(v=>!v.ok&&!v.unklar).reduce((a,v)=>a+(v.weich?4:v.hart?16:12),0)-(lebt===0?8:0)));
+ return{spiel,farbe:kopf[0],t:kopf[1],z:kopf[2],tier:t,n,r,lebt,l:schlecht,egal,lohn:Object.entries(LOHN).filter(([k])=>lohn[k]>0).map(([k,[nm]])=>({k,n:nm,p:lohn[k]})),vor,plan:plan(it,{...o,t,r,n,schlecht,offen,lebt}),tafeln:n>=6?3:r==='selten'?2:r==='magisch'?1:0}}
 // Der guenstigste Weg zu mehr Beute. Genau ein Schritt ist „jetzt“
 function plan(it,{ex,da={},name,t,r,n,schlecht,offen=0,tode=0,x}){const P=[],mat=id=>({id,n:name(id),ex:ex(id),hast:da[id]||0}),add=(k,ti,z,ids=[],jetzt=false)=>P.push({k,t:ti,z,mats:ids.map(mat),jetzt}),pr=id=>{const v=ex(id);return v===null||v===undefined?0:v};
  if(it.verderbt)return[{k:'spiel',t:'Einfach spielen',z:'Der Stein ist verderbt, daran lässt sich nichts mehr ändern.',mats:[],jetzt:true},tafel(t,r,n)].filter(Boolean);

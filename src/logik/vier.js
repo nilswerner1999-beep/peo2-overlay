@@ -1,5 +1,6 @@
 // Alles, was mit 4.0 dazukam: Studio, Vermoegen, Erfolge, Boss-Buch, Bilanz, Puppe, Vergleich. Wird in den Dienst eingehaengt
 const SHOW=require('./show'),VM=require('./vermoegen'),ER=require('./erfolge'),TO=require('./tode'),VG=require('./vergleich');
+const EX0=require('./extra');
 const U=require('./urteil'),{W,SLOTS,SLOTNAME,RES}=require('./werte'),{lies}=require('./item'),ST=require('./stufen'),SK=require('./skills'),HE=require('./heute'),SI=require('./sitzung'),Auf=require('./aufwerten');
 const LT=require('./leiter'),BC=require('./buildcheck');
 const ampel=q=>q>=80?'gruen':q>=55?'gelb':'rot';
@@ -100,6 +101,14 @@ module.exports=({S,char,spieler,sichern,daten,ex,kurse,sitz,A,name,GM,BU,zufall=
   // Wie viel haelst du aus? Gelesen neben der Lebenskugel, sonst geschaetzt aus Stufe, Staerke und Ausruestung
   haut:()=>{const c=spieler(),v=char().vital;if(v&&v.stufe>=c.stufe-4&&v.leben>100)return{n:v.leben+(v.schild||0),sicher:true};const s=U.summe(c.ausruestung);if(!Object.keys(s).length)return{n:0,sicher:false};return{n:Math.round((28+12*c.stufe+2*(c.attribute?.staerke||0)+(s.leben||0))*(1+(s.lebenProz||0)/100)*1.25+(s.schild||0)),sicher:false}},
   vitalMerken:v=>{if(!(v?.leben>50&&v.leben<60000))return false;const c=char(),a=c.vital;if(a&&a.leben===v.leben&&a.schild===v.schild&&a.stufe===c.stufe)return false;c.vital={leben:v.leben,schild:v.schild||0,stufe:c.stufe,zeit:Date.now()};sichern();return true},
+  // Dafuer und Dagegen: gleiche Form fuer Wegsteine, Tafeln, Relikte und Juwelen
+  proKontra:(it,o)=>{if(o.karten){const k=o.karten;return{art:'karte',spiel:k.spiel,pro:[...k.lohn.map(x=>({t:`+${x.p} % ${x.n}`,z:'',stark:true})),...k.vor.filter(v=>v.ok).map(v=>({t:v.t,z:v.z}))],kontra:[...k.vor.filter(v=>!v.ok&&!v.unklar).map(v=>({t:`Fehlt: ${v.t}`,z:v.z,s:v.weich?1:2})),...k.l.map(x=>({t:x.t,z:x.warum,s:x.s}))].sort((a,b)=>b.s-a.s),plan:k.plan}}
+    const mat=id=>({id,n:name(id),ex:ex(id),hast:S().vorrat?.[id]?.n||0});if(EX0.istTafel(it)){const c=spieler(),f=fehlt(c),h=A.haut();return EX0.tafel(it,{en:require('../daten/texte.json').basen[it.basisRein||it.basis],mat,x:{schwach:['feuer','kaelte','blitz'].some(k=>f[k]>10)||h.n>0&&h.n<1600||(sitz.stand()?.tode||0)>=3}})}
+    if(EX0.istRelikt(it))return EX0.relikt(it,{});
+    if(it.art==='Jewel'&&o.ich&&(o.ich.besser?.length||o.ich.schlechter?.length))return{art:'juwel',pro:o.ich.besser.map(x=>({t:x.t,z:'Passt zu deinem Charakter'})),kontra:o.ich.schlechter.map(x=>({t:x.t.replace(/ \(nützt dir kaum\)$/,''),z:'Nützt dir kaum',s:1})),plan:[]};return null},
+  // Zuletzt angesehener Wegstein: Beim Betreten der Karte erinnert das Overlay an das, was wehtut
+  steinMerken:k=>{S().stein={tier:k.tier,zeit:Date.now(),spiel:k.spiel,l:k.l.filter(x=>x.s>1).slice(0,2).map(x=>x.t)};sichern()},
+  steinFuer:stufe=>{const x=S().stein;if(!x||Date.now()-x.zeit>12e5||Math.abs(stufe-64-x.tier)>1)return null;S().stein=null;sichern();return x},
   kartenCheck:it=>{const c=spieler(),s=U.summe(c.ausruestung),b=U.bedarf(c),h=A.haut(),x={fehlt:fehlt(c),chaos:b.find(y=>y.k==='chaos')?.jetzt??0,haut:h.n,schutz:Object.entries({ruestung:s.ruestung||0,ausweichen:s.ausweichen||0,schild:s.schild||0}).sort((p,q)=>q[1]-p[1])[0][0],angriff:!['Zauber','Kreaturen'].includes(c.vorlage),element:A.element(),krit:(s.krit||0)+(s.kritSchaden||0)>=40,fluch:(c.skills||[]).some(k=>/Curse|Weakness|Vulnerab|Despair|Enfeeble|TemporalChains|Flammability|Hypothermia|Conductivity/.test(k||'')),stufe:c.stufe},r=WG.pruefe(it,{x,ex,da:Object.fromEntries(Object.entries(S().vorrat||{}).map(([k,v])=>[k,v.n])),name:id=>require('./werkstatt').name(id),tode:sitz.stand()?.tode||0,erf:HE.erfahrung(c.stufe)});r.hautSicher=h.sicher;return r},
   // ---- Craft-Jubel: dasselbe Teil nochmal geprueft und ein Wert ist jetzt auf der hoechsten Stufe
   craftTreffer:(it,o)=>{if(!it?.slot||!o?.stufen?.length)return null;const k=[it.slot,it.basis,it.ilvl].join('|'),t=Object.fromEntries(o.stufen.map(s=>[s.text.replace(/[\d.,]+/g,'#'),s.rang])),alt=craftAlt[k];craftAlt[k]={t,zeit:Date.now(),n:o.stufen.map(s=>s.text)};if(!alt||Date.now()-alt.zeit>18e5)return null;
