@@ -50,7 +50,7 @@ const dingArt=(id,fam)=>{id=String(id||'');if(DING[id])return DING[id];const sch
  if(/-rune(-|$)/.test(id)||fam==='rune'){const z=RUNE.find(([r])=>r.test(id));if(z)return[z[1],z[2]]}const g=id.match(/^uncut-(support|skill|spirit)-gem-(\d+)/);if(g)return[g[1]==='spirit'?'stern':'gemme',{support:['#5fa0ff','#27b4e8','#12b5a4','#2bb75a','#f2b705'][Math.min(4,g[2]-1)],skill:['#6a66f5','#9a5cf0','#d04fd8','#f0457e'][Math.min(3,Math.floor(g[2]/6))],spirit:'#e9c46a'}[g[1]]];
  return[{zutat:'flamme',rune:'gemme',gemme:'gemme',karte:'karte',keim:'baum'}[fam]||'muenze',BUNT[hash(id)%BUNT.length]]};
 const hell=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>165};
-const dingKachel=(id,fam)=>{const [i,f]=dingArt(id,fam);return`<span class="ka k-x"${id?` data-bild="${String(id).replace(/[^\p{L}\d~-]/gu,'')}"`:''} style="--k:${f}${hell(f)?';color:#101012':''}">${ikon(i)}</span>`};
+const dingKachel=(id,fam)=>{const [i,f]=dingArt(id,fam);return`<span class="ka bd k-x"${id?` data-bild="${String(id).replace(/[^\p{L}\d~-]/gu,'')}"`:''} style="--k:${f}${hell(f)?';color:#101012':''}">${ikon(i)}</span>`};
 const dunkler=(h,q=.62)=>'#'+[16,8,0].map(s=>Math.round((parseInt(h.slice(1),16)>>s&255)*q).toString(16).padStart(2,'0')).join('');
 
 // Echte Bilder aus dem Spiel, sobald sie auf dem PC liegen. Bis dahin und ohne Bild bleibt das gezeichnete Symbol stehen

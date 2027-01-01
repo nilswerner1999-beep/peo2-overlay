@@ -35,7 +35,9 @@ const GRUPPE={Fragments:'karte',Breach:'keim',Essences:'zutat',Delirium:'zutat',
 const RA=require('../daten/raenge.json');
 // streng: entspannt (nichts verschwindet), lohnend, spitze. Alte Namen bleiben gueltig. schwach: Itemklassen, in denen dein Teil am meisten Luft nach oben hat
 const STUFEN={entspannt:'Entspannt',lohnend:'Lohnend',spitze:'Nur Spitze'};const alsStufe=s=>({kampagne:'entspannt',maps:'lohnend'})[s]||(STUFEN[s]?s:'lohnend');
-function baue({kurse,uniques,exProDiv,char,streng,stand,ex=null,kampagne=false,stumm=[],schwach=[],phiolen=[],gesperrt=[],regeln=null}){const out=[];const R4=regeln||RA;const st=alsStufe(streng);
+// Ab welcher Stufe dir eine ungeschnittene Fertigkeitengemme noch hilft
+const GEMAB=s=>s>=72?15:s>=65?14:s>=58?13:0;
+function baue({kurse,uniques,exProDiv,char,streng,stand,ex=null,kampagne=false,stumm=[],schwach=[],phiolen=[],gesperrt=[],regeln=null,gemBedarf=[]}){const out=[];const R4=regeln||RA;const st=alsStufe(streng);
  const block=(titel,bed,stil,art='Show')=>out.push(`${art} # ${titel}`,...bed.map(b=>'\t'+b),...(art==='Hide'?[]:STIL[stil].filter(z=>!stumm.includes(famVon(stil))||!/^PlayAlert/.test(z)).map(z=>'\t'+z)),'');
  const viel=exProDiv/4,grad=(e,f)=>e>=viel?'viel':e>=20?f+'5':e>=5?f:e>=.5?f+'K':f+'0';
  const NAME={geld:'Waehrung',zutat:'Zutaten zum Craften',rune:'Runen und Seelenkerne',gemme:'Gemmen',karte:'Schluessel und Fragmente',keim:'Risse'};
@@ -45,7 +47,10 @@ function baue({kurse,uniques,exProDiv,char,streng,stand,ex=null,kampagne=false,s
    for(const y of [...s.values()].sort((a,b)=>a.n-b.n||(a.f<b.f?-1:1)))block(`${NAME[y.f]}: Stapel ab ${y.n} Stueck, zusammen ab ${ziel} Erhabene`,[`StackSize >= ${y.n}`,`BaseType == ${q([...y.l].sort())}`],y.f+x)}
   const T5=['VIEL GELD: ab einer Viertel Goettlichen','ab 20 Erhabene','ab 5 Erhabene','ab 0,5 Erhabene','Kleinkram'];
   for(const x of [...g.values()].sort((a,b)=>a.z-b.z||(a.f<b.f?-1:1))){const l=[...x.l].sort();for(let i=0;i<l.length;i+=60)block(x.z?`${NAME[x.f]}: ${T5[x.z]}`:T5[0],[`BaseType == ${q(l.slice(i,i+60))}`],x.s)}}
- for(const k of [...kurse].filter(k=>/^Uncut (Skill|Spirit|Support) Gem \(Level \d+\)$/.test(k.n)).sort((a,b)=>b.div-a.div)){const [,b,l]=k.n.match(/^(Uncut \w+ Gem) \(Level (\d+)\)$/);const e=k.div*exProDiv;block(`${b} Stufe ${l}: ca. ${e<10?e.toFixed(1):Math.round(e)} Erhabene`,[`GemLevel ${l}`,`BaseType "${b}"`],grad(e,'gemme'))}
+ for(const k of [...kurse].filter(k=>/^Uncut (Skill|Spirit|Support) Gem \(Level \d+\)$/.test(k.n)).sort((a,b)=>b.div-a.div)){const [,b,l]=k.n.match(/^(Uncut \w+ Gem) \(Level (\d+)\)$/);const e=k.div*exProDiv;
+  // In Karten: billige Gemmen, die du nicht brauchst, verschwinden. Hohe Fertigkeitengemmen bleiben klein sichtbar, damit ziehst du deine Fertigkeiten hoch
+  if(!kampagne&&st!=='entspannt'&&e<1&&!gemBedarf.includes(k.id)&&!(/Skill/.test(b)&&+l>=GEMAB(char.stufe))){block(`${b} Stufe ${l} ausblenden, bringt dir nichts`,['AreaLevel >= 65',`GemLevel ${l}`,`BaseType "${b}"`],null,'Hide');continue}
+  block(`${b} Stufe ${l}: ca. ${e<10?e.toFixed(1):Math.round(e)} Erhabene`,[`GemLevel ${l}`,`BaseType "${b}"`],grad(e,'gemme'))}
  block('Ungeschnittene Gemme ohne Kurs',['BaseType "Uncut Skill Gem" "Uncut Spirit Gem" "Uncut Support Gem"'],'gemmeK');
  block('Schluessel und Omen ohne sicheren Namen in der Preisliste',['Class == "Omen" "Vault Keys" "Pinnacle Keys"'],'karte5');
  block('Gold, grosser Haufen',['StackSize >= 400','BaseType == "Gold"'],'geldK');block('Gold',['BaseType == "Gold"'],'zeit');
@@ -59,7 +64,7 @@ function baue({kurse,uniques,exProDiv,char,streng,stand,ex=null,kampagne=false,s
  // Fruchtkeime aus Rissen. Der Reiche waechst zu Waehrung und Katalysatoren und ist selbst gut handelbar
  {const s=(t,b,stl,l)=>block(`Fruchtkeim: ${t}`,[...(l?['ItemLevel >= '+l]:[]),`BaseType == ${q(b)}`],stl),R=['Banded Wombgift','Ornate Wombgift','Signet Wombgift'];s('Reich, wird zu Waehrung',['Lavish Wombgift'],'keim5');s('Offenbarend, wird zu einem Bruchstein',['Revelatory Wombgift'],'keim');s('Ring, Amulett oder Guertel mit Spitzenstufen',R,'keim',82);s('Ring, Amulett oder Guertel',R,'keimK')}
  const ub={};for(const u of uniques)if(EN.has(u.b)&&!u.c&&u.div>=.5&&(u.z||0)>=5)ub[u.b]=1;const ul=Object.keys(ub).sort();if(ul.length)block('Einzigartig, kann viel wert sein',['Rarity Unique',`BaseType == ${q(ul)}`],'viel');
- const maps=!kampagne,scharf=maps&&st!=='entspannt',spitze=st==='spitze',ab65='AreaLevel >= 65';
+ const maps=!kampagne,scharf=maps&&st!=='entspannt',spitze=st==='spitze',hart=scharf&&char.stufe>=70,ab65='AreaLevel >= 65';
  if(scharf){const j={};for(const u of uniques)if(EN.has(u.b)&&!u.c)(j[u.b]??=[]).push(u);const l=Object.keys(j).filter(b=>j[b].every(u=>u.div*exProDiv<1&&(u.z||0)>=20)).sort();if(l.length)block('Einzigartig, fast nichts wert',[ab65,'Rarity Unique',`BaseType == ${q(l)}`],'zeit')}
  {const l=[...new Set(uniques.filter(u=>EN.has(u.b)&&!u.c&&u.div*exProDiv>=10&&(u.z||0)>=5).map(u=>u.b))].sort();if(l.length)block('Einzigartig, kann ab 10 Erhabene bringen',['Rarity Unique',`BaseType == ${q(l)}`],'unikat5')}
  block('Einzigartig',['Rarity Unique'],'unikat');
@@ -72,8 +77,9 @@ function baue({kurse,uniques,exProDiv,char,streng,stand,ex=null,kampagne=false,s
  for(const [kl,m] of R4.mods)block('Identifiziert mit gesuchtem Spitzenwert',['Mirrored False','Corrupted False','Identified True','Rarity Magic Rare',`Class == ${q(kl)}`,`HasExplicitMod >=1 ${q(m)}`],'pruef5');
  // Craft-Basen, unabhaengig vom eigenen Charakter
  const rein=['Corrupted False','Mirrored False'],top=q(BA.A.filter(x=>EN.has(x))),gross=['Body Armours','Bows','Crossbows','Quarterstaves','Staves','Talismans','Traps','Two Hand Maces','Two Hand Swords'],kleinT=ALLE.filter(c=>!gross.includes(c)&&!SCHMUCK.includes(c)&&c!=='Quivers');
+ if(maps){const gut=[...rein,ab65,'ItemLevel >= 82','Rarity Normal Magic',`BaseType == ${top}`];for(const [t,b] of [['3 Fassungen',['Sockets >= 3',`Class == ${q(gross)}`]],['2 Fassungen',['Sockets >= 2',`Class == ${q(kleinT)}`]],['Qualitaet ueber 20',['Quality >= 21']]])block(`MEGA ZUM CRAFTEN: Spitzenbasis, Itemstufe 82, ${t}`,[...gut,...b],'bau5');block('MEGA ZUM CRAFTEN: magische Spitzenbasis mit Spitzenwert',[...rein,ab65,'ItemLevel >= 75','Rarity Magic','UnidentifiedItemTier >= 4',`BaseType == ${top}`],'bau5')}
  for(const [t,b] of [['3 Fassungen',['Sockets >= 3',`Class == ${q(gross)}`]],['2 Fassungen',['Sockets >= 2',`Class == ${q(kleinT)}`]],['Qualitaet ueber 20',['Quality >= 21']]]){block(`Aussergewoehnlich, gefragte Basis: ${t}`,[...rein,...b,'Rarity Normal Magic',`BaseType == ${top}`],'bau');block(`Aussergewoehnlich: ${t}`,[...rein,...b,'Rarity Normal Magic',...(b.some(x=>/^Class/.test(x))?[]:[`Class == ${q(ALLE)}`])],'bauK')}
- if(maps)block('Gefragte Basis mit allen Spitzenstufen',[...rein,'ItemLevel >= 82','Rarity Normal',`BaseType == ${top}`],'bauK');if(maps)block('Zauberwaffen: Spitzenstufen ab 80',[...rein,'ItemLevel >= 80','Rarity Normal','Class == "Wands" "Staves"',`BaseType == ${top}`],'bauK');
+ if(maps)block('Gefragte Basis mit allen Spitzenstufen',[...rein,'ItemLevel >= 82','Rarity Normal',`BaseType == ${top}`],hart?'bau':'bauK');if(maps)block('Zauberwaffen: Spitzenstufen ab 80',[...rein,'ItemLevel >= 80','Rarity Normal','Class == "Wands" "Staves"',`BaseType == ${top}`],'bauK');
  if(maps){const c=[...new Set(BA.CHANCE.filter(b=>EN.has(b)).flatMap(b=>BA.chancen(b,uniques,gesperrt)).filter(u=>u.div>=1&&(u.z||0)>=5).map(u=>u.b))].sort();if(c.length)block('Sphaere der Moeglichkeiten: Basis eines teuren Uniques',[...rein,'Rarity Normal',`BaseType == ${q(c)}`],'bauK')}
  const bo=char.vorlage==='Bogen',we=WAFFE[char.ausruestung.waffe?.art||(bo?'Bow':'')]||null;const sum={r:0,a:0,s:0};for(const i of Object.values(char.ausruestung)){sum.r+=i?.kopf?.ruestung||0;sum.a+=i?.kopf?.ausweichen||0;sum.s+=i?.kopf?.schild||0}
  if(bo)sum.a+=1;const def=sum.r>=sum.a&&sum.r>=sum.s*3?'BaseArmour > 0':sum.a>=sum.s*3?'BaseEvasion > 0':'BaseEnergyShield > 0';
@@ -84,14 +90,16 @@ function baue({kurse,uniques,exProDiv,char,streng,stand,ex=null,kampagne=false,s
  if(maps){const S=['Rarity Rare',ab65],M=['Rarity Magic',ab65];
   // Selten. Stufe 5 ist lauter als 3, auch bei deinen eigenen Teilen
   for(const [n,k,d] of MEIN){const kl='Class == '+q(k),luft=k.filter(x=>schwach.includes(x));
-   block(`FUER MICH: ${n}, Fundstufe 4 und 5`,[...S,T(4),kl,...d],'ich5');block(`FUER MICH: ${n}, Fundstufe 3`,[...S,T(3),kl,...d],spitze?'ichK':'ich');
-   if(!spitze)block(`FUER MICH: ${n}, Fundstufe 2`,[...S,T(2),kl,...d],n==='Schmuck'?'ich':'ichK');
-   if(!spitze&&luft.length)block(`FUER MICH: Dein Teil hier ist schwach, deshalb auch ohne Fundstufe`,[...S,'Identified False','Class == '+q(luft),...d],'ichK')}
+   block(`FUER MICH: ${n}, Fundstufe 4 und 5`,[...S,T(4),kl,...d],'ich5');if(!hart)block(`FUER MICH: ${n}, Fundstufe 3`,[...S,T(3),kl,...d],spitze?'ichK':'ich');
+   if(!spitze&&!hart)block(`FUER MICH: ${n}, Fundstufe 2`,[...S,T(2),kl,...d],n==='Schmuck'?'ich':'ichK');
+   if(!spitze&&!hart&&luft.length)block(`FUER MICH: Dein Teil hier ist schwach, deshalb auch ohne Fundstufe`,[...S,'Identified False','Class == '+q(luft),...d],'ichK')}
   block('Selten, Fundstufe 5',[...S,T(5),ALL],'pruef5');block('Selten, Fundstufe 4, gute Basis',[...S,T(4),`BaseType == ${q([...A,...B])}`],'pruef5');block('Selten, Fundstufe 4',[...S,T(4),ALL],spitze?'zeit':'pruef');
-  block('Selten, Fundstufe 3, Spitzenbasis',[...S,T(3),`BaseType == ${q(A)}`],'pruef');if(!spitze)block('Selten, Fundstufe 3, gute Basis',[...S,T(3),`BaseType == ${q(B)}`],'pruefK');
+  if(!hart)block('Selten, Fundstufe 3, Spitzenbasis',[...S,T(3),`BaseType == ${q(A)}`],'pruef');if(!spitze&&!hart)block('Selten, Fundstufe 3, gute Basis',[...S,T(3),`BaseType == ${q(B)}`],'pruefK');
+  // Basis zum Selbercraften, dort wo dein Teil am meisten Luft hat
+  if(scharf){const top2=BA.A.filter(x=>EN.has(x));for(const [n,k,d] of MEIN){const l=k.filter(x=>schwach.includes(x));if(l.length&&top2.length)block(`FUER DICH ZUM CRAFTEN: ${n}, gute Basis`,['Corrupted False','Mirrored False',ab65,'ItemLevel >= 75','Rarity Normal Magic','Class == '+q(l),`BaseType == ${q(top2)}`,...d],'bau')}}
   // Magisch: ein einziger Spitzenwert reicht als Craft-Basis
   for(const [n,k,d] of MEIN)block(`FUER MICH: magisch, ${n}, Fundstufe 4 und 5`,[...M,T(4),'Class == '+q(k),...d],'ich');
-  block('Magisch, Fundstufe 5, gute Basis',[...M,T(5),`BaseType == ${q([...A,...B])}`],'pruef5');block('Magisch, Fundstufe 5',[...M,T(5),ALL],'pruef');block('Magisch, Fundstufe 4',[...M,T(4),ALL],'pruefK');block('Magisch, Fundstufe 3, gute Basis',[...M,T(3),`BaseType == ${q(spitze?A:[...A,...B])}`],'bauK')}
+  block('Magisch, Fundstufe 5, gute Basis',[...M,T(5),`BaseType == ${q([...A,...B])}`],'pruef5');block('Magisch, Fundstufe 5',[...M,T(5),ALL],'pruef');block('Magisch, Fundstufe 4',[...M,T(4),ALL],'pruefK');if(!hart)block('Magisch, Fundstufe 3, gute Basis',[...M,T(3),`BaseType == ${q(spitze?A:[...A,...B])}`],'bauK')}
  const jungR=maps?['Rarity Rare','AreaLevel <= 64']:['Rarity Rare'],jungM=maps?['Rarity Magic','AreaLevel <= 64']:['Rarity Magic'];
  for(const [n,k,d] of MEIN){const kl='Class == '+q(k);block(`FUER MICH: ${n}`,[...jungR,kl,...d],'ich');if(n==='Koecher'||n==='deine Waffenart')block(`FUER MICH: magisch, ${n}`,[...jungM,kl,...(n==='Koecher'?[]:[T(3)]),...d],n==='Koecher'?'ich':'ichK')}
  block('Juwelen',['Class == "Jewels"'],'karte');
@@ -112,7 +120,7 @@ function baue({kurse,uniques,exProDiv,char,streng,stand,ex=null,kampagne=false,s
  if(maps)block('Craft-Basis: Schmuck',[...rein,'ItemLevel >= 82','Rarity Normal',`Class == ${q(SCHMUCK)}`],'bauK');
  if(maps){const S=['Rarity Rare',ab65],M=['Rarity Magic',ab65];
   if(!spitze)block('GOLD: bringt beim Haendler am meisten',[...S,`Class == ${q(GO.KLASSEN)}`],'gold');
-  if(!spitze){block('Selten und schon identifiziert',[...S,'Identified True',ALL],'zeit');block('Selten, Fundstufe 3',[...S,T(3),ALL],'zeit');block('Selten, Fundstufe 2, Spitzenbasis',[...S,T(2),`BaseType == ${q(A)}`],'zeit');block('Schmuck ohne Fundstufe',[...S,`Class == ${q(SCHMUCK)}`],'zeit')}
+  if(!spitze){block('Selten und schon identifiziert',[...S,'Identified True',ALL],'zeit');if(!hart){block('Selten, Fundstufe 3',[...S,T(3),ALL],'zeit');block('Selten, Fundstufe 2, Spitzenbasis',[...S,T(2),`BaseType == ${q(A)}`],'zeit');block('Schmuck ohne Fundstufe',[...S,`Class == ${q(SCHMUCK)}`],'zeit')}}
   if(st==='entspannt'){block('Magisch, Fundstufe 2 und 3',[...M,T(2),ALL],'zeit');block('Selten, niedrige Fundstufe',[...S,ALL],'zeit')}
   else block('Selten, niedrige Fundstufe ausblenden',[...S,ALL],null,'Hide');
   if(scharf)block('Normal und magisch ohne Fundstufe ausblenden',[ab65,'Rarity Normal Magic',ALL],null,'Hide')}
