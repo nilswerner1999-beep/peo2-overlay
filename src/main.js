@@ -25,7 +25,7 @@ async function lesenLaut(){const auf=()=>{if(!panel._geht)panel.setOpacity(durch
 async function panelZeigen(){
  const doppelt=Date.now()-f3Zeit<700;f3Zeit=Date.now();if(panel._geht)panelAus();let bildNeu=null;const ziel=inselAn?.ziel;
  // Angepinnt: F3 liest nur ab, das Fenster bleibt stehen. Zweimal schnell F3 schliesst es trotzdem
- if(panel.isVisible()&&dienst._s().angepinnt){if(doppelt)return panelWeg();if(liestGerade)return;liestGerade=true;try{const r=await lesenLaut();if(panel.isVisible()&&!panel._geht)panel.webContents.send('pinmeldung',(r?.fehler||r?.ok||'Gelesen.')+` Angepinnt: Zweimal schnell ${dienst._s().tastePanel} schließt das Fenster.`)}catch{}finally{liestGerade=false}return}
+ if(panel.isVisible()&&dienst._s().angepinnt){if(doppelt)return panelWeg();if(liestGerade)return;liestGerade=true;if(spielHwnd&&win.vorne()!==spielHwnd)win.nachVorne(spielHwnd);try{const r=await lesenLaut();if(panel.isVisible()&&!panel._geht)panel.webContents.send('pinmeldung',(r?.fehler||r?.ok||'Gelesen.')+` Angepinnt: Zweimal schnell ${dienst._s().tastePanel} schließt das Fenster.`)}catch{}finally{liestGerade=false}return}
  if(panel.isVisible())return panelWeg();
  if(spielHwnd&&win.vorne()===spielHwnd){try{const b=bildNeu=await aufnahme();charakterLesen(b,false)}catch{}if(panel.isVisible())return}
  miniWeg();panel.setBounds(masse());panel.setOpacity(1);grund(bildNeu);panel.webContents.send('zeigen',ziel||null);panel.show();panel.focus();updateSuchen();P.beiBedarf()}
