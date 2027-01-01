@@ -32,6 +32,7 @@ module.exports=function(datei){const sitz=SI();
  for(const p of s.profile)if(p.ohneTreff!==2){p.ohneTreff=2;if(p.gewichte&&['Zweihand-Nahkampf','Angriff','Bogen'].includes(p.vorlage))p.gewichte.genauigkeit=1}
  const haende=c=>{const n=c.ausruestung.nebenhand;if(n&&U.haendeFrei(n,c))delete c.ausruestung.nebenhand};s.profile.forEach(haende);
  const sichern=()=>{const t=datei+'.neu';fs.writeFileSync(t,JSON.stringify(s));fs.renameSync(t,datei)};
+ let sicht=null;const BL=require('./logik/baumlesen');
  const char=()=>s.profile[s.aktiv]||s.profile[0];
  for(const x of s.geprueft||[])if(x?.text&&Date.now()-x.zeit<2592e5)geprueft.push({text:x.text,zeit:x.zeit,sig:null});
  // Einmalig: Das angelegte Flaeschchen steht oft schon in den geprueften Items
@@ -114,14 +115,16 @@ module.exports=function(datei){const sitz=SI();
    const vor=Object.fromEntries(U.bedarf(c).map(b=>[b.k,b.hat]));for(const k of RES)if(w[k]!==undefined)A.spielwert(k,w[k]);for(const b of U.bedarf(c))if(Math.round(b.hat)!==Math.round(vor[b.k]))neu.push(`${W[b.k][0]} ${w[b.k]} %`);sichern();
    const fehlt=['staerke','geschick','intelligenz',...RES].filter(k=>w[k]===undefined).map(k=>W[k][0]);return{neu,fehlt}},
   // Fertigkeiten von der Leiste. Ein nicht erkanntes Feld (z. B. Abklingzeit) behaelt, was dort zuletzt war.
+  baumNeu:()=>{sicht=null},
   baumStand:()=>{const c=char();return[[...c.belegt],B.klasse(c.klasse).start]},
   // r: Ergebnis aus baumlesen. Grosse Abweichungen nur auf ausdruecklichen Klick uebernehmen, es koennte ein anderer Charakter sein
-  baumGelesen:(r,laut)=>{const c=char(),alt=c.belegt.length;if(!r.belegt.length)return{fehler:r.lose.length?'Der Startpunkt ist nicht im Bild. Zoom im Passivbaum einmal ganz heraus und versuch es nochmal.':'Keine geskillten Punkte gefunden. Stimmt die Klasse unter „Charakter“, „Baum“?'};
+  // Bilder kurz hintereinander gehoeren zusammen: Den Baum verschieben und nochmal lesen ergaenzt, statt zu ersetzen
+  baumGelesen:(r,laut)=>{const c=char(),alt=c.belegt.length;if(r.sicher){const k=s.aktiv+'|'+c.klasse,start=B.klasse(c.klasse).start;if(!sicht||sicht.k!==k||Date.now()-sicht.zeit>10*6e4)sicht={k,b:BL.leereSicht()};sicht.zeit=Date.now();BL.sammle(sicht.b,r.sicher);const v=new Set(c.baumVermutet||[]);r={...r,...BL.gesamt(sicht.b,c.belegt.filter(i=>!v.has(i)),start)};if(v.size){const da=new Set(c.belegt),j=new Set(r.belegt);r.dazu=r.belegt.filter(i=>!da.has(i));r.weg=c.belegt.filter(i=>!j.has(i))}}if(!r.belegt.length)return{fehler:r.lose.length?'Der Startpunkt ist nicht im Bild. Zoom im Passivbaum einmal ganz heraus und versuch es nochmal.':'Keine geskillten Punkte gefunden. Stimmt die Klasse unter „Charakter“, „Baum“?'};
    // Mehr Punkte, als es auf dieser Stufe geben kann, oder nur erreichbare statt verteilte: Dann war der alte Stand falsch gelesen und wird ersetzt
    if(!laut&&alt>10&&alt<=c.stufe+55&&r.weg.length-(r.wegFrei||0)>Math.max(12,alt*.3))return{fehler:`Der Baum im Spiel passt nicht zu „${c.name}“: ${r.weg.length} Punkte fehlen. Unter „Charakter“, „Baum“ auf „Vom Spiel lesen“ klicken, um ihn trotzdem zu übernehmen.`};
-   const da=new Set(r.belegt);c.belegt=r.belegt;c.geplant=c.geplant.filter(i=>!da.has(i));buildPlan(c);c.baumStufe=c.stufe;c.baumZeit=Date.now();sichern();const p=n=>`${n} Punkt${n===1?'':'e'}`;const t=[r.dazu.length?`${p(r.dazu.length)} neu`:'',r.weg.length?`${p(r.weg.length)} entfernt`:''].filter(Boolean).join(', ');
+   const rest=r.offen?.length?{n:r.offen.length,wo:r.richtung,vermutet:r.vermutet.length}:null;c.baumVermutet=r.vermutet||[];c.baumRest=rest;const da=new Set(r.belegt);c.belegt=r.belegt;c.geplant=c.geplant.filter(i=>!da.has(i));buildPlan(c);c.baumStufe=c.stufe;c.baumZeit=Date.now();sichern();const p=n=>`${n} Punkt${n===1?'':'e'}`;const t=[r.dazu.length?`${p(r.dazu.length)} neu`:'',r.weg.length?`${p(r.weg.length)} entfernt`:''].filter(Boolean).join(', ');
    const nochFrei=r.frei>=3?' Im Spiel hast du noch freie Punkte.':'';
-   return{ok:(t?`Passivbaum: ${t}.`:'Passivbaum ist aktuell.')+nochFrei,neu:[t?`Passivbaum (${t})`:nochFrei?'Passivbaum. Im Spiel hast du noch freie Punkte':''].filter(Boolean)}},
+   return{rest,zahl:r.belegt.length,ok:(t?`Passivbaum: ${t}.`:'Passivbaum ist aktuell.')+nochFrei,neu:[t?`Passivbaum (${t})`:nochFrei?'Passivbaum. Im Spiel hast du noch freie Punkte':''].filter(Boolean)}},
   // '' = Feld ist leer: Die Fertigkeit ist raus. null = nicht erkannt (laedt gerade): Die alte bleibt stehen
   skillsLesen:ids=>{const c=char(),alt=c.skills||[],neu=ids.map((x,i)=>x||(x===''?null:alt[i])||null),n=x=>SK.VON[x]?.n;const dazu=neu.filter(x=>x&&!alt.includes(x)).map(n).filter(Boolean),weg=alt.filter(x=>x&&!neu.includes(x)).map(n).filter(Boolean).map(x=>x+' ist raus');c.skills=neu;if(dazu.length||weg.length||neu.join()!==alt.join())sichern();return[...dazu,...weg]},
   // Aussehen der angelegten Teile vergleichen (nur bei offenem Inventar)

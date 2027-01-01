@@ -9,6 +9,7 @@ Ruhiges Ingame-Panel für Path of Exile 2 (deutscher Client).
 - **Statistik**: Kills, Zeit, Tode und Karten, auch je Akt der Kampagne
 - **Dein Build**: der ganze Guide je Abschnitt mit Passivbaum, Fertigkeiten und allen Unterstützungen
 - **Heute**: nächster Schritt, was du vergessen hast, was du verkaufen kannst
+- **Passivbaum größer als der Bildschirm**: im Spiel verschieben und mitlesen lassen, die Bilder werden zusammengesetzt
 - **Umbau**: den Build Schritt für Schritt umbauen
 - **Filter**: Itemfilter aus aktuellen Preisen und deinem Charakter, drei Strengestufen, fünf Signale, Vorschau
 - **Rezepte**: Craften mit aktuellen Kosten und Stopp-Regel
