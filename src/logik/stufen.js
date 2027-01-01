@@ -8,7 +8,7 @@ function eine(it,m){if(!m.ref||!['P','S'].includes(m.art))return null;const n=P.
   const w=x=>{const a=zahlen(x.s.t[x.i]);return[a.reduce((q,b)=>q+b[0],0)/a.length,a.reduce((q,b)=>q+b[1],0)/a.length]};
   // Doppelwerte (z. B. Ruestung und Leben zusammen) haben eigene Gruppen. Nur vergleichen, wenn der Wert hineinpasst
   let t=-1;for(let i=l.length-1;i>=0;i--)if(Math.abs(m.wert)>=w(l[i])[0]*.999){t=i;break}if(t<0)continue;if(Math.abs(m.wert)>w(l.at(-1))[1]*1.3)continue;
-  const top=l.at(-1),hier=l.filter(x=>x.l<=it.ilvl).at(-1)||l[0];return{text:m.text,rang:l.length-t,von:l.length,max:w(top)[1],maxHier:w(hier)[1],braucht:top.l,ref:m.ref,wort:wort(l.length-t)}}
+  const top=l.at(-1),hier=l.filter(x=>x.l<=it.ilvl).at(-1)||l[0];return{text:m.text,rang:l.length-t,von:l.length,max:w(top)[1],maxHier:w(hier)[1],braucht:top.l,stufe:l[t].l,ref:m.ref,wort:wort(l.length-t)}}
  return null}
 const alle=it=>it?.slot&&it.basisRein?it.mods.map(m=>eine(it,m)).filter(Boolean):[];
 // Was auf dieser Basis wegen der Itemstufe nicht mehr geht. Nur gefragte Werte
@@ -29,4 +29,4 @@ function grenze(it){if(!it?.slot||it.unidentifiziert||/Einzigartig|Normal/.test(
  return null}
 // Ein kurzer Satz zum besten Wert
 function bester(it){const l=alle(it).filter(x=>GUT.test(x.ref)&&x.von>=4&&x.rang<=2).sort((a,b)=>a.rang-b.rang);return l[0]?`${l[0].text}: ${l[0].wort} Stufe`:null}
-module.exports={alle,fehlt,grenze,bester};
+module.exports={eine,alle,fehlt,grenze,bester};

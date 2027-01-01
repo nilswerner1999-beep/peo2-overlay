@@ -1,10 +1,38 @@
-// Was bringt beim Haendler viel Gold? Genaue Haendlerpreise stehen nirgends, mehrere 1.0-Guides nennen aber dieselbe Reihenfolge:
-// Koerperruestungen zuerst, dann Boegen, Armbrueste und Zauberstaebe. Seltenheit und Itemstufe heben den Preis.
-const KLASSEN=['Body Armours','Bows','Crossbows','Wands'];
-const gut=it=>!!it&&/Selten/.test(it.seltenheit||'')&&(it.ilvl||0)>=60&&!it.verderbt&&(it.slot==='koerper'||['Bow','Crossbow','Wand'].includes(it.art));
+// Was zahlt der Haendler in Gold? Jeder Gegenstand hat einen inneren Wert: Basis plus jeder erkannte Modifikator. Ausgezahlt werden 11 % davon.
+// Belege: Goetzenbilder aus Akt 3 (Wert 54.546 und 36.364) bringen 6.000 und 4.000. Werte von poe2ref.com, 462 Einzigartige genau.
+// Fuer Modifikatoren gibt es Stichproben je Stufe. Daraus ist die Kurve unten, abgeglichen mit gemessenen Verkaeufen und Handelsgebuehren. Seltene Teile sind deshalb eine Schaetzung
+const D=require('../daten/gold.json'),T=require('../daten/texte.json');const ANTEIL=.11,MIND=9091;
+const UNI={Brynabas:19908,'Splinter of Loratta':9091};for(const [g,l] of Object.entries(D.unikat))for(const n of l)UNI[n]=+g;
+// Modifikator nach Stufe
+const KURVE=[[1,60],[10,170],[20,420],[24,540],[36,600],[46,680],[54,1000],[60,1400],[65,1700],[75,3200],[80,4200],[82,4900]];
+const linie=(k,x)=>{if(x<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(x<=k[i][0]){const [a,b]=k[i-1],[c,d]=k[i];return b+(d-b)*(x-a)/(c-a)}return k.at(-1)[1]};
+const mod=(l,ref='')=>linie(KURVE,l)*(/to level of all|increased (?:physical|spell|attack speed|armour|evasion|energy shield)|increased spirit/i.test(ref)?1.3:1);
+const GROSS=/^(Two Hand|Warstaff|Crossbow|Staff)/;
+function basis(it){const l=Math.min(it.erfordert?.stufe||it.ilvl||1,80),p=(top,bei,e)=>top*Math.min(1.5,Math.max(.03,(l/bei)**e));return it.slot==='koerper'?p(3509,65,1.57):GROSS.test(it.art||'')?p(3110,62,1.55):it.slot==='waffe'?p(3299,79,1.9):['ring','amulett','guertel'].includes(it.slot)?(/Selten/.test(it.seltenheit||'')?3800:/Magisch/.test(it.seltenheit||'')?2000:900)*(Math.max(l,5)/60)**.2:Math.min(2200,p(1950,60,1.5))}
+const rund=x=>x>=1000?Math.round(x/100)*100:x>=100?Math.round(x/10)*10:Math.round(x);
+// g: Gold, art: genau | mindestens | etwa
+function unikat(en){return UNI[en]?{g:rund(UNI[en]*ANTEIL),art:'genau'}:{g:rund(MIND*ANTEIL),art:'mindestens'}}
+function wert(it){if(!it?.slot&&!/Einzig/.test(it?.seltenheit||''))return null;if(it.angelegt)return null;if(/Einzig/.test(it.seltenheit)){if(it.unidentifiziert||it.name===it.basis)return{g:rund(MIND*ANTEIL),art:'mindestens'};return unikat(T.uniques[it.name])}
+ let w=basis(it);if(!it.unidentifiziert){const S=require('./stufen');for(const m of it.mods||[])if(['P','S'].includes(m.art)){const e=S.eine(it,m);w+=mod(e?.stufe??Math.min(60,(it.ilvl||1)*.6),m.ref||'')}}return{g:rund(w*ANTEIL),art:'etwa'}}
+const text=w=>!w?'Gold':`${w.art==='mindestens'?'mindestens':'ca.'} ${w.g.toLocaleString('de-DE')} Gold`;
+// Ab hier lohnt es sich, ein Teil nur fuer den Haendler mitzunehmen
+const AB=600,gut=(it,w=wert(it))=>!!w&&w.g>=AB;
+// Fuer den Filter: Auf dem Boden ist ein Teil nicht erkannt. Kleine Teile bringen fast so viel wie grosse, brauchen aber nur ein oder zwei Felder
+const KLEIN=['Rings','Amulets','Belts'],KLASSEN=['Body Armours','Crossbows','Quarterstaves','Two Hand Swords','Two Hand Maces','Bows','Wands'];
+// Liste fuer die Gold-Seite
+const LISTE=[
+ ['Einzigartige ab Stufe 65, am Markt wertlos','2.500 bis 5.000','unikat'],
+ ['Andere wertlose Einzigartige','1.000 bis 2.500','unikat'],
+ ['Seltene Ringe, Amulette und Gürtel aus Karten','600 bis 2.000, ein bis zwei Felder','ring'],
+ ['Seltene Körperrüstungen und Zweihandwaffen aus Karten','700 bis 2.000, sechs bis acht Felder','koerper'],
+ ['Seltene Helme, Handschuhe und Stiefel aus Karten','500 bis 1.500, vier Felder','helm'],
+ ['Magische Teile','100 bis 800','stiefel'],
+ ['Weiße Teile','unter 600, meist liegen lassen','waffe'],
+];
 const TIPPS=[
- ['muenze','Seltene Körperrüstungen, Bögen, Armbrüste und Zauberstäbe verkaufen','Sie bringen beim Händler am meisten. Der Filter zeigt sie dir mit „GOLD“-Farbe, auch wenn sie sonst Schrott sind. Nicht entzaubern, sonst gibt es nur eine Scherbe.'],
- ['lupe','Vorher identifizieren','Ein identifiziertes Teil bringt mehr als ein unbekanntes, in einem Test doppelt so viel. Die Rollen sind fast umsonst.'],
+ ['muenze','Wertlose Einzigartige nie entzaubern','Der Händler zahlt für jedes mindestens etwa 1.000 Gold, für hohe bis zu 5.000. Beim Entzaubern gibt es nur eine Scherbe. Vorher mit F4 prüfen, ob es am Markt etwas bringt.'],
+ ['stern','Seltene Ringe, Amulette und Gürtel immer mitnehmen','Sie bringen fast so viel wie eine Körperrüstung, brauchen aber nur ein oder zwei Felder. So passt viel mehr Gold in eine Tasche.'],
+ ['lupe','Vor dem Verkauf identifizieren','Unerkannt zahlt der Händler nur die Basis. Der größte Teil steckt in den Werten, ein einziger hoher bringt allein 300 bis 800 Gold.'],
  ['gemme','Übrige fertige Gemmen verkaufen','Fertigkeits- und Willegemmen nimmt der Händler je nach Stufe und Qualität. Ungeschnittene nicht, die bringen im Währungsmarkt mehr.'],
  ['karte','Tafeln mit mehr Gold einsetzen','Der Wert heißt „mehr Gold in der Karte“ und liegt bei etwa 25 bis 40 %. Am besten in Karten mit vielen Gegnern.'],
  ['ziel','Burgen erobern','In den Schatzkammern liegt Gold, dazu Material zum Umschmieden.'],
@@ -15,4 +43,4 @@ const SPAREN=[
  ['warnung','Kleine Tauschgeschäfte sammeln','Jeder Tausch im Währungsmarkt und jeder Sofortkauf kostet Gold. Lieber einmal viel als zehnmal wenig.'],
  ['warnung','Truppen und Kommandanten erst mit Reserve','Lass genug Gold für Käufe und fürs Umskillen übrig.'],
 ];
-module.exports={KLASSEN,gut,TIPPS,SPAREN};
+module.exports={KLASSEN,KLEIN,LISTE,gut,wert,unikat,text,mod,AB,ANTEIL,TIPPS,SPAREN};

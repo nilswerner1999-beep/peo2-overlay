@@ -21,6 +21,8 @@ const STIL={
  zeit:stil('zeit',34,{hell:.3,rand:200}),
  // Bringt beim Haendler viel Gold: gut lesbar, goldene Schrift, kleines Zeichen auf der Karte, kein Ton
  gold:['SetFontSize 36','SetTextColor 255 214 92 255','SetBorderColor 190 145 40 255','SetBackgroundColor 48 34 8 235','MinimapIcon 2 Yellow Moon'],
+ // Sehr viel Gold, zum Beispiel ein wertloses Einzigartiges ueber 2.500
+ goldG:['SetFontSize 42','SetTextColor 40 22 0 255','SetBorderColor 255 232 150 255','SetBackgroundColor 240 178 40 250','PlayEffect Yellow Temp','MinimapIcon 1 Yellow Moon'],
  schrott:stil('zeit',27,{hell:0,deck:120,rand:0,text:[165,160,150,190]}),
 };
 for(const s in FARBE){const [f,form]=FARBE[s];
@@ -65,7 +67,7 @@ function baue({kurse,uniques,exProDiv,char,streng,stand,ex=null,kampagne=false,s
  {const s=(t,b,stl,l)=>block(`Fruchtkeim: ${t}`,[...(l?['ItemLevel >= '+l]:[]),`BaseType == ${q(b)}`],stl),R=['Banded Wombgift','Ornate Wombgift','Signet Wombgift'];s('Reich, wird zu Waehrung',['Lavish Wombgift'],'keim5');s('Offenbarend, wird zu einem Bruchstein',['Revelatory Wombgift'],'keim');s('Ring, Amulett oder Guertel mit Spitzenstufen',R,'keim',82);s('Ring, Amulett oder Guertel',R,'keimK')}
  const ub={};for(const u of uniques)if(EN.has(u.b)&&!u.c&&u.div>=.5&&(u.z||0)>=5)ub[u.b]=1;const ul=Object.keys(ub).sort();if(ul.length)block('Einzigartig, kann viel wert sein',['Rarity Unique',`BaseType == ${q(ul)}`],'viel');
  const maps=!kampagne,scharf=maps&&st!=='entspannt',spitze=st==='spitze',hart=scharf&&char.stufe>=70,ab65='AreaLevel >= 65';
- if(scharf){const j={};for(const u of uniques)if(EN.has(u.b)&&!u.c)(j[u.b]??=[]).push(u);const l=Object.keys(j).filter(b=>j[b].every(u=>u.div*exProDiv<1&&(u.z||0)>=20)).sort();if(l.length)block('Einzigartig, fast nichts wert',[ab65,'Rarity Unique',`BaseType == ${q(l)}`],'zeit')}
+ if(scharf){const j={};for(const u of uniques)if(EN.has(u.b)&&!u.c)(j[u.b]??=[]).push(u);const l=Object.keys(j).filter(b=>j[b].every(u=>u.div*exProDiv<1&&(u.z||0)>=20)).sort();const hoch=l.filter(b=>j[b].every(u=>GO.unikat(u.n).g>=2500)),rest=l.filter(b=>!hoch.includes(b));if(hoch.length)block('GOLD: Einzigartig, am Markt wertlos, beim Haendler ab 2.500 Gold',[ab65,'Rarity Unique',`BaseType == ${q(hoch)}`],'goldG');if(rest.length)block('GOLD: Einzigartig, am Markt wertlos, beim Haendler ab 1.000 Gold',[ab65,'Rarity Unique',`BaseType == ${q(rest)}`],'gold')}
  {const l=[...new Set(uniques.filter(u=>EN.has(u.b)&&!u.c&&u.div*exProDiv>=10&&(u.z||0)>=5).map(u=>u.b))].sort();if(l.length)block('Einzigartig, kann ab 10 Erhabene bringen',['Rarity Unique',`BaseType == ${q(l)}`],'unikat5')}
  block('Einzigartig',['Rarity Unique'],'unikat');
  {const RR='Rarity Normal Magic Rare',an=l=>q(l.filter(b=>EN.has(b)));block('Sonderbasis, sehr selten',[RR,`BaseType == ${an(SONDER.hoch)}`],'pruef5');block('Sonderbasis, selten',[RR,`BaseType == ${an(SONDER.mittel)}`],'pruef');
@@ -119,7 +121,7 @@ function baue({kurse,uniques,exProDiv,char,streng,stand,ex=null,kampagne=false,s
   const f=V.splitter(id=>pr(id)??null,'artificers','artificers-shard');if(f>0){for(const [n,kl,o] of [['Ruestung',rk,'scrap'],['Waffen',wk,'whetstone'],['Zauberwaffen',zw,'etcher']]){const p=pr(o)||0;if(p)for(const k of [2,1])if(k*f<ab){const m=Math.max(1,Math.ceil(5*(ab-k*f)/p-1e-9));if(m<Math.ceil(5*ab/p-1e-9)&&m<=20)block(`Zerlegen lohnt: ${n} mit ${k} Fassung${k>1?'en':''} und ${m} % Qualitaet`,[`Sockets >= ${k}`,`Quality >= ${m}`,rar,`Class == ${q(kl)}`],'zeit')}}const n=Math.max(1,Math.ceil(ab/f-1e-9));if(n<=6)block(`Zerlegen lohnt: ab ${n} Fassungen, ca. ${(n*f).toFixed(2)} Erhabene`,[`Sockets >= ${n}`,rar,`Class == ${q([...rk,...wk,...zw])}`],'zeit')}}
  if(maps)block('Craft-Basis: Schmuck',[...rein,'ItemLevel >= 82','Rarity Normal',`Class == ${q(SCHMUCK)}`],'bauK');
  if(maps){const S=['Rarity Rare',ab65],M=['Rarity Magic',ab65];
-  if(!spitze)block('GOLD: bringt beim Haendler am meisten',[...S,`Class == ${q(GO.KLASSEN)}`],'gold');
+  if(!spitze){block('GOLD: klein und viel wert beim Haendler',[...S,`Class == ${q(GO.KLEIN)}`],'gold');block('GOLD: gross, lohnt ab Fundstufe 2',[...S,T(2),`Class == ${q(GO.KLASSEN)}`],'gold');block('Ruestung fuer den Haendler, wenn Platz ist',[...S,'Class == "Body Armours"'],'zeit')}
   if(!spitze){block('Selten und schon identifiziert',[...S,'Identified True',ALL],'zeit');if(!hart){block('Selten, Fundstufe 3',[...S,T(3),ALL],'zeit');block('Selten, Fundstufe 2, Spitzenbasis',[...S,T(2),`BaseType == ${q(A)}`],'zeit');block('Schmuck ohne Fundstufe',[...S,`Class == ${q(SCHMUCK)}`],'zeit')}}
   if(st==='entspannt'){block('Magisch, Fundstufe 2 und 3',[...M,T(2),ALL],'zeit');block('Selten, niedrige Fundstufe',[...S,ALL],'zeit')}
   else block('Selten, niedrige Fundstufe ausblenden',[...S,ALL],null,'Hide');

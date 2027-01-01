@@ -18,7 +18,7 @@ function verwerte(it,ex){const w=[];if(!it.slot)return{haupt:{t:'Beim Händler v
  if(/Magisch/.test(it.seltenheit))w.push({t:'Entzaubern beim Händler',e:`1× ${N['transmutation-shard']}`,v:splitter(ex,'transmute','transmutation-shard')});
  w.sort((a,b)=>b.v-a.v);const h={t:'Beim Händler verkaufen',e:'Gold',v:0};const wert=w[0]?.v||0;
  // Gold nur, wenn sonst fast nichts herauskommt
- const viel=GO.gut(it);if(viel)h.e=h.text='viel Gold';if(!w.length||wert<besserAlsGold(it))w.unshift(h);else w.push(h);for(const x of w)x.text??=ertrag(x);return{haupt:w[0],sonst:w.slice(1),wert}}
+ const gw=GO.wert(it);if(gw)h.e=h.text=GO.text(gw);if(!w.length||wert<besserAlsGold(it))w.unshift(h);else w.push(h);for(const x of w)x.text??=ertrag(x);return{haupt:w[0],sonst:w.slice(1),wert}}
 // Uebersicht mit aktuellen Preisen
 function uebersicht(ex){const N=T.waehrung,l=[];const z=(was,gibt,v,wo)=>l.push({was,gibt,v,wo});const W='Werkbank',H='Händler';
  for(const [n,o] of [['Rüstungsteil','scrap'],['Waffe','whetstone'],['Zauberwaffe','etcher']])if(ex(o)!==null)for(const q of [20,10,5])z(`${n} mit ${q} % Qualität`,`${q/5}× ${N[o]}`,q/5*ex(o),W);
