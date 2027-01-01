@@ -21,7 +21,7 @@ module.exports=({S,char,spieler,sichern,daten,ex,kurse,sitz,A,name,GM,BU,zufall=
  // ---- Craft-Begleiter: merkt sich das Teil, erkennt nach jeder F4, was benutzt wurde, zaehlt Kosten und Vorrat mit
  const gesehenL=new Map(),optL=(zweck='ich')=>{const vor=Object.fromEntries(Object.entries(S().vorrat||{}).filter(([,v])=>!v.f4).map(([k,v])=>[k,v.n]));return{g:spieler().gewichte,ex,da:vor,hoechst:Math.max(5,S().budget||5),stufe:char().stufe,ich:true}};
  const leiterVon=(roh,ausgegeben)=>{const it=roh&&lies(roh);return it?LT.stand(it,{...optL(),ausgegeben}):null};
- const leiterSeh=it=>{if(!it?.slot||/Einzigartig/.test(it.seltenheit||''))return null;const k=LT.schluessel(it),b=LT.bild(it),L=S().leiter,laeuft=L&&L.k===k&&Date.now()-L.zeit<72e5,alt=laeuft?L.bild:gesehenL.get(k);gesehenL.set(k,b);if(gesehenL.size>40)gesehenL.delete(gesehenL.keys().next().value);if(!alt)return null;
+ const leiterSeh=it=>{{const L=S().leiter;if(L&&it?.slot)L.weg=LT.schluessel(it)!==L.k}if(!it?.slot||/Einzigartig/.test(it.seltenheit||''))return null;const k=LT.schluessel(it),b=LT.bild(it),L=S().leiter,laeuft=L&&L.k===k&&Date.now()-L.zeit<72e5,alt=laeuft?L.bild:gesehenL.get(k);gesehenL.set(k,b);if(gesehenL.size>40)gesehenL.delete(gesehenL.keys().next().value);if(!alt)return null;
   const vorher=leiterVon(laeuft?L.roh:null,0),u=LT.benutzt(alt,b,LT.essenzVon(it,optL())||vorher?.schritte.find(x=>x.k==='selten')?.mat?.id,it);if(u===null){if(laeuft)S().leiter=null;return null}if(!laeuft&&!u.length)return null;
   let kosten=0;for(const id of u){kosten+=ex(id)||0;const v=S().vorrat?.[id];if(v&&!v.f4&&v.n>0){S().vorrat={...S().vorrat,[id]:{...v,n:v.n-1}};if(v.n<=1)delete S().vorrat[id]}}
   S().leiter={k,roh:it.roh,bild:b,zeit:Date.now(),ausgegeben:(laeuft?L.ausgegeben:0)+kosten,verlauf:[...(laeuft?L.verlauf:[]),...u].slice(-40)};const st=leiterVon(it.roh,S().leiter.ausgegeben),neuGut=laeuft&&u.length&&vorher&&st?st.gut.filter(t=>!vorher.gut.includes(t)):[];sichern();return st?{...st,neuGut,benutzt:u.map(name),verlauf:S().leiter.verlauf.length}:null};
@@ -32,6 +32,8 @@ module.exports=({S,char,spieler,sichern,daten,ex,kurse,sitz,A,name,GM,BU,zufall=
   naechster:it=>{if(!it?.slot)return null;const s=LT.stand(it,{...optL(),ausgegeben:0});return s&&!s.stop&&s.jetzt?{t:s.jetzt.t,z:s.jetzt.z,mat:s.jetzt.mat,tun:s.jetzt.tun,chance:s.chance,gut:s.gut.length}:null},
   matInfo:ids=>Object.fromEntries((ids||[]).slice(0,60).map(i=>[i,{ex:ex(i),hast:(v=>v&&!v.f4?v.n:0)(S().vorrat?.[i])}])),
   leiterStart:roh=>{const it=lies(roh||A._letztes()||'');const st=it&&LT.stand(it,{...optL(),ausgegeben:0});if(!st)return{fehler:'Das geht mit weißer, magischer und seltener Ausrüstung.'};S().leiter={k:LT.schluessel(it),roh:it.roh,bild:LT.bild(it),zeit:Date.now(),ausgegeben:0,verlauf:[]};sichern();return st},
+  // Im Spiel steht der Plan nur, solange wirklich gecraftet wird: eine Minute nach dem letzten F4 am Teil, nicht mehr nach F4 auf ein anderes Teil, und nie in einem Gebiet mit Gegnern
+  leiterZeigen:(ruhe,log)=>{const L=S().leiter;return!!L&&!L.weg&&Date.now()-L.zeit<6e4&&(!!ruhe||!log)},
   leiterStop:()=>{S().leiter=null;sichern();return true},
   leiterJetzt:()=>{const L=S().leiter;return L&&Date.now()-L.zeit<72e5?{...leiterVon(L.roh,L.ausgegeben),verlauf:L.verlauf.length,benutzt:Object.entries(L.verlauf.reduce((m,i)=>(m[i]=(m[i]||0)+1,m),{})).map(([id,n])=>({id,n,name:name(id)}))}:null},
   // ---- Studio

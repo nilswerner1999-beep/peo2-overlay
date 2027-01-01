@@ -22,5 +22,6 @@ function hinweise(o){const {c}=o,h=[],z=(k,art,t,x,ziel,knopf,wichtig=1)=>h.push
  if(!o.protokoll)z('protokoll','uhr','Ich finde das Spielprotokoll nicht','Damit erkenne ich deine Stufe und das Gebiet von selbst. Zeig mir einmal die Datei „Client.txt“ im Spielordner unter „logs“.','einst','Datei wählen',2);
  return h.sort((a,b)=>b.w-a.w)}
 // Erfahrung: Ab wann kostet der Stufenunterschied etwas? Die genaue Formel ist nur bis Stufe 65 belegt.
-function erfahrung(stufe,gebiet){const frei=3+Math.floor(stufe/16),von=Math.max(1,stufe-frei),bis=stufe+frei;const o={von,bis};if(gebiet&&gebiet<=65&&stufe<=65){const d=Math.max(0,Math.abs(stufe-gebiet)-frei);o.prozent=Math.round(((stufe+5)/(stufe+5+d**2.5))**1.3*100)}else if(gebiet)o.voll=gebiet>=von;return o}
+// Hoeher als Kartenstufe 15 (Gebiet 79) geht es kaum: 80 braucht einen verderbten Stein, 81 ist sehr selten. Was es nicht gibt, wird auch nicht empfohlen
+const OBEN=79;function erfahrung(stufe,gebiet){const frei=3+Math.floor(stufe/16),soll=Math.max(1,stufe-frei),von=Math.min(OBEN,soll),bis=Math.max(von,Math.min(OBEN+1,stufe+frei));const o={von,bis,spitze:soll>OBEN};if(gebiet&&gebiet<=65&&stufe<=65){const d=Math.max(0,Math.abs(stufe-gebiet)-frei);o.prozent=Math.round(((stufe+5)/(stufe+5+d**2.5))**1.3*100)}else if(gebiet)o.voll=gebiet>=von;return o}
 module.exports={hinweise,rundgang,erfahrung};

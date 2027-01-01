@@ -4666,5 +4666,11 @@
 "Ein magischer Stein hat einen Platz, ein seltener zwei, mit sechs Werten drei. Nimm Tafeln für das, was du gern spielst.": "A magic stone has one slot, a rare one two, with six mods three. Use tablets for what you like to play.",
 "nicht in der Truhe": "not in your stash",
 "In dieser Stufe reichen vier Werte.": "Four mods are enough at this tier.",
-"Wegstein Stufe {}": "Waystone tier {}"
+"Wegstein Stufe {}": "Waystone tier {}",
+"Mehr Erfahrung gibt es für deine Stufe kaum.": "It hardly gets better than this at your level.",
+"{}. Mehr Erfahrung gibt es für deine Stufe kaum.": "{}. It hardly gets better than this at your level.",
+"Die meiste Erfahrung geben jetzt Karten der Stufe 15": "Tier 15 maps now give the most experience",
+"Gibt die meiste Erfahrung": "Gives the most experience",
+"Karten der Stufe 15": "Tier 15 maps",
+"Auf deiner Stufe nirgends mehr ganz. Am meisten geben Karten der Stufe 15, also Gebiete der Stufe 79. Stufe 80 gibt es nur mit einem verderbten Wegstein, 81 ist sehr selten. Lieber sicher laufen: Ein Tod kostet mehr, als eine Stufe höher bringt.": "Nowhere in full at your level any more. Tier 15 maps, so areas of level 79, give the most. Level 80 needs a corrupted waystone, 81 is very rare. Play it safe: one death costs more than one area level gains."
 }
