@@ -90,11 +90,29 @@ function karteLegen(h){const o=karte._fest?karte._ort:null,m=karte._maus||{x:0,y
 const PK=require('./logik/protokoll');const log={pfad:null,pos:0,rest:''};
 function logFinden(){const p=dienst._s().protokoll;if(!p?.an)return null;if(p.pfad&&fs.existsSync(p.pfad))return p.pfad;let b=null;for(const f of PK.PFADE)try{const m=fs.statSync(f).mtimeMs;if(!b||m>b.m)b={f,m}}catch{}return b?.f||null}
 function logLesen(von,bis){const h=fs.openSync(log.pfad,'r');try{const b=Buffer.alloc(bis-von);fs.readSync(h,b,0,b.length,von);return b.toString('utf8')}finally{fs.closeSync(h)}}
-function logEreignis(e,still){const r=dienst.protokollEreignis(e,still);if(!r)return;if(r.stufe&&dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();if(!still){if(r.hinweis)meldung(r.hinweis);if(r.stufe||r.neu)panel.webContents.send('neu')}}
+// Statistik: liest das ganze Spielprotokoll einmal in Ruhe durch, danach nur noch das Neue. Gespeichert werden Summen, keine Zeilen
+let stat=null,statVoll=false,statWarte=[],statZeit=null;const statDatei=()=>path.join(app.getPath('userData'),'statistik.json');
+const statSichern=()=>{clearTimeout(statZeit);statZeit=setTimeout(()=>{try{stat.S.pos=log.pos;fs.writeFileSync(statDatei()+'.neu',JSON.stringify(stat.S));fs.renameSync(statDatei()+'.neu',statDatei())}catch{}},3000)};
+const statNamen=()=>dienst._s().profile.map(p=>p.imSpiel).filter(Boolean);const statKenn=()=>[...new Set(statNamen())].sort().join('|');
+async function statStart(neu){if(!log.pfad||stat?.S.pfad===log.pfad&&!neu)return;statVoll=false;let alt=null;try{alt=JSON.parse(fs.readFileSync(statDatei(),'utf8'))}catch{}if(alt&&(alt.pfad!==log.pfad||alt.pos>log.pos||alt.v!==2||alt.eigen!==statKenn()))alt=null;const pfad=log.pfad,ende=log.pos;
+ stat=require('./logik/statistik')({eigen:statNamen,start:{...alt,v:2,pfad,eigen:statKenn()}});let pos=alt?.pos||0,rest='';
+ try{while(pos<ende&&log.pfad===pfad){const bis=Math.min(ende,pos+4194304),t=rest+logLesen(pos,bis);pos=bis;const i=t.lastIndexOf('\n');rest=t.slice(i+1).slice(-4000);for(const z of t.slice(0,i+1).split(/\r?\n/))if(z.includes('] : ')||z.includes('Generating level')){const e=PK.zeile(z.trimEnd());if(e)stat.ereignis(e)}await new Promise(f=>setTimeout(f,15))}}catch{}
+ // Noch kein Name bekannt: Steht genau einer mit deiner Stufe im Protokoll, bist du das. Sonst fragt die Seite
+ if(!dienst.zustand().char.imSpiel){const c=dienst.zustand().char,l=stat.namen().filter(x=>x.stufe===c.stufe&&!statNamen().includes(x.n));if(l.length===1){dienst.imSpiel(l[0].n);return statStart(true)}}
+ statVoll=true;for(const e of statWarte.splice(0))stat.ereignis(e);statSichern()}
+// Eine Abfrage je Tastendruck oder Klick: tippt „/kills“ in den Chat. Das ist ein Befehl ans Spiel, niemand sonst sieht ihn
+let killZeit=0;async function killsFragen(){const warte=ms=>new Promise(f=>setTimeout(f,ms)),vorn=()=>win.titel(win.vorne())===SPIEL;if(!log.pfad)return{fehler:'Dafür muss ich das Spielprotokoll lesen können. Schalte es in den Einstellungen ein.'};if(Date.now()-killZeit<4000)return{};
+ if(!vorn()){if(!spielHwnd)return{fehler:'Path of Exile 2 läuft gerade nicht.'};win.nachVorne(spielHwnd);await warte(400);if(!vorn())return{fehler:'Das Spiel kam nicht nach vorne. Klick einmal hinein und versuch es nochmal.'}}
+ killZeit=Date.now();const alt=clipboard.readText();clipboard.writeText('/kills');log.erwartet=Date.now();win.tasten([0x0D]);await warte(120);if(!vorn())return{fehler:'Das Spiel ist nicht mehr vorne.'};win.tasten([0x11,0x56]);await warte(120);win.tasten([0x0D]);await warte(500);if(alt&&clipboard.readText()==='/kills')clipboard.writeText(alt);
+ for(let i=0;i<24;i++){if(!log.erwartet)return{ok:true};logSchauen();await warte(250)}log.erwartet=0;return{fehler:'Das Spiel hat nicht geantwortet. Tipp „/kills“ einmal selbst in den Chat und schau, ob eine Zahl kommt.'}}
+function logEreignis(e,still){if(e.art==='kills'){if(still)return;log.erwartet=0;if(!statVoll){statWarte.push(e);return}const r=stat.ereignis(e);statSichern();if(!r)meldung({t:`${e.n.toLocaleString('de-DE')} Kills`,z:'Sag mir unter „Statistik“ noch, welcher Charakter du bist.',art:'ziel',w:2});if(r){const z=x=>x.toLocaleString('de-DE');meldung({t:`${z(r.n)} Kills`,z:r.neu===null?'Ab jetzt zähle ich mit.':`${z(r.neu)} seit dem letzten Mal`+(r.karten>0?`, ${z(Math.round(r.neu/r.karten))} je Karte`:''),art:'ziel',w:2,feier:r.neu>0});panel.webContents.send('neu')}return}
+ if(!still&&stat){if(statVoll){stat.ereignis(e);statSichern()}else statWarte.push(e)}const r=dienst.protokollEreignis(e,still);if(!still&&statVoll&&stat.S.eigen!==statKenn())statStart(true);if(!r)return;if(r.stufe&&dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();if(!still){if(r.hinweis)meldung(r.hinweis);if(r.stufe||r.neu)panel.webContents.send('neu')}}
 function logStart(){log.pfad=logFinden();log.rest='';if(!log.pfad)return;try{log.pos=fs.statSync(log.pfad).size;
   // Zum Start nur das letzte Gebiet, damit nichts Altes gemeldet wird
-  const l=PK.lies(logLesen(Math.max(0,log.pos-6291456),log.pos));dienst.protokollRueckblick(l);const g=l.filter(x=>x.art==='gebiet').at(-1);if(g)logEreignis(g,true)}catch{log.pfad=null}}
-function logSchauen(){if(!log.pfad)return;try{const n=fs.statSync(log.pfad).size;if(n<log.pos){log.pos=n;log.rest='';return}if(n===log.pos)return;const von=Math.max(log.pos,n-1048576),t=log.rest+logLesen(von,n);log.pos=n;const i=t.lastIndexOf('\n');log.rest=t.slice(i+1).slice(-4000);for(const e of PK.lies(t.slice(0,i+1)))logEreignis(e)}catch{}}
+  const l=PK.lies(logLesen(Math.max(0,log.pos-6291456),log.pos));dienst.protokollRueckblick(l);const g=l.filter(x=>x.art==='gebiet').at(-1);if(g)logEreignis(g,true);statStart()}catch{log.pfad=null}}
+function logSchauen(){if(!log.pfad)return;try{const n=fs.statSync(log.pfad).size;if(n<log.pos){log.pos=n;log.rest='';return}if(n===log.pos)return;const von=Math.max(log.pos,n-1048576),t=log.rest+logLesen(von,n);log.pos=n;const i=t.lastIndexOf('\n');log.rest=t.slice(i+1).slice(-4000);const neu=t.slice(0,i+1),l=PK.lies(neu);for(const e of l)logEreignis(e);
+ // Gerade gefragt, aber der Wortlaut ist unbekannt: Dann ist die erste Systemzeile mit genau einer Zahl die Antwort
+ if(log.erwartet&&Date.now()-log.erwartet<8000)for(const z of neu.split(/\r?\n/)){const q=!PK.zeile(z)&&PK.zahlZeile(z);if(q){logEreignis({art:'kills',n:q.n,zeit:PK.uhr(z)||Date.now()});break}}}catch{}}
 // Regeln (Filter-Raenge, Rezepte, Kampagne, Builds) kommen wie die Preise von GitHub, ohne neue Version
 const regelDatei=()=>path.join(app.getPath('userData'),'regeln.json');
 async function regelnHolen(){try{const r=await fetch('https://raw.githubusercontent.com/nilswerner1999-beep/peo2-overlay/daten/regeln.json',{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)return;const t=await r.text();if(t.length>3e6)return;if(dienst.regelnNeu(JSON.parse(t)).ok){fs.writeFileSync(regelDatei(),t);if(dienst._s().filterAuto&&dienst.filterBereit())filterSchreiben();panel.webContents.send('neu')}}catch{}}
@@ -117,7 +135,7 @@ const P=require('./preise')({hole:(...a)=>fetch(...a),warte:ms=>new Promise(f=>s
  neu:d=>{dienst.daten(d);fs.writeFileSync(cacheDatei(),JSON.stringify(d));if(dienst._s().filterAuto)filterSchreiben();panel.webContents.send('neu');for(const m of dienst.preisMeldungen())meldung(m)},melde:m=>{prStand=m;panel.webContents.send('preisstand',m)}});
 async function preiseStart(){try{const d=JSON.parse(fs.readFileSync(cacheDatei(),'utf8'));if(P.gueltig(d)){dienst.daten(d);P.merke(d);if(dienst._s().filterAuto)filterSchreiben();panel.webContents.send('neu')}}catch{}
  const p=P.aktualisieren(false);if(TEST)await p;setInterval(()=>P.beiBedarf(),30*60e3)}
-function tasten(an,alle){if(an===tastenAn&&!alle)return;tastenAn=an;const s=dienst._s();for(const [t,f] of [[s.tastePanel,panelZeigen],[s.tasteItem,itemPruefen],[s.tasteDurch,durchklicken]])try{if(an){if(!globalShortcut.isRegistered(t))globalShortcut.register(t,f)}else if(alle||!durch||f!==durchklicken)globalShortcut.unregister(t)}catch{}
+function tasten(an,alle){if(an===tastenAn&&!alle)return;tastenAn=an;const s=dienst._s();for(const [t,f] of [[s.tastePanel,panelZeigen],[s.tasteItem,itemPruefen],[s.tasteDurch,durchklicken],...(s.tasteKills?[[s.tasteKills,()=>killsFragen().then(r=>r?.fehler&&meldung({t:'Kills nicht gezählt',z:r.fehler,art:'warnung',w:2}))]]:[])])try{if(an){if(!globalShortcut.isRegistered(t))globalShortcut.register(t,f)}else if(alle||!durch||f!==durchklicken)globalShortcut.unregister(t)}catch{}
  if(!an)karteWeg()}
 function waechter(){const h=win.vorne();const istSpiel=h&&win.titel(h)===SPIEL;if(istSpiel)spielHwnd=h;const an=!!istSpiel||!!BrowserWindow.getFocusedWindow();if(!an)miniWeg();else if(istSpiel)miniZeigen();tasten(an)}
 // Englisch: Die Fenster holen sich die Woerter beim Laden. Umschalten laedt sie neu
@@ -142,6 +160,9 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='problem')return problem().catch(e=>({fehler:'Speichern fehlgeschlagen: '+e.message}));
  if(k==='protokollStand')return!dienst._s().protokoll?.an?{text:'Ausgeschaltet.'}:log.pfad?{gut:true,text:'Gefunden: '+log.pfad}:{text:'Client.txt nicht gefunden. Sie liegt im Spielordner unter „logs“.'};
  if(k==='protokollWahl'){const r=await dialog.showOpenDialog(panel,{title:ue('Client.txt im Ordner „logs“ von Path of Exile 2 wählen'),filters:[{name:'Client.txt',extensions:['txt']}],properties:['openFile']});if(r.canceled)return{};const f=r.filePaths[0];if(!/client\.txt$/i.test(f))return{fehler:'Das ist nicht die Client.txt.'};dienst.setze('protokoll',{an:true,pfad:f});logStart();return{ok:true}}
+ if(k==='killsFragen')return killsFragen();
+ if(k==='ichBin'){dienst.imSpiel(a[0]);await statStart(true);return true}
+ if(k==='statistik'){const c=dienst.zustand().char;return{name:c.imSpiel||c.name,stufe:c.stufe,log:!!log.pfad,fertig:statVoll,namen:stat?.namen()||[],wer:c.imSpiel||null,taste:dienst._s().tasteKills,...(c.imSpiel&&stat?.seite(c.imSpiel))}}
  if(k==='heute')return dienst.heute({protokollDa:!!log.pfad});
  if(k==='lesen'){karteWeg();return lesenLaut()}
  if(k==='angepinnt')return!!dienst._s().angepinnt;

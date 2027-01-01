@@ -6,7 +6,7 @@ const SetForegroundWindow=u.func('bool __stdcall SetForegroundWindow(intptr_t h)
 const GetWindowTextW=u.func('int __stdcall GetWindowTextW(intptr_t h, void* p, int n)');
 const SendInput=u.func('uint32_t __stdcall SendInput(uint32_t n, void* p, int size)');
 const Seq=u.func('uint32_t __stdcall GetClipboardSequenceNumber()');
-const SC={0x11:0x1D,0x12:0x38,0x43:0x2E,0x72:0x3D,0x73:0x3E,0x75:0x40};
+const SC={0x11:0x1D,0x12:0x38,0x43:0x2E,0x72:0x3D,0x73:0x3E,0x75:0x40,0x0D:0x1C,0x56:0x2F,0x76:0x41};
 exports.vorne=()=>GetForegroundWindow();
 exports.titel=h=>{const b=Buffer.alloc(512);const n=GetWindowTextW(h,b,256);return b.toString('utf16le',0,n*2)};
 exports.nachVorne=h=>SetForegroundWindow(h);

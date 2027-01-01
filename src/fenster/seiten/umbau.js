@@ -11,7 +11,7 @@ async umbau(){const u=await R('umbau');if(!u)return tab('build');const n=u.schri
  ${off.length?`<h2>Danach</h2><div class="pg">${off.map(zeile).join('')}</div>`:''}
  ${ge.length?zu('Geschafft',`<div class="pg">${ge.map(zeile).join('')}</div>`,`${ge.length} Schritt${ge.length>1?'e':''}`):''}
  ${u.danach?zu(`Ab Stufe ${u.danach.ab}: ${esc(u.danach.titel)}`,`<div class="pg">${u.danach.schritte.map(t=>`<div class="pz">${kachel('stern','gold')}<div><b>${esc(t)}</b></div></div>`).join('')}</div>`,`${u.danach.schritte.length} Schritte`):''}
- ${nav([['build','blitz','blitz','Dein ganzer Build','Fertigkeiten, Spielweise, Ausrüstung, Aszendenz']])}`;
+ ${nav([['build','blitz','blitz','Der ganze Guide','Baum, Fertigkeiten, Unterstützungen und Ausrüstung für jeden Abschnitt']])}`;
  H.onclick=async e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;if(d.ln)return R('oeffnen',d.ln);if(d.zi){H.scrollTop=0;return tab(d.zi)}if(d.sw!==undefined){umWahl=+d.sw===u.jetzt?null:+d.sw;H.scrollTop=0;return tab('umbau')}
   if(d.kh){await R('kampagneHaken',d.kh);umWahl=null;await tab('umbau');H.scrollTop=0;return melde('Gespeichert',0,true)}
   if(d.hk){const h={...(Z.char.haken||{})};h[d.hk]=!h[d.hk];await R('charSetze',{haken:h});umWahl=null;await tab('umbau');H.scrollTop=0;return melde(h[d.hk]?'Geschafft':'Wieder offen',0,true)}
