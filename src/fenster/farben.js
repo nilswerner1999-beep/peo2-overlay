@@ -58,7 +58,7 @@ const dingKachel=(id,fam)=>{const [i,f]=dingArt(id,fam);return`<span class="ka b
 const nameKachel=(n,i='stern',f='gold',zs='')=>`<span class="ka bd nb k-${f} ${zs}" data-bild="n:${esc(n)}">${ikon(i)}</span>`;
 const SELT=o=>({einzig:'einzig',selten:'selten',magisch:'magisch'}[loot(o)]||'normal');
 // Ein Ausruestungsteil mit dem Rahmen seiner Seltenheit
-const teilKachel=(it,platz,zs='')=>nameKachel(`${it?.name||''}|${it?.basis||''}|platz:${platz||it?.slot||''}`,{waffe:'schwert',ring:'gemme',ring1:'gemme',ring2:'gemme',amulett:'gemme'}[platz]||'schild','teil',`r-${it?SELT(it):'normal'} ${zs}`);
+const teilKachel=(it,platz,zs='')=>nameKachel(`${it?.rein?.includes('#')?it.rein+'|':''}${it?.name||''}|${it?.basis||''}|${it?.rein||''}|platz:${platz||it?.slot||''}`,{waffe:'schwert',ring:'gemme',ring1:'gemme',ring2:'gemme',amulett:'gemme'}[platz]||'schild','teil',`r-${it?SELT(it):'normal'} ${zs}`);
 const dunkler=(h,q=.62)=>'#'+[16,8,0].map(s=>Math.round((parseInt(h.slice(1),16)>>s&255)*q).toString(16).padStart(2,'0')).join('');
 
 // Echte Bilder aus dem Spiel, sobald sie auf dem PC liegen. Bis dahin und ohne Bild bleibt das gezeichnete Symbol stehen

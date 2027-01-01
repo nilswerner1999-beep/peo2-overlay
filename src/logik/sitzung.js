@@ -12,7 +12,11 @@ module.exports=(jetzt=Date.now)=>{const leer=()=>({start:null,karten:[],tode:0,v
  const uhr=e=>{const t=Number.isFinite(e?.zeit)?e.zeit:jetzt();if(S.letztes&&t-S.letztes>PAUSE){S=leer();a=null}S.letztes=t;S.start??=t;return t};
  const zeit=(k,t=jetzt())=>k.zeit+(k.seit?Math.max(0,t-k.seit):0),halt=t=>{if(a?.seit){a.zeit+=Math.max(0,t-a.seit);a.seit=null}};
  return{get S(){return S},ort,neu(){S=leer();a=null},
-  gebiet(e){const t=uhr(e),o=ort(e.id);if(e.karte&&!o.ruhe){const key=e.id+'|'+(e.saat||e.stufe);if(a&&a.key===key){a.seit??=t;return{zurueck:true}}halt(t);
+  gebiet(e){const t=uhr(e),o=ort(e.id);
+   // Unbekanntes Endgame-Gebiet, ohne dass eine Karte laeuft: zaehlt als eigene Karte. Lieber eine zu viel als ein Overlay, das nicht weiss, wo du bist
+   if(!o.ruhe&&(e.karte||e.stufe>=65&&!a?.seit&&!/^(C_)?G\d|^Character/.test(e.id||''))){const key=e.id+'|'+(e.saat||e.stufe);if(a&&a.key===key){a.seit??=t;return{zurueck:true}}halt(t);
+    // Ueber einen Zwischenhalt zurueck in eine Karte von eben: Sie laeuft weiter
+    const i=S.karten.slice(-4).findLast(k=>k.key===key);if(i&&e.saat){S.karten.splice(S.karten.indexOf(i),1);S.karten.push(i);a=i;a.seit=t;return{zurueck:true}}
     // Erst mit der naechsten Karte ist die vorige wirklich fertig: Zwischendurch geht man oft ins Versteck
     const davor=a&&a.zeit>=120e3?a:null;a={key,name:o.name||'Karte',stufe:e.stufe,boss:o.boss,zeit:0,seit:t,tode:0,gemeldet:0};S.karten.push(a);if(S.karten.length>200)S.karten.shift();return{neu:a,nr:S.karten.length,davor,davorDauer:davor?dauer(davor.zeit):null}}
    // Nebengebiete einer Karte (Riss, Abgrund, Boss) zaehlen weiter mit

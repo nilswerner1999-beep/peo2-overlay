@@ -4,7 +4,7 @@
 const D=require('../daten/gold.json'),T=require('../daten/texte.json');const ANTEIL=.11,MIND=9091;
 // Aufschlag je Seltenheit, gemessen am Haendler: seltener Dolch 856, Speer 667, Helm 972, magischer Dolch 153, weisser Schuppenpanzer mit 15 % Qualitaet 190 (1.507 x 11 % x 1,15)
 const FAKTOR={Normal:1,Magisch:1.1,Selten:2.93};
-const UNI={Brynabas:19908,'Splinter of Loratta':9091};for(const [g,l] of Object.entries(D.unikat))for(const n of l)UNI[n]=+g;
+const UNI={Brynabas:19908,Byrnabas:19908,'Splinter of Loratta':9091,'Splinter of Lorrata':9091};for(const [g,l] of Object.entries(D.unikat))for(const n of l)UNI[n]=+g;
 // Modifikator nach Stufe
 const KURVE=[[1,60],[8,200],[16,310],[20,380],[24,420],[33,520],[46,600],[54,1000],[60,1400],[65,1700],[75,3200],[80,4200],[82,4900]];
 const linie=(k,x)=>{if(x<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(x<=k[i][0]){const [a,b]=k[i-1],[c,d]=k[i];return b+(d-b)*(x-a)/(c-a)}return k.at(-1)[1]};
@@ -16,7 +16,7 @@ function basis(it){const l=Math.min(it.erfordert?.stufe||it.ilvl||1,80),q=1+(it.
 const rund=x=>x>=1000?Math.round(x/100)*100:x>=100?Math.round(x/10)*10:Math.round(x);
 // g: Gold, art: genau | mindestens | etwa
 function unikat(en){return UNI[en]?{g:rund(UNI[en]*ANTEIL),art:'genau'}:{g:rund(MIND*ANTEIL),art:'mindestens'}}
-function wert(it){if(!it?.slot&&!/Einzig/.test(it?.seltenheit||''))return null;if(it.angelegt)return null;if(/Einzig/.test(it.seltenheit)){if(it.unidentifiziert||it.name===it.basis)return{g:rund(MIND*ANTEIL),art:'mindestens'};return unikat(T.uniques[it.name])}
+function wert(it){if(!it?.slot&&!/Einzig/.test(it?.seltenheit||''))return null;if(it.angelegt)return null;if(/Einzig/.test(it.seltenheit)){if(it.unidentifiziert||it.name===it.basis)return{g:rund(MIND*ANTEIL),art:'mindestens'};return unikat(require('./einzig').en(it))}
  let w=basis(it);if(!it.unidentifiziert){const S=require('./stufen');for(const m of it.mods||[])if(['P','S'].includes(m.art)){const e=S.eine(it,m);w+=mod(e?.stufe??Math.min(60,(it.ilvl||1)*.6),m.ref||'')}}const f=FAKTOR[Object.keys(FAKTOR).find(k=>(it.seltenheit||'').includes(k))]||1;return{g:rund(w*ANTEIL*f),art:'etwa'}}
 const text=w=>!w?'Gold':`${w.art==='mindestens'?'mindestens':'ca.'} ${w.g.toLocaleString('de-DE')} Gold`;
 // Ab hier lohnt es sich, ein Teil nur fuer den Haendler mitzunehmen

@@ -4672,5 +4672,21 @@
 "Die meiste Erfahrung geben jetzt Karten der Stufe 15": "Tier 15 maps now give the most experience",
 "Gibt die meiste Erfahrung": "Gives the most experience",
 "Karten der Stufe 15": "Tier 15 maps",
-"Auf deiner Stufe nirgends mehr ganz. Am meisten geben Karten der Stufe 15, also Gebiete der Stufe 79. Stufe 80 gibt es nur mit einem verderbten Wegstein, 81 ist sehr selten. Lieber sicher laufen: Ein Tod kostet mehr, als eine Stufe höher bringt.": "Nowhere in full at your level any more. Tier 15 maps, so areas of level 79, give the most. Level 80 needs a corrupted waystone, 81 is very rare. Play it safe: one death costs more than one area level gains."
+"Auf deiner Stufe nirgends mehr ganz. Am meisten geben Karten der Stufe 15, also Gebiete der Stufe 79. Stufe 80 gibt es nur mit einem verderbten Wegstein, 81 ist sehr selten. Lieber sicher laufen: Ein Tod kostet mehr, als eine Stufe höher bringt.": "Nowhere in full at your level any more. Tier 15 maps, so areas of level 79, give the most. Level 80 needs a corrupted waystone, 81 is very rare. Play it safe: one death costs more than one area level gains.",
+"Akt geschafft": "Act finished",
+"Akt {} geschafft": "Act {} finished",
+"Epilog geschafft": "Epilogue finished",
+"Kampagne geschafft": "Campaign finished",
+"Jetzt beginnt das Endgame": "The endgame starts now",
+"Weiter geht es mit Akt {}": "Next up: act {}",
+"Weiter geht es mit dem Epilog": "Next up: the epilogue",
+"Belohnungen": "Rewards",
+"{} schneller als zuvor": "{} faster than before",
+"Noch zu holen: {}": "Still to get: {}",
+"Hast du geholt, ist abgehakt. Das waren {} von {} bleibenden Belohnungen.": "You got it, ticked off. That makes {} of {} permanent rewards.",
+"Zu leicht": "Too easy",
+"Zu schwer": "Too hard",
+"Alles geholt": "All collected",
+"{} von {} Belohnungen": "{} of {} rewards",
+"Schnitt": "Average"
 }

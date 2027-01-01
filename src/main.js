@@ -132,13 +132,13 @@ function kampfEreignis(l){const v=SHOW.voll(dienst._s().show);for(const e of l){
   if(e.art==='knapp'&&Date.now()-todZeit<8000)continue;if(['wucht','knapp'].includes(e.art)){hypeZeig(e);if(e.art==='knapp'){const g=dienst.knapp();if(g)hypeZeig(g)}}}}
 async function bossBild(foto,streifen){const b=boss;if(!b)return;if(typeof foto==='string'&&foto.startsWith('data:image/jpeg'))b.foto=foto;try{b.name=dienst.nameHeil(await lesen.bossName((streifen||[]).slice(0,3).map(([p,w,h])=>[p,w,h])))}catch{}if(boss===b){if(b.da&&b.name&&b.key!==b.name)hudSenden();else bossAuftritt()}}
 // ---- Kartenleiste im Spiel. Nur in Karten, nie in Stadt oder Versteck
-const HUD={b:346,h:34,cb:314};function hudSenden(){if(!hud||TEST&&!hud._test)return;const s=dienst._s(),v=SHOW.voll(s.show),d=spielSchirm().bounds;
+const HUD={b:470,h:34,cb:314};function hudSenden(){if(!hud||TEST&&!hud._test)return;const s=dienst._s(),v=SHOW.voll(s.show),d=spielSchirm().bounds;
  // Beim Craften steht statt der Leiste der Craft-Begleiter da, zwischen Truhe und Inventar
  const lt=spielVorn()&&!panel.isVisible()&&(hud._plan=dienst.leiterZeigen(ruheOrt,log.pfad))?dienst.leiterJetzt():null;if(lt?.schritte){hud._planDa=true;hud.setBounds({x:d.x+Math.round((d.width-HUD.cb)/2),y:d.y+Math.round(d.height*.1),width:HUD.cb,height:Math.min(820,Math.round(d.height*.88))});hud.webContents.send('hud',{leiter:lt,taste:s.tasteItem,ruhig:s.bewegung===false});if(!hud.isVisible()){hud.showInactive();hud.moveTop()}return}
- const l=v.leiste?dienst.leiste():null,an=!!l&&!ruheOrt&&spielVorn();const planWeg=hud._planDa;hud._planDa=false;if(!an){if(hud.isVisible()){if(planWeg&&spielVorn()&&!panel.isVisible()){hud._raus=Date.now()+320;hud.webContents.send('hud',{raus:true});setTimeout(hudSenden,340)}else if(!(hud._raus>Date.now()))hud.hide()}return}
+ const l=v.leiste?dienst.leiste():null;if(l?.reise&&statVoll){const k=stat?.kurz();l.reise.aktMs=k?.akte?.[l.reise.akt]?.ms??null}const an=!!l&&!ruheOrt&&spielVorn();const planWeg=hud._planDa;hud._planDa=false;if(!an){if(hud.isVisible()){if(planWeg&&spielVorn()&&!panel.isVisible()){hud._raus=Date.now()+320;hud.webContents.send('hud',{raus:true});setTimeout(hudSenden,340)}else if(!(hud._raus>Date.now()))hud.hide()}return}
  // Schmale Zeile direkt ueber dem Erfahrungsbalken, links neben der Ritual-Anzeige. Der Platz aendert sich nie
  const z=zoomVon(d),hh=Math.round(HUD.h*z);hud.setBounds({x:d.x+Math.round(d.height*.611)-4,y:d.y+d.height-Math.round(d.height*.0225)-hh,width:Math.round(HUD.b*z),height:hh});
- hud.webContents.send('hud',{...l,z,uhr:v.uhr,xp:v.xp?l.xp:null,boss:v.bossUhr&&boss?{name:boss.name||'Boss',seit:boss.seit,ende:boss.ende||null,best:boss.best}:null});if(!hud.isVisible()){hud.showInactive();hud.moveTop()}}
+ hud.webContents.send('hud',{...l,z,uhr:v.uhr,ruhig:s.bewegung===false,xp:v.xp?l.xp:null,boss:v.bossUhr&&boss?{name:boss.name||'Boss',seit:boss.seit,ende:boss.ende||null,best:boss.best}:null});if(!hud.isVisible()){hud.showInactive();hud.moveTop()}}
 // Abgelesen: dein Leben und ob auf der Weltkarte „Karte abgeschlossen“ steht
 async function vitalLesen(l){if(!Array.isArray(l)||!spielVorn())return;try{const v=await lesen.vital(l.slice(0,2));if(v)dienst.vitalMerken(v)}catch{}}
 let weltLaeuft=false;async function weltLesen(l){if(weltLaeuft||!Array.isArray(l)||!spielVorn())return;weltLaeuft=true;try{const n=await lesen.welt(l.slice(0,2)),h=n&&dienst.karteFertig(n);if(h){hypeZeig(h);hudSenden()}}catch{}finally{weltLaeuft=false}}
@@ -149,7 +149,10 @@ const stSeite=()=>{const n=dienst.zustand().char.imSpiel;return statVoll&&n&&sta
 function erfolgCheck(){try{for(const x of dienst.erfolgPruefen(stSeite()).slice(0,3))hypeZeig({art:'erfolg',n:x.n,t:x.t,stufe:x.stufe,wort:x.art})}catch{}}
 // Meilensteine aus dem Lebenslauf: Vergleich vor und nach einem Ereignis
 let tagGemeldet=null;
-function meilenstein(vor,e){const n=stat?.kurz(e.zeit);if(!vor||!n)return[];const o=[];if(e.art==='gebiet'){if(n.karten>vor.karten)o.push({art:'karten',vor:vor.karten,n:n.karten});if(vor.tier&&n.tier>vor.tier){o.push({art:'tier',tier:n.tier,name:require('./logik/sitzung').ort(e.id).name});if(n.tier===15&&dienst.erstes('t15'))o.push({art:'erstes',text:'Deine erste Karte der Stufe 15'})}
+function meilenstein(vor,e){const n=stat?.kurz(e.zeit);if(!vor||!n)return[];const o=[];if(e.art==='gebiet'){
+  // Neuer Akt: Zeit, Tode und Belohnungen des alten, verglichen mit deinem schnellsten frueheren Charakter
+  const am=Math.max(0,...Object.keys(vor.akte).map(Number)),ende=e.karte&&!vor.karten&&am>=5;if(am&&(e.akt>am||ende)){const c=dienst.zustand().char,alle=Object.values(n.akte),x=ende?{ms:alle.reduce((a,y)=>a+y.ms,0),tode:alle.reduce((a,y)=>a+y.tode,0)}:n.akte[am],l=dienst.kampagneSeite().liste.filter(y=>ende||y.akt===am),off=l.find(y=>!y.ok),alt=Object.entries(stat.S.wer).filter(([k,d])=>k!==stat.S.zuletzt&&statNamen().includes(k)&&d.abschnitt[ende?'K':am+1]).map(([,d])=>ende?Object.entries(d.abschnitt).filter(([a])=>/^\d$/.test(a)).reduce((a,[,y])=>a+y.ms,0):d.abschnitt[am]?.ms||0).filter(y=>y>6e4);if(x?.ms>6e4)o.push({art:'akt',akt:am,fertig:ende,ms:x.ms,tode:x.tode,stufe:c.stufe,hat:l.filter(y=>y.ok).length,von:l.length,alt:alt.length?Math.min(...alt):null,offen:off?`${off.bonus}, ${off.ort}`:null})}
+  if(n.karten>vor.karten)o.push({art:'karten',vor:vor.karten,n:n.karten});if(vor.tier&&n.tier>vor.tier){o.push({art:'tier',tier:n.tier,name:require('./logik/sitzung').ort(e.id).name});if(n.tier===15&&dienst.erstes('t15'))o.push({art:'erstes',text:'Deine erste Karte der Stufe 15'})}
   if(n.sonst>=5&&n.heute>n.sonst&&tagGemeldet!==n.tag){tagGemeldet=n.tag;if(vor.tag!==n.tag||vor.heute<=n.sonst)o.push({art:'tag',n:n.heute,alt:n.sonst,ms:n.heuteMs,tode:n.heuteTode})}}return o}
 // Das Auge sieht nur zu, wenn das Spiel vorne ist und du nicht in Stadt oder Versteck stehst
 const augeNoetig=()=>{const s=dienst._s(),v=SHOW.voll(s.show),an=k=>SHOW.fuer(v,k).an;return s.hype!=='aus'&&(v.herz||v.herzTon||v.bossUhr||v.xp||['boss','hit','rekord','knapp','combo','halbzeit'].some(an))};
@@ -206,8 +209,8 @@ const statNamen=()=>dienst._s().profile.map(p=>p.imSpiel).filter(Boolean);const 
 // Ist das Protokoll geloescht oder gewechselt, bleiben die alten Zahlen als fruehere Liga stehen
 const archivDatei=()=>path.join(app.getPath('userData'),'statistik-frueher.json'),archivLesen=()=>{try{return JSON.parse(fs.readFileSync(archivDatei(),'utf8'))}catch{return[]}};
 function statArchiv(alt){try{const t=require('./logik/statistik')({eigen:statNamen,start:alt}),l=archivLesen();for(const n of Object.keys(alt.wer||{})){const x=t.seite(n);if(!x||!x.spiel)continue;const e={n,seit:x.seit,bis:alt.wer[n].bis||null,stufe:x.stufen.at(-1)?.s||null,karten:x.karten,tode:x.tode,kills:x.kills,spiel:x.spiel,serieBest:x.serieBest,tier:x.tier},i=l.findIndex(y=>y.n===n&&y.seit===e.seit);if(i>=0)l[i]=e;else l.push(e)}fs.writeFileSync(archivDatei(),JSON.stringify(l.slice(-60)))}catch{}}
-async function statStart(neu){if(!log.pfad||stat?.S.pfad===log.pfad&&!neu)return;statVoll=false;let alt=null;try{alt=JSON.parse(fs.readFileSync(statDatei(),'utf8'))}catch{}if(alt&&(alt.pfad!==log.pfad||alt.pos>log.pos||alt.v!==4||alt.eigen!==statKenn())){if(alt.pos>log.pos||alt.pfad!==log.pfad)statArchiv(alt);alt=null}const pfad=log.pfad,ende=log.pos;
- stat=require('./logik/statistik')({eigen:statNamen,start:{...alt,v:4,pfad,eigen:statKenn()}});let pos=alt?.pos||0,rest='';
+async function statStart(neu){if(!log.pfad||stat?.S.pfad===log.pfad&&!neu)return;statVoll=false;let alt=null;try{alt=JSON.parse(fs.readFileSync(statDatei(),'utf8'))}catch{}if(alt&&(alt.pfad!==log.pfad||alt.pos>log.pos||alt.v!==5||alt.eigen!==statKenn())){if(alt.pos>log.pos||alt.pfad!==log.pfad)statArchiv(alt);alt=null}const pfad=log.pfad,ende=log.pos;
+ stat=require('./logik/statistik')({eigen:statNamen,start:{...alt,v:5,pfad,eigen:statKenn()}});let pos=alt?.pos||0,rest='';
  try{while(pos<ende&&log.pfad===pfad){const bis=Math.min(ende,pos+4194304),t=rest+logLesen(pos,bis);pos=bis;const i=t.lastIndexOf('\n');rest=t.slice(i+1).slice(-4000);for(const z of t.slice(0,i+1).split(/\r?\n/))if(z.includes('] : ')||z.includes('Generating level')){const e=PK.zeile(z.trimEnd());if(e)stat.ereignis(e)}await new Promise(f=>setTimeout(f,15))}}catch{}
  // Noch kein Name bekannt: Steht genau einer mit deiner Stufe im Protokoll, bist du das. Sonst fragt die Seite
  if(!dienst.zustand().char.imSpiel){const c=dienst.zustand().char,l=stat.namen().filter(x=>x.stufe===c.stufe&&!statNamen().includes(x.n));if(l.length===1){dienst.imSpiel(l[0].n);return statStart(true)}}
@@ -291,7 +294,7 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='bilanzZeigen'){const b=dienst.bilanz(stSeite());if(b)hypeZeig({art:'ende',titel:b.titel,satz:b.satz,lauf:b.lauf,werte:b.werte});return!!b}
  if(k==='ichBin'){dienst.imSpiel(a[0]);await statStart(true);return true}
  if(k==='statistik'){const c=dienst.zustand().char;return{rekorde:c.rekorde||null,bestzeit:c.bestzeit||null,hypeAn:augeNoetig(),name:c.imSpiel||c.name,stufe:c.stufe,log:!!log.pfad,fertig:statVoll,namen:stat?.namen()||[],wer:c.imSpiel||null,taste:dienst._s().tasteKills,...(c.imSpiel&&stat?.seite(c.imSpiel))}}
- if(k==='heute')return dienst.heute({protokollDa:!!log.pfad});
+ if(k==='kampagneSeite')return{...dienst.kampagneSeite(),zeiten:statVoll&&dienst.zustand().char.imSpiel&&stat?.S.wer[dienst.zustand().char.imSpiel]?.abschnitt||null};if(k==='heute')return dienst.heute({protokollDa:!!log.pfad});
  if(k==='lesen'){karteWeg();return lesenLaut()}
  if(k==='angepinnt')return!!dienst._s().angepinnt;
  if(k==='anpinnen'){const an=!dienst._s().angepinnt;dienst.setze('angepinnt',an);if(spielHwnd)win.nachVorne(spielHwnd);return an}
