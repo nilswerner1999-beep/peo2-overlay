@@ -6,7 +6,7 @@ const SPIEL='Path of Exile 2';
 if(TEST)app.setPath('userData',path.join(app.getPath('temp'),'poe2-overlay-test-'+Date.now()));
 if(!TEST&&!app.requestSingleInstanceLock())app.quit();
 const win=process.platform==='win32'?require('./win'):{vorne:()=>0,titel:()=>'',nachVorne(){},ablageNr:()=>0,kopiere:()=>false,tasten:()=>false,schluss(){},waechter(){}};
-let panel,karte,mini,durch=false,weit=false,tray,dienst,spielHwnd=0,tastenAn=false,laeuft=false;
+let panel,karte,mini,durch=false,weit=false,tray,dienst,spielHwnd=0,spielGesehen=false,tastenAn=false,laeuft=false;
 const seite=(w,n)=>w.loadFile(path.join(__dirname,'fenster',n));
 const opt={frame:false,show:false,skipTaskbar:true,alwaysOnTop:true,fullscreenable:false,maximizable:false,minimizable:false,backgroundColor:'#1c1c1f',webPreferences:{preload:path.join(__dirname,'preload.js'),sandbox:true,contextIsolation:true}};
 function sicher(w){w.setAlwaysOnTop(true,'screen-saver');w.webContents.setWindowOpenHandler(()=>({action:'deny'}));w.webContents.on('will-navigate',e=>e.preventDefault())}
@@ -102,7 +102,7 @@ async function statStart(neu){if(!log.pfad||stat?.S.pfad===log.pfad&&!neu)return
  statVoll=true;for(const e of statWarte.splice(0))stat.ereignis(e);statSichern()}
 // Eine Abfrage je Tastendruck oder Klick: tippt „/kills“ in den Chat. Das ist ein Befehl ans Spiel, niemand sonst sieht ihn
 let killZeit=0;async function killsFragen(){const warte=ms=>new Promise(f=>setTimeout(f,ms)),vorn=()=>win.titel(win.vorne())===SPIEL;if(!log.pfad)return{fehler:'Dafür muss ich das Spielprotokoll lesen können. Schalte es in den Einstellungen ein.'};if(Date.now()-killZeit<4000)return{};
- if(!vorn()){if(!spielHwnd)return{fehler:'Path of Exile 2 läuft gerade nicht.'};win.nachVorne(spielHwnd);await warte(400);if(!vorn())return{fehler:'Das Spiel kam nicht nach vorne. Klick einmal hinein und versuch es nochmal.'}}
+ if(!vorn()){if(!spielSuchen())return{fehler:'Path of Exile 2 läuft gerade nicht.'};win.nachVorne(spielHwnd);await warte(400);if(!vorn())return{fehler:'Das Spiel kam nicht nach vorne. Klick einmal hinein und versuch es nochmal.'}}
  killZeit=Date.now();const alt=clipboard.readText();clipboard.writeText('/kills');log.erwartet=Date.now();win.tasten([0x0D]);await warte(120);if(!vorn())return{fehler:'Das Spiel ist nicht mehr vorne.'};win.tasten([0x11,0x56]);await warte(120);win.tasten([0x0D]);await warte(500);if(alt&&clipboard.readText()==='/kills')clipboard.writeText(alt);
  for(let i=0;i<24;i++){if(!log.erwartet)return{ok:true};logSchauen();await warte(250)}log.erwartet=0;return{fehler:'Das Spiel hat nicht geantwortet. Tipp „/kills“ einmal selbst in den Chat und schau, ob eine Zahl kommt.'}}
 function logEreignis(e,still){if(e.art==='kills'){if(still)return;log.erwartet=0;if(!statVoll){statWarte.push(e);return}const r=stat.ereignis(e);statSichern();if(!r)meldung({t:`${e.n.toLocaleString('de-DE')} Kills`,z:'Sag mir unter „Statistik“ noch, welcher Charakter du bist.',art:'ziel',w:2});if(r){const z=x=>x.toLocaleString('de-DE');meldung({t:`${z(r.n)} Kills`,z:r.neu===null?'Ab jetzt zähle ich mit.':`${z(r.neu)} seit dem letzten Mal`+(r.karten>0?`, ${z(Math.round(r.neu/r.karten))} je Karte`:''),art:'ziel',w:2,feier:r.neu>0});panel.webContents.send('neu')}return}
@@ -125,7 +125,7 @@ function filterSchreiben(){const o=path.join(app.getPath('documents'),'My Games'
 const up=require('./update')(autoUpdater,{melde:s=>panel?.webContents.send('updatestand',s),fertig:v=>{panel?.webContents.send('update',v);vonSelbst(v)}});
 const updateSuchen=klick=>TEST?Promise.resolve(up.stand):up.suchen(klick);
 // Ohne Klick: beim Beenden, oder direkt nach dem Start, solange das Spiel noch nicht laeuft. Jede Version nur ein Versuch, damit nichts im Kreis laeuft
-const startZeit=Date.now();function vonSelbst(v){const s=dienst?._s();if(TEST||!v||!s||s.updateAuto===false||s.updateVersuch===v||spielHwnd||Date.now()-startZeit>120e3)return;dienst.setze('updateVersuch',v);lesen.ende().finally(()=>{app.beendet=true;autoUpdater.quitAndInstall(true,true)})}
+const startZeit=Date.now();function vonSelbst(v){const s=dienst?._s();if(TEST||!v||!s||s.updateAuto===false||s.updateVersuch===v||spielGesehen||Date.now()-startZeit>120e3)return;dienst.setze('updateVersuch',v);lesen.ende().finally(()=>{app.beendet=true;autoUpdater.quitAndInstall(true,true)})}
 function updates(){autoUpdater.logger=null;autoUpdater.autoInstallOnAppQuit=false;updateSuchen();setInterval(()=>updateSuchen(),30*60e3)}
 // Preise. Der Zugang fuer GitHub liegt verschluesselt auf diesem PC und verlaesst main.js nur in Richtung GitHub.
 let prStand={art:'',text:''};const zugangDatei=()=>path.join(app.getPath('userData'),'zugang.bin'),cacheDatei=()=>path.join(app.getPath('userData'),'daten.json');
@@ -137,7 +137,9 @@ async function preiseStart(){try{const d=JSON.parse(fs.readFileSync(cacheDatei()
  const p=P.aktualisieren(false);if(TEST)await p;setInterval(()=>P.beiBedarf(),30*60e3)}
 function tasten(an,alle){if(an===tastenAn&&!alle)return;tastenAn=an;const s=dienst._s();for(const [t,f] of [[s.tastePanel,panelZeigen],[s.tasteItem,itemPruefen],[s.tasteDurch,durchklicken],...(s.tasteKills?[[s.tasteKills,()=>killsFragen().then(r=>r?.fehler&&meldung({t:'Kills nicht gezählt',z:r.fehler,art:'warnung',w:2}))]]:[])])try{if(an){if(!globalShortcut.isRegistered(t))globalShortcut.register(t,f)}else if(alle||!durch||f!==durchklicken)globalShortcut.unregister(t)}catch{}
  if(!an)karteWeg()}
-function waechter(){const h=win.vorne();const istSpiel=h&&win.titel(h)===SPIEL;if(istSpiel)spielHwnd=h;const an=!!istSpiel||!!BrowserWindow.getFocusedWindow();if(!an)miniWeg();else if(istSpiel)miniZeigen();tasten(an)}
+// Das Spiel zaehlt auch, wenn es noch nie vorne war, etwa nach einem Neustart des Overlays
+function spielSuchen(){if(!win.lebt(spielHwnd))spielHwnd=win.finde(SPIEL);return spielHwnd}
+function waechter(){const h=win.vorne();const istSpiel=h&&win.titel(h)===SPIEL;if(istSpiel){spielHwnd=h;spielGesehen=true}else spielSuchen();const an=!!istSpiel||!!BrowserWindow.getFocusedWindow();if(!an)miniWeg();else if(istSpiel)miniZeigen();tasten(an)}
 // Englisch: Die Fenster holen sich die Woerter beim Laden. Umschalten laedt sie neu
 const englisch=()=>dienst?._s().sprache==='en';let woerter=null;const wt=()=>woerter??={texte:require('./daten/englisch-texte.json'),spiel:require('./daten/englisch-spiel.json')};let ueb=null;
 const ue=t=>{if(!englisch())return t;ueb??=require('./fenster/uebersetzen').bau(wt().texte,wt().spiel);return ueb(t)};
@@ -203,7 +205,7 @@ app.whenReady().then(async()=>{
  app.on('before-quit',e=>{if(app.beendet)return;app.beendet=true;e.preventDefault();win.waechter(8000);lesen.ende().finally(()=>{const v=up.bereit,s=dienst._s();if(!TEST&&v&&s.updateAuto!==false&&s.updateVersuch!==v){dienst.setze('updateVersuch',v);autoUpdater.quitAndInstall(true,false)}else app.quit()})});
  tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'fenster','symbol.png')));trayText();tray.on('click',trayKlick);
  setInterval(waechter,300);logStart();setInterval(logSchauen,2000);setInterval(()=>{if(!log.pfad)logStart()},60e3);lesen.start().catch(()=>{});await preiseStart();
- if(TEST)require('./selbsttest')({app,panel,karte,mini,protokoll:{ereignis:logEreignis},problem,win,dienst,screen,clipboard,SPIEL});else{updates();symboleStart();panelZeigen();regelnHolen();setInterval(regelnHolen,3*3600e3);if(process.argv.includes('--endetest'))setTimeout(()=>app.quit(),4000)}
+ if(TEST)require('./selbsttest')({app,panel,karte,mini,protokoll:{ereignis:logEreignis},problem,win,dienst,screen,clipboard,SPIEL,kills:{frage:killsFragen,vergiss:()=>{spielHwnd=0},log:f=>{log.pfad=f;log.pos=0;log.rest='';return statStart(true)}}});else{updates();symboleStart();panelZeigen();regelnHolen();setInterval(regelnHolen,3*3600e3);if(process.argv.includes('--endetest'))setTimeout(()=>app.quit(),4000)}
 });
 app.on('will-quit',()=>globalShortcut.unregisterAll());
 app.on('quit',()=>{try{tray?.destroy()}catch{}win.schluss(0)});
