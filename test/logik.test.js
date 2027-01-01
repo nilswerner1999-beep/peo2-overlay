@@ -505,3 +505,19 @@ test('Guide: jeder Abschnitt hat Baum, Fertigkeiten und Wirkung der Unterstützu
  const B=require('../src/logik/baum'),G=require('../src/logik/gemmen');
  for(const b of ['blitzpfeil','spectre','ausweiden','blitzklinge'].map(x=>require(`../src/daten/build-${x}.json`)))for(const s of b.stufen){const g=b.baeume[s.baum];assert2.ok(g?.p.length>5,b.id+s.ab);for(const i of g.p)assert2.ok(B.K[i],b.id+' '+i);for(const i of [...g.s1,...g.s2])assert2.ok(g.p.includes(i),b.id+' Satz '+i);assert2.ok(s.f.length);for(const f of s.f)for(const u of f.u)assert2.ok(G.W[u]||s.f.some(x=>x.n===u),b.id+' '+u)}
 });
+
+// Spezialfach nachgestellt: eigene Symbole, blauer Grund, Zahl oben links, Aufbau beliebig
+const fachBild=(l,S,N,groesse)=>{const W=890,H=1015,px=new Uint8Array(W*H*4);for(let i=0;i<W*H;i++){px[i*4]=40;px[i*4+1]=44;px[i*4+2]=42;px[i*4+3]=255}const zi=Object.fromEntries(require('../src/daten/truhe.json').ziffern.map(z=>[z[0],z[1].map(p=>p.split(',').map(Number))]));
+ for(const [nr,x0,y0,n] of l){const g=groesse,s=S[nr];for(let y=0;y<g;y++)for(let x=0;x<g;x++){const q=((y0+y)*W+x0+x)*4,u=Math.min(N-1,Math.floor(x*N/g)),v=Math.min(N-1,Math.floor(y*N/g)),p=(v*N+u)*4,al=s[p+3]/255;px[q]=Math.min(255,54*(1-al)+s[p]);px[q+1]=Math.min(255,3*(1-al)+s[p+1]);px[q+2]=Math.min(255,3*(1-al)+s[p+2])}let x=x0+9;for(const z of String(n)){const P=zi[z],b=Math.max(...P.map(p=>p[0]))+1;for(const [a,c] of P){const q=((y0+5+c)*W+x+a)*4;px[q]=px[q+1]=px[q+2]=240}x+=b+2}}return{px,W,H}};
+test('Spezialfach: belegte Felder finden, Symbole und Mengen lesen, Unbekanntes melden',()=>{const F=require('../src/logik/fachlesen'),N=F.N;let r=7;const zu=()=>(r=(r*16807)%2147483647)/2147483647;
+ const S=Array.from({length:14},()=>{const b=new Uint8Array(N*N*4),K=Array.from({length:5},()=>[22+zu()*26,24+zu()*24,7+zu()*7,80+zu()*170,80+zu()*170,80+zu()*170]);for(let y=0;y<N;y++)for(let x=0;x<N;x++)for(const k of K)if(Math.hypot(x-k[0],y-k[1])<k[2]){const p=(y*N+x)*4;b[p]=k[3];b[p+1]=k[4];b[p+2]=k[5];b[p+3]=255}return b});
+ const atlas={ids:Array.from({length:12},(_,i)=>'ding-'+i),px:new Uint8Array(Buffer.concat(S.slice(0,12)))};
+ for(const g of [63,70]){const l=Array.from({length:12},(_,i)=>[i,40+(i%5)*131,200+(i/5|0)*117,[1,2,57,10,3,4,128,9,6,31,8,5][i]]),b=fachBild([...l,[13,600,800,7]],S,N,g),x=F.lies(b.px,b.W,b.H,false,atlas);
+  assert2.deepEqual(Object.fromEntries(x.treffer.map(t=>[t.id,t.n])),Object.fromEntries(l.map(([i,,,n])=>['ding-'+i,n])),'Feld '+g);assert2.equal(x.fremd.length,1);assert2.ok(Math.abs(x.fremd[0].f.x-600)<4);
+  // Mit F4 gelernt: beim naechsten Mal dabei
+  const y=F.lies(b.px,b.W,b.H,false,atlas,[['neu',require('../src/logik/truhelesen').pack0(x.fremd[0].m)]]);assert2.equal(y.treffer.find(t=>t.id==='neu')?.n,7)}
+ const d=require('os').tmpdir()+'/atlas'+Date.now()+'.bin';require('fs').writeFileSync(d,F.packen(atlas.ids,S.slice(0,12).map(z=>Buffer.from(z))));assert2.deepEqual([...F.laden(d).px.subarray(0,400)],[...atlas.px.subarray(0,400)]);assert2.deepEqual(F.laden(d).ids,atlas.ids)});
+test('Spezialfach speichern: Verkauftes verschwindet, Tafeln stehen extra, unlesbare Zahl löscht nichts',()=>{const D=require('../src/dienst')(require('os').tmpdir()+'/sp'+Math.random()+'.json'),n=()=>Object.fromEntries(Object.entries(D._s().vorrat).map(([k,x])=>[k,x.n]));const f=(vorrat,m={})=>D.truheGelesen({fach:'spezial',vorrat,einzel:{},halb:[],unklar:0,wo:[],fremd:[],...m});
+ f({'essence-of-ice':2,'greater-essence-of-ice':1,'tuls-catalyst':4});f({'essence-of-ice':1},{halb:['essence-of-flames']});assert2.equal(n()['greater-essence-of-ice'],1);assert2.equal(n()['essence-of-flames'],1);
+ f({'essence-of-ice':3});assert2.equal(n()['greater-essence-of-ice'],undefined);assert2.equal(n()['tuls-catalyst'],4);assert2.equal(n()['essence-of-ice'],3);
+ assert2.match(D.truheGelesen({fach:'raster',vorrat:{},einzel:{'breach-tablet':2,'djinn-barya':1},unklar:0,wo:[],fremd:[]}).ok,/2 Riss-Tafeln, 1 Djinn-Barya/)});
