@@ -17,7 +17,7 @@ module.exports=(jetzt=Date.now)=>{const leer=()=>({start:null,karten:[],tode:0,v
     const davor=a&&a.zeit>=120e3?a:null;a={key,name:o.name||'Karte',stufe:e.stufe,boss:o.boss,zeit:0,seit:t,tode:0,gemeldet:0};S.karten.push(a);if(S.karten.length>200)S.karten.shift();return{neu:a,nr:S.karten.length,davor,davorDauer:davor?dauer(davor.zeit):null}}
    // Nebengebiete einer Karte (Riss, Abgrund, Boss) zaehlen weiter mit
    if(!o.ruhe&&a?.seit&&e.stufe>=65)return{neben:true,name:o.name};
-   const war=a?.seit?a:null;halt(t);if(o.ruhe&&war&&war.zeit-war.gemeldet>=45e3){war.gemeldet=war.zeit;return{pause:war,dauer:dauer(war.zeit),nr:S.karten.length}}return{ruhe:o.ruhe,name:o.name}},
+   const war=a?.seit?a:null;halt(t);if(o.ruhe&&war&&war.zeit-war.gemeldet>=45e3){const erst=!war.gemeldet;war.gemeldet=war.zeit;return{pause:war,erst,dauer:dauer(war.zeit),nr:S.karten.length}}return{ruhe:o.ruhe,name:o.name}},
   tod(e){uhr(e);S.tode++;if(a?.seit)a.tode++;return S.tode},stufe(n,e){uhr(e);S.von??=n-1;S.bis=n},
-  stand(){const T=Math.min(jetzt(),(S.letztes||0)+PAUSE),k=S.karten.filter(x=>zeit(x,T)>=45e3),m=k.length?k.reduce((x,y)=>x+zeit(y,T),0)/k.length:0;return S.start?{seit:S.start,lauf:dauer(T-S.start),karten:S.karten.length,schnitt:m?dauer(m):null,tode:S.tode,stufen:S.bis?S.bis-S.von:0,letzte:S.karten.slice(-5).reverse().map(x=>({name:x.name,stufe:x.stufe,dauer:dauer(zeit(x,T)),laeuft:!!x.seit,tode:x.tode}))}:null}}};
+  stand(){const T=Math.min(jetzt(),(S.letztes||0)+PAUSE),k=S.karten.filter(x=>zeit(x,T)>=45e3),m=k.length?k.reduce((x,y)=>x+zeit(y,T),0)/k.length:0;return S.start?{seit:S.start,lauf:dauer(T-S.start),karten:S.karten.length,schnitt:m?dauer(m):null,schnittMs:m||null,gemessen:k.length,laufMs:T-S.start,tode:S.tode,stufen:S.bis?S.bis-S.von:0,letzte:S.karten.slice(-5).reverse().map(x=>({name:x.name,stufe:x.stufe,dauer:dauer(zeit(x,T)),laeuft:!!x.seit,tode:x.tode}))}:null}}};
 Object.assign(module.exports,{ort,dauer,GEMME,gemStufe});
