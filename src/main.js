@@ -18,14 +18,14 @@ async function charakterLesen(bild,laut,ohneBilder){try{await new Promise(f=>set
  const r=dienst.ablesen(w);r.verdeckt=!!w.verdeckt;r.neu.push(...dazu);panel.webContents.send('gelesen',r);return r}catch(e){return{fehler:'Ablesen fehlgeschlagen: '+e.message}}}
 // Offizielle Symbolbilder: einmal laden, selbst pruefen, dann erkennt die Truhe fast alles ohne Anlernen
 let symbole=null;const SB=require('./spielbild');let spielbild=null;function symboleStart(){const px=(d,g)=>{const n=nativeImage.createFromPath(d);return n.isEmpty()?null:n.resize({width:g,height:g,quality:'best'}).toBitmap()};symbole=require('./symbole')({ordner:path.join(app.getPath('userData'),'symbole'),px});setTimeout(()=>symbole.holen().then(()=>panel?.webContents.send('neu')).catch(()=>{}),15000)}
-let liestGerade=false;
-async function lesenLaut(){const auf=()=>{panel.setOpacity(durch?.8:1);karte.setOpacity(1)};panel.setOpacity(0);karte.setOpacity(0);await new Promise(f=>setTimeout(f,180));let b;try{b=await aufnahme()}finally{auf()}grund(b);let r=await charakterLesen(b,true);
+let liestGerade=false,f3Zeit=0;
+async function lesenLaut(){const auf=()=>{if(!panel._geht)panel.setOpacity(durch?.8:1);karte.setOpacity(1)};panel.setOpacity(0);karte.setOpacity(0);await new Promise(f=>setTimeout(f,180));let b;try{b=await aufnahme()}finally{auf()}grund(b);let r=await charakterLesen(b,true);
   // Einmal in Ruhe nachfassen: Manchmal ist das erste Bild noch im Uebergang
-  if(r?.fehler&&!/passt nicht|Startpunkt|geskillten/.test(r.fehler)){panel.setOpacity(0);karte.setOpacity(0);await new Promise(f=>setTimeout(f,600));try{b=await aufnahme()}finally{auf()}r=await charakterLesen(b,true)}return r}
+  if(r?.fehler&&(panel.isVisible()&&!panel._geht)&&!/passt nicht|Startpunkt|geskillten/.test(r.fehler)){panel.setOpacity(0);karte.setOpacity(0);await new Promise(f=>setTimeout(f,600));try{b=await aufnahme()}finally{auf()}r=await charakterLesen(b,true)}return r}
 async function panelZeigen(){
- if(panel._geht)panelAus();let bildNeu=null;const ziel=inselAn?.ziel;
- // Angepinnt: F3 liest nur ab, das Fenster bleibt stehen
- if(panel.isVisible()&&dienst._s().angepinnt){if(liestGerade)return;liestGerade=true;try{const r=await lesenLaut();panel.webContents.send('pinmeldung',r?.fehler||r?.ok||'')}catch{}finally{liestGerade=false}return}
+ const doppelt=Date.now()-f3Zeit<700;f3Zeit=Date.now();if(panel._geht)panelAus();let bildNeu=null;const ziel=inselAn?.ziel;
+ // Angepinnt: F3 liest nur ab, das Fenster bleibt stehen. Zweimal schnell F3 schliesst es trotzdem
+ if(panel.isVisible()&&dienst._s().angepinnt){if(doppelt)return panelWeg();if(liestGerade)return;liestGerade=true;try{const r=await lesenLaut();if(panel.isVisible()&&!panel._geht)panel.webContents.send('pinmeldung',(r?.fehler||r?.ok||'Gelesen.')+` Angepinnt: Zweimal schnell ${dienst._s().tastePanel} schließt das Fenster.`)}catch{}finally{liestGerade=false}return}
  if(panel.isVisible())return panelWeg();
  if(spielHwnd&&win.vorne()===spielHwnd){try{const b=bildNeu=await aufnahme();charakterLesen(b,false)}catch{}if(panel.isVisible())return}
  miniWeg();panel.setBounds(masse());panel.setOpacity(1);grund(bildNeu);panel.webContents.send('zeigen',ziel||null);panel.show();panel.focus();updateSuchen();P.beiBedarf()}
