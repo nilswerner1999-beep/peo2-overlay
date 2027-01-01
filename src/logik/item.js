@@ -47,7 +47,7 @@ function lies(text){
  if(it.waffe){let s=0;const art={};for(const t of teile)for(const z of t){const m=z.match(/^(Physischer Schaden|Elementarschaden|Feuerschaden|Kälteschaden|Blitzschaden|Chaosschaden): (.*)/);if(m){let a=0;for(const p of m[2].replace(/[.,](?=\d{3}\b)/g,'').matchAll(/(\d+)-(\d+)/g))a+=(+p[1]+ +p[2])/2;art[m[1]]=a*aps;s+=a*aps}}it.kopf.dps=s;it.dpsArt=art;it.aps=aps}
  const erf=feld('Erfordert: ')||'';const e=r=>{const m=erf.match(r);return m?+m[1]:0};
  it.erfordert={stufe:e(/Stufe (\d+)/),staerke:e(/(\d+) (?:\(\w+\) )?(?:Str|Stärke)/),geschick:e(/(\d+) (?:\(\w+\) )?(?:Ges|Geschick)/),intelligenz:e(/(\d+) (?:\(\w+\) )?(?:Int)/)};
- it.basisRein=basisSuche(it);it.art=(it.basisRein&&T.art[it.basisRein])||null;it.qualitaet=n('Qualität: ');
+ it.basisRein=basisSuche(it);it.art=(it.basisRein&&T.art[it.basisRein])||(/^(?:Wegsteine?|Waystones?)$/i.test(it.klasse||'')?'Map':null);it.qualitaet=n('Qualität: ');
  it.slot=ART[it.art]||(it.waffe||WAFFEN.has(it.art)?'waffe':null)||(it.art?null:(KL.find(([r])=>r.test(it.klasse))||[])[1]||null);
  it.zweihand=it.art?ZWEI.has(it.art):/^(zweihand|bögen|kampfstäbe|armbrüste|kriegsstäbe|stäbe|talismane)/i.test(it.klasse);
  // Mods

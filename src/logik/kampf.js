@@ -13,6 +13,12 @@ function suche({px,w,h}){const Z=[];for(let y=4;y<h-3;y++){let xl=-1;for(let x=M
 function fuellung({px,w},g){const a=Math.round(g.y0+(g.y1-g.y0)*.25),b=Math.round(g.y0+(g.y1-g.y0)*.75),voll=x=>{let n=0,m=0;for(let y=a;y<=b;y++){m++;if(rot(px,(y*w+x)*4))n++}return n/m>=.5};const V=[];for(let x=g.xl;x<=g.xr;x++)V.push(voll(x)?1:0);let links=0;for(let i=0;i<4;i++)links+=V[i+1]||0;
  let e=-1;for(let i=V.length-1;i>=0;i--){if(!V[i])continue;let n=0;for(let k=0;k<6;k++)n+=V[i-k]??1;if(n>=5){e=i;break}}
  return{da:links>=3,f:e<0?0:e>=V.length-4?1:(e+1)/V.length}}
+// Welche Farbe hat der Name an der Leiste? Boss golden, seltene Gegner gelb, magische blau, normale weiss.
+// Gold und Gelb liegen nah beieinander, deshalb zaehlt zusaetzlich die Breite: Die Leiste eines Bosses ist etwa 976 Pixel breit, jede andere 486 (bei 1440 Pixel Bildhoehe)
+const BREIT=330;
+function farbe({px,w,h},g){const b=g.xr-g.xl,x0=Math.round(g.xl+b*.1),x1=Math.round(g.xr-b*.1),zaehl=(y0,y1,min)=>{y0=Math.max(0,y0);y1=Math.min(h-1,y1);let mx=0;for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=(y*w+x)*4;if(px[i+1]>px[i]*.33&&px[i+1]>mx)mx=px[i+1]}const T=Math.max(min,mx*.62),n={gold:0,gelb:0,blau:0,weiss:0};for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const i=(y*w+x)*4,r=px[i],q=px[i+1],c=px[i+2];if(q<T||q<r*.33)continue;if(c>r*1.15)n.blau++;else if(c<q*.8&&q<=r*.87)n.gold++;else if(c<q*.75)n.gelb++;else n.weiss++}return{n,s:n.gold+n.gelb+n.blau+n.weiss,a:Math.max(1,(y1-y0+1)*(x1-x0+1))}};
+ const hh=g.y1-g.y0+1,wahl=(z,teil)=>{const[k,v]=Object.entries(z.n).sort((a,b)=>b[1]-a[1])[0];return v>z.s*teil?k:'weiss'};const in0=zaehl(g.y0,g.y1,52);if(in0.s>in0.a*.006)return wahl(in0,.5);
+ for(const [y0,y1] of [[g.y1+2,g.y1+2+Math.round(hh*1.5)],[g.y0-2-Math.round(hh*1.5),g.y0-2]]){const z=zaehl(y0,y1,84);if(z.s>z.a*.012&&z.s<z.a*.3){const k=wahl(z,.66);if(k==='gold'||k==='gelb')return k}}return null}
 // Lebenskugel: Wie hoch steht das Rot? Der untere Teil muss rot sein, sonst ist es ein Ladebildschirm oder etwas verdeckt sie
 function kugel({px,w,h}){const r=h*.44,mx=w/2,my=h/2,Z=[];for(let y=Math.round(my-r*.9);y<=my+r*.86;y++){let n=0,m=0;const b=Math.sqrt(Math.max(0,r*r-(y-my)**2))*.78;for(let x=Math.round(mx-b);x<=mx+b;x++){m++;const i=(y*w+x)*4;if(px[i]>38&&px[i]>px[i+1]*1.5&&px[i]>px[i+2]*1.35)n++}Z.push(m>3?n/m:0)}
  const u=Z.slice(-3);if(u.filter(v=>v>.4).length<2)return null;let oben=Z.length;for(let i=Z.length-1;i>=0;i--){if(Z[i]>.4)oben=i;else if(!(Z[i-1]>.4||Z[i-2]>.4))break}return Math.min(1,(Z.length-oben)/(Z.length*.93))}
@@ -29,7 +35,7 @@ function neu(){let g=null,kand=null,alt=null,B=null,K={hoch:0,tief:0,min:1,n:0},
  const ende=(t,o)=>{const b=B;B=null;if(!b.seit){o.push({art:'weg'});return}const vor=b.v.find(x=>x[0]>=b.t-700)||b.v[0],tempo=(vor[1]-b.f)/Math.max(.12,(b.t-vor[0])/1000),tot=b.f<=.06||b.f<=.4&&tempo*.6>=b.f;if(!tot){o.push({art:'weg'});return}
    B=b;const h=hp();B=null;const ms=Math.max(200,b.t-b.seit+60),ges=b.verlust+b.f;o.push({art:'tot',ms,hp:h?Math.round(h*ges):null,dps:h?Math.round(h*ges/(ms/1000)):null,wucht:b.max,phasen:b.phasen})};
  function oben(bild,t){const o=[];if(!B){let c=suche(bild);if(!c&&alt){const r=fuellung(bild,alt);if(r.da&&r.f>.05&&r.f<1){const y=(alt.y0+alt.y1)>>1;let k=0;for(let d=2;d<5;d++)if(!rot(bild.px,(y*bild.w+alt.xl-d)*4))k++;if(k>=2)c=alt}}
-    if(!c){kand=null;return o}if(kand&&Math.abs(kand.c.xl-c.xl)<=2&&Math.abs(kand.c.y0-c.y0)<=2){if(++kand.n<(c===alt?4:3))return o;g=alt=c;const r=fuellung(bild,g);B=los(t,r.f);kand=null;o.push({art:'boss',g})}else kand={c,n:1};return o}
+    if(!c){kand=null;return o}if(kand&&Math.abs(kand.c.xl-c.xl)<=2&&Math.abs(kand.c.y0-c.y0)<=2){if(++kand.n<(c===alt?4:3))return o;if(kand.nein)return o;if(c.xr-c.xl<BREIT){kand.nein=true;return o}const fa=farbe(bild,c);if(fa!=='gold'&&fa!=='gelb'){if(fa)kand.nein=true;if(fa||kand.n<9)return o}g=alt=c;const r=fuellung(bild,g);B=los(t,r.f);kand=null;o.push({art:'boss',g})}else kand={c,n:1};return o}
   const r=fuellung(bild,g);if(!r.da&&r.f<.5){if(++B.weg>=3)ende(t,o);return o}B.weg=0;const d=B.f-r.f;
   if(d<-.05){// Neue Phase oder der Boss heilt sich
     B.phasen++;B.salve=0;B.f=r.f;B.v=[[t,r.f]];B.t=t;return o}
@@ -47,4 +53,4 @@ function neu(){let g=null,kand=null,alt=null,B=null,K={hoch:0,tief:0,min:1,n:0},
   if(v===null){K.n=0;return o}if(v>=.68){if(K.tief&&t-K.tief<6000&&K.min<=.24)o.push({art:'knapp',p:K.min});K={hoch:t,tief:0,min:1,n:0};return o}
   if(v<=.24&&K.hoch&&(K.tief||t-K.hoch<2500)){K.n++;if(K.n>=2){K.tief=t;K.min=Math.min(K.min,v)}}return o}
  return{oben,zahl,leben,tot(){K={hoch:0,tief:0,min:1,n:0};Q.an=false},get ort(){return B?g:null},get salve(){return B?.salve||0},get boss(){return!!B}}}
-raus({neu,suche,fuellung,kugel,erfahrung})})(x=>{if(typeof module!=='undefined'&&module.exports)module.exports=x;else window.Kampf=x});
+raus({neu,farbe,suche,fuellung,kugel,erfahrung})})(x=>{if(typeof module!=='undefined'&&module.exports)module.exports=x;else window.Kampf=x});

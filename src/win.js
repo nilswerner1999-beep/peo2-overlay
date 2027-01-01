@@ -15,6 +15,9 @@ exports.finde=t=>{let h=0;for(let i=0;i<20;i++){h=FindWindowExW(0,h,null,t);if(!
 exports.vorne=()=>GetForegroundWindow();
 exports.titel=h=>{const b=Buffer.alloc(512);const n=GetWindowTextW(h,b,256);return b.toString('utf16le',0,n*2)};
 exports.nachVorne=h=>{if(IsIconic(h))ShowWindow(h,9);return SetForegroundWindow(h)};
+const GetWindowRect=u.func('bool __stdcall GetWindowRect(intptr_t h, void* r)');
+// Wo liegt das Spielfenster? In echten Pixeln
+exports.rechteck=h=>{const b=Buffer.alloc(16);if(!h||!GetWindowRect(h,b))return null;const[x,y,r,d]=[0,4,8,12].map(i=>b.readInt32LE(i));return r-x>300&&d-y>200&&x>-30000?{x,y,width:r-x,height:d-y}:null};
 exports.ablageNr=()=>Seq();
 exports.tasten=vks=>{const n=vks.length*2,b=Buffer.alloc(40*n);[...vks.map(v=>[v,0]),...[...vks].reverse().map(v=>[v,2])].forEach(([v,f],i)=>{const o=i*40;b.writeUInt32LE(1,o);b.writeUInt16LE(v,o+8);b.writeUInt16LE(SC[v]||0,o+10);b.writeUInt32LE(f,o+12)});return SendInput(n,b,40)===n};
 const SetCursorPos=u.func('bool __stdcall SetCursorPos(int x, int y)');

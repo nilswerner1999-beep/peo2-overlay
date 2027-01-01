@@ -1,0 +1,1451 @@
+{
+"MapMonsterDamageAsFire": {
+"a": "P",
+"de": "Monster verursachen (20-24)% des Schadens als extra Feuerschaden",
+"en": "Monsters deal (20-24)% of Damage as Extra Fire",
+"k": [
+"monster verursachen #% des schadens als extra feuerschaden",
+"monsters deal #% of damage as extra fire"
+],
+"lohn": {
+"fund": 15,
+"kraft": 16
+},
+"st": [
+[
+"low",
+[
+"(5-9)"
+]
+],
+[
+"medium",
+[
+"(10-14)"
+]
+],
+[
+"high",
+[
+"(15-19)"
+]
+],
+[
+"highest",
+[
+"(20-24)"
+]
+]
+],
+"e": false
+},
+"MapMonsterDamageAsCold": {
+"a": "P",
+"de": "Monster verursachen (20-24)% des Schadens als extra Kälteschaden",
+"en": "Monsters deal (20-24)% of Damage as Extra Cold",
+"k": [
+"monster verursachen #% des schadens als extra kälteschaden",
+"monsters deal #% of damage as extra cold"
+],
+"lohn": {
+"fund": 15,
+"selten": 14
+},
+"st": [
+[
+"low",
+[
+"(5-9)"
+]
+],
+[
+"medium",
+[
+"(10-14)"
+]
+],
+[
+"high",
+[
+"(15-19)"
+]
+],
+[
+"highest",
+[
+"(20-24)"
+]
+]
+],
+"e": false
+},
+"MapMonsterDamageAsLightning": {
+"a": "P",
+"de": "Monster verursachen (20-24)% des Schadens als extra Blitzschaden",
+"en": "Monsters deal (20-24)% of Damage as Extra Lightning",
+"k": [
+"monster verursachen #% des schadens als extra blitzschaden",
+"monsters deal #% of damage as extra lightning"
+],
+"lohn": {
+"fund": 15,
+"gruppe": 8
+},
+"st": [
+[
+"low",
+[
+"(5-9)"
+]
+],
+[
+"medium",
+[
+"(10-14)"
+]
+],
+[
+"high",
+[
+"(15-19)"
+]
+],
+[
+"highest",
+[
+"(20-24)"
+]
+]
+],
+"e": false
+},
+"MapMonsterDamageIncrease": {
+"a": "P",
+"de": "(20-24)% erhöhter Monsterschaden",
+"en": "(20-24)% increased Monster Damage",
+"k": [
+"#% erhöhter monsterschaden",
+"#% increased monster damage"
+],
+"lohn": {
+"fund": 20,
+"monster": 25
+},
+"st": [
+[
+"low",
+[
+"(5-9)"
+]
+],
+[
+"medium",
+[
+"(10-14)"
+]
+],
+[
+"high",
+[
+"(15-19)"
+]
+],
+[
+"highest",
+[
+"(20-24)"
+]
+]
+],
+"e": false
+},
+"MapMonsterSpeedIncrease": {
+"a": "P",
+"de": "Monster haben (10-15)% erhöhte Angriffs-, Zauber- und Bewegungsgeschwindigkeit",
+"en": "Monsters have (10-15)% increased Attack, Cast and Movement Speed",
+"k": [
+"monster haben #% erhöhte angriffs-, zauber- und bewegungsgeschwindigkeit",
+"monsters have #% increased attack, cast and movement speed"
+],
+"lohn": {
+"fund": 25,
+"gruppe": 9
+},
+"st": [
+[
+"high",
+[
+"(10-15)"
+]
+],
+[
+"highest",
+[
+"(10-15)"
+]
+]
+],
+"e": false
+},
+"MapMonsterCritIncrease": {
+"a": "P",
+"de": "Monster haben (260-300)% erhöhte kritische Trefferchance",
+"en": "Monsters have (260-300)% increased Critical Hit Chance",
+"k": [
+"monster haben #% erhöhte kritische trefferchance",
+"monster haben #% zu bonus für kritische treffer",
+"monsters have #% critical damage bonus",
+"monsters have #% increased critical hit chance"
+],
+"lohn": {
+"fund": 15,
+"gruppe": 9
+},
+"st": [
+[
+"low",
+[
+"(80-120)"
+]
+],
+[
+"medium",
+[
+"(140-180)"
+]
+],
+[
+"high",
+[
+"(200-240)"
+]
+],
+[
+"highest",
+[
+"(260-300)"
+]
+]
+],
+"e": false
+},
+"MapMonsterLifeIncrease": {
+"a": "P",
+"de": "(26-30)% mehr Monsterleben",
+"en": "(26-30)% more Monster Life",
+"k": [
+"#% mehr monsterleben",
+"#% more monster life"
+],
+"lohn": {
+"fund": 15,
+"monster": 23
+},
+"st": [
+[
+"low",
+[
+"(10-14)"
+]
+],
+[
+"medium",
+[
+"(15-19)"
+]
+],
+[
+"high",
+[
+"(20-25)"
+]
+],
+[
+"highest",
+[
+"(26-30)"
+]
+]
+],
+"e": false
+},
+"MapMonsterElementalResistances": {
+"a": "S",
+"de": "+(35-40)% zu Monster-Elementarwiderständen",
+"en": "+(35-40)% Monster Elemental Resistances",
+"k": [
+"#% monster elemental resistances",
+"#% zu monster-elementarwiderständen"
+],
+"lohn": {
+"fund": 10,
+"selten": 14
+},
+"st": [
+[
+"low",
+[
+"(20-24)"
+]
+],
+[
+"medium",
+[
+"(25-29)"
+]
+],
+[
+"high",
+[
+"(30-34)"
+]
+],
+[
+"highest",
+[
+"(35-40)"
+]
+]
+],
+"e": false
+},
+"MapMonsterArmoured": {
+"a": "S",
+"de": "Monster haben Rüstung",
+"en": "Monsters are Armoured",
+"k": [
+"monster haben rüstung",
+"monsters are armoured"
+],
+"lohn": {
+"fund": 15,
+"monster": 18
+},
+"st": [
+[
+"default",
+[]
+]
+],
+"e": false
+},
+"MapMonsterEvasive": {
+"a": "S",
+"de": "Monster sind ausweichend",
+"en": "Monsters are Evasive",
+"k": [
+"monster sind ausweichend",
+"monsters are evasive"
+],
+"lohn": {
+"fund": 15,
+"gruppe": 6
+},
+"st": [
+[
+"default",
+[]
+]
+],
+"e": false
+},
+"MapMonsterEnergyShield": {
+"a": "S",
+"de": "Monster erhalten (12-25)% des maximalen Lebens als extra maximalen Energieschild",
+"en": "Monsters gain (12-25)% of maximum Life as Extra maximum Energy Shield",
+"k": [
+"monster erhalten #% des maximalen lebens als extra maximalen energieschild",
+"monsters gain #% of maximum life as extra maximum energy shield"
+],
+"lohn": {
+"fund": 15,
+"selten": 13
+},
+"st": [
+[
+"default",
+[
+"(12-25)"
+]
+]
+],
+"e": false
+},
+"MapMonsterPoisoning": {
+"a": "P",
+"de": "Monster haben (34-40)% Chance, bei Treffer zu vergiften",
+"en": "Monsters have (34-40)% chance to Poison on Hit",
+"k": [
+"monster haben #% chance, bei treffer zu vergiften",
+"monsters have #% chance to poison on hit"
+],
+"lohn": {
+"fund": 10,
+"gruppe": 7
+},
+"st": [
+[
+"low",
+[
+"(13-19)"
+]
+],
+[
+"medium",
+[
+"(20-26)"
+]
+],
+[
+"high",
+[
+"(27-33)"
+]
+],
+[
+"highest",
+[
+"(34-40)"
+]
+]
+],
+"e": false
+},
+"MapMonsterBleeding": {
+"a": "P",
+"de": "Monster haben (20-25)% Chance, bei Treffer Bluten zu verursachen",
+"en": "Monsters have (20-25)% chance to inflict Bleeding on Hit",
+"k": [
+"monster haben #% chance, bei treffer bluten zu verursachen",
+"monsters have #% chance to inflict bleeding on hit"
+],
+"lohn": {
+"fund": 10,
+"kraft": 13
+},
+"st": [
+[
+"low",
+[
+"(5-10)"
+]
+],
+[
+"medium",
+[
+"(10-15)"
+]
+],
+[
+"high",
+[
+"(15-20)"
+]
+],
+[
+"highest",
+[
+"(20-25)"
+]
+]
+],
+"e": false
+},
+"MapMonsterStunAilmentThreshold": {
+"a": "S",
+"de": "Monster haben (70-79)% erhöhte Betäubungsschwelle",
+"en": "Monsters have (70-79)% increased Stun Threshold",
+"k": [
+"monster haben #% erhöhte betäubungsschwelle",
+"monster haben #% erhöhte schwelle für beeinträchtigungen",
+"monsters have #% increased ailment threshold",
+"monsters have #% increased stun threshold"
+],
+"lohn": {
+"fund": 10,
+"kraft": 13
+},
+"st": [
+[
+"low",
+[
+"(30-39)"
+]
+],
+[
+"medium",
+[
+"(40-49)"
+]
+],
+[
+"high",
+[
+"(60-69)"
+]
+],
+[
+"highest",
+[
+"(70-79)"
+]
+]
+],
+"e": false
+},
+"MapMonsterArmourBreak": {
+"a": "P",
+"de": "Monster zerbrechen Rüstung in Höhe von (30-45)% des verursachten physischen Schadens",
+"en": "Monsters Break Armour equal to (30-45)% of Physical Damage dealt",
+"k": [
+"monster zerbrechen rüstung in höhe von #% des verursachten physischen schadens",
+"monsters break armour equal to #% of physical damage dealt"
+],
+"lohn": {
+"fund": 10,
+"monster": 19
+},
+"st": [
+[
+"low",
+[
+"(15-20)"
+]
+],
+[
+"medium",
+[
+"(20-25)"
+]
+],
+[
+"high",
+[
+"(25-30)"
+]
+],
+[
+"highest",
+[
+"(30-45)"
+]
+]
+],
+"e": false
+},
+"MapMonsterAccuracy": {
+"a": "P",
+"de": "Monster haben (40-50)% erhöhte Treffgenauigkeit",
+"en": "Monsters have (40-50)% increased Accuracy Rating",
+"k": [
+"monster haben #% erhöhte treffgenauigkeit",
+"monsters have #% increased accuracy rating"
+],
+"lohn": {
+"fund": 10,
+"gruppe": 7
+},
+"st": [
+[
+"low",
+[
+"(10-20)"
+]
+],
+[
+"medium",
+[
+"(20-30)"
+]
+],
+[
+"high",
+[
+"(30-40)"
+]
+],
+[
+"highest",
+[
+"(40-50)"
+]
+]
+],
+"e": false
+},
+"MapMonsterDamageAsChaos": {
+"a": "P",
+"de": "Monster verursachen (20-24)% des Schadens als extra Chaosschaden",
+"en": "Monsters deal (20-24)% of Damage as Extra Chaos",
+"k": [
+"monster verursachen #% des schadens als extra chaosschaden",
+"monsters deal #% of damage as extra chaos"
+],
+"lohn": {
+"fund": 15,
+"selten": 15
+},
+"st": [
+[
+"low",
+[
+"(5-9)"
+]
+],
+[
+"medium",
+[
+"(10-14)"
+]
+],
+[
+"high",
+[
+"(15-19)"
+]
+],
+[
+"highest",
+[
+"(20-24)"
+]
+]
+],
+"e": false
+},
+"MapMonsterStunBuildup": {
+"a": "P",
+"de": "Monster haben (100-110)% erhöhten Betäubungsaufbau",
+"en": "Monsters have (100-110)% increased Stun Buildup",
+"k": [
+"monster haben #% erhöhten betäubungsaufbau",
+"monsters have #% increased stun buildup"
+],
+"lohn": {
+"fund": 15,
+"kraft": 13
+},
+"st": [
+[
+"low",
+[
+"(50-60)"
+]
+],
+[
+"medium",
+[
+"(70-80)"
+]
+],
+[
+"high",
+[
+"(90-100)"
+]
+],
+[
+"highest",
+[
+"(100-110)"
+]
+]
+],
+"e": false
+},
+"MapMonsterElementAilmentChance": {
+"a": "S",
+"de": "Monster haben (120-130)% erhöhte Anwendung von elementaren Beeinträchtigungen",
+"en": "Monster have (120-130)% increased Elemental Ailment Application",
+"k": [
+"monster haben #% erhöhte anwendung von elementaren beeinträchtigungen",
+"monster have #% increased elemental ailment application"
+],
+"lohn": {
+"fund": 15,
+"selten": 11
+},
+"st": [
+[
+"low",
+[
+"(60-79)"
+]
+],
+[
+"medium",
+[
+"(80-99)"
+]
+],
+[
+"high",
+[
+"(100-119)"
+]
+],
+[
+"highest",
+[
+"(120-130)"
+]
+]
+],
+"e": false
+},
+"MapPlayerEnfeeble": {
+"a": "S",
+"de": "Spieler werden periodisch verflucht mit Schwächen",
+"en": "Players are periodically Cursed with Enfeeble",
+"k": [
+"players are periodically cursed with enfeeble",
+"spieler werden periodisch verflucht mit schwächen"
+],
+"lohn": {
+"fund": 20,
+"kraft": 16
+},
+"st": [
+[
+"default",
+[]
+]
+],
+"e": false
+},
+"MapPlayerTemporalChains": {
+"a": "S",
+"de": "Spieler werden periodisch verflucht mit Fesseln der Zeit",
+"en": "Players are periodically Cursed with Temporal Chains",
+"k": [
+"players are periodically cursed with temporal chains",
+"spieler werden periodisch verflucht mit fesseln der zeit"
+],
+"lohn": {
+"fund": 20,
+"gruppe": 8
+},
+"st": [
+[
+"default",
+[]
+]
+],
+"e": false
+},
+"MapPlayerElementalWeakness": {
+"a": "S",
+"de": "Spieler werden periodisch verflucht mit Elementarempfindlichkeit",
+"en": "Players are periodically Cursed with Elemental Weakness",
+"k": [
+"players are periodically cursed with elemental weakness",
+"spieler werden periodisch verflucht mit elementarempfindlichkeit"
+],
+"lohn": {
+"fund": 20,
+"selten": 13
+},
+"st": [
+[
+"default",
+[]
+]
+],
+"e": false
+},
+"MapSpreadBurningGround": {
+"a": "S",
+"de": "Gebiet hat stellenweise entzündeten Boden",
+"en": "Area has patches of Ignited Ground",
+"k": [
+"area has patches of ignited ground",
+"gebiet hat stellenweise entzündeten boden"
+],
+"lohn": {
+"fund": 15,
+"kraft": 15
+},
+"st": [
+[
+"low",
+[]
+],
+[
+"medium",
+[]
+],
+[
+"high",
+[]
+],
+[
+"highest",
+[]
+]
+],
+"e": false
+},
+"MapSpreadChilledGround": {
+"a": "S",
+"de": "Gebiet hat stellenweise unterkühlenden Boden",
+"en": "Area has patches of Chilled Ground",
+"k": [
+"area has patches of chilled ground",
+"gebiet hat stellenweise unterkühlenden boden"
+],
+"lohn": {
+"fund": 15,
+"selten": 12
+},
+"st": [
+[
+"low",
+[]
+],
+[
+"medium",
+[]
+],
+[
+"high",
+[]
+],
+[
+"highest",
+[]
+]
+],
+"e": false
+},
+"MapSpreadShockedGround": {
+"a": "S",
+"de": "Gebiet hat stellenweise schockenden Boden",
+"en": "Area has patches of Shocked Ground",
+"k": [
+"area has patches of shocked ground",
+"gebiet hat stellenweise schockenden boden"
+],
+"lohn": {
+"fund": 15,
+"gruppe": 7
+},
+"st": [
+[
+"low",
+[]
+],
+[
+"medium",
+[]
+],
+[
+"high",
+[]
+],
+[
+"highest",
+[]
+]
+],
+"e": false
+},
+"MapMonstersElementalPenetration": {
+"a": "P",
+"de": "Monsterschaden durchdringt (14-16)% Elementarwiderstände",
+"en": "Monster Damage Penetrates (14-16)% Elemental Resistances",
+"k": [
+"monster damage penetrates #% elemental resistances",
+"monsterschaden durchdringt #% elementarwiderstände"
+],
+"lohn": {
+"fund": 20,
+"selten": 16
+},
+"st": [
+[
+"low",
+[
+"(6-8)"
+]
+],
+[
+"medium",
+[
+"(9-11)"
+]
+],
+[
+"high",
+[
+"(12-14)"
+]
+],
+[
+"highest",
+[
+"(14-16)"
+]
+]
+],
+"e": false
+},
+"MapPlayerMaximumResists": {
+"a": "S",
+"de": "-(10-8)% maximale Spielerwiderstände",
+"en": "-(10-8)% maximum Player Resistances",
+"k": [
+"#% maximale spielerwiderstände",
+"#% maximum player resistances"
+],
+"lohn": {
+"fund": 25,
+"gruppe": 10
+},
+"st": [
+[
+"low",
+[
+"(4-3)"
+]
+],
+[
+"medium",
+[
+"(6-4)"
+]
+],
+[
+"high",
+[
+"(8-6)"
+]
+],
+[
+"highest",
+[
+"(10-8)"
+]
+]
+],
+"e": false
+},
+"MapPlayerFlaskChargeGain": {
+"a": "S",
+"de": "Spieler erhalten (35-30)% verringerte Fläschchenfüllungen",
+"en": "Players gain (35-30)% reduced Flask Charges",
+"k": [
+"players gain #% reduced flask charges",
+"spieler erhalten #% verringerte fläschchenfüllungen"
+],
+"lohn": {
+"fund": 15,
+"gruppe": 7
+},
+"st": [
+[
+"low",
+[
+"(24-20)"
+]
+],
+[
+"medium",
+[
+"(29-25)"
+]
+],
+[
+"high",
+[
+"(35-30)"
+]
+],
+[
+"highest",
+[
+"(35-30)"
+]
+]
+],
+"e": false
+},
+"MapPlayerRecoveryRate": {
+"a": "S",
+"de": "Spieler haben (40-36)% weniger Lebens-, Mana- und Energieschild-Wiederherstellungsrate",
+"en": "Players have (40-36)% less Recovery Rate of Life and Energy Shield",
+"k": [
+"players have #% less recovery rate of life and energy shield",
+"spieler haben #% weniger lebens-, mana- und energieschild-wiederherstellungsrate"
+],
+"lohn": {
+"fund": 20,
+"selten": 15
+},
+"st": [
+[
+"low",
+[
+"(29-20)"
+]
+],
+[
+"medium",
+[
+"(35-30)"
+]
+],
+[
+"high",
+[
+"(40-36)"
+]
+],
+[
+"highest",
+[
+"(40-36)"
+]
+]
+],
+"e": false
+},
+"MapPlayerCooldownRecovery": {
+"a": "S",
+"de": "Spieler haben (30-25)% weniger Abklingzeit-Rate",
+"en": "Players have (30-25)% less Cooldown Recovery Rate",
+"k": [
+"players have #% less cooldown recovery rate",
+"spieler haben #% weniger abklingzeit-rate"
+],
+"lohn": {
+"fund": 15,
+"selten": 12
+},
+"st": [
+[
+"low",
+[
+"(20-15)"
+]
+],
+[
+"medium",
+[
+"(25-20)"
+]
+],
+[
+"high",
+[
+"(30-25)"
+]
+],
+[
+"highest",
+[
+"(30-25)"
+]
+]
+],
+"e": false
+},
+"MapMonstersBaseSelfCriticalMultiplier": {
+"a": "S",
+"de": "Monster erleiden (26-30)% verringerten extra Schaden von kritischen Treffern",
+"en": "Monsters take (26-30)% reduced Extra Damage from Critical Hits",
+"k": [
+"monster erleiden #% verringerten extra schaden von kritischen treffern",
+"monsters take #% reduced extra damage from critical hits"
+],
+"lohn": {
+"fund": 10,
+"monster": 18
+},
+"st": [
+[
+"low",
+[
+"(15-19)"
+]
+],
+[
+"medium",
+[
+"(20-25)"
+]
+],
+[
+"high",
+[
+"(26-30)"
+]
+],
+[
+"highest",
+[
+"(26-30)"
+]
+]
+],
+"e": false
+},
+"MapMonstersCurseEffectOnSelf": {
+"a": "S",
+"de": "(50-40)% weniger Wirkung von Flüchen auf Monster",
+"en": "(50-40)% less effect of Curses on Monsters",
+"k": [
+"#% less effect of curses on monsters",
+"#% weniger wirkung von flüchen auf monster"
+],
+"lohn": {
+"fund": 10,
+"selten": 10
+},
+"st": [
+[
+"low",
+[
+"(30-20)"
+]
+],
+[
+"medium",
+[
+"(40-30)"
+]
+],
+[
+"high",
+[
+"(50-40)"
+]
+],
+[
+"highest",
+[
+"(50-40)"
+]
+]
+],
+"e": false
+},
+"MapAbyssalOverrun": {
+"a": "P",
+"de": "Gebiet enthält (14-18) zusätzliche Abgründe",
+"en": "Area contains (14-18) additional Abysses",
+"k": [
+"# additional rare monsters are spawned from abysses",
+"abgründe beschwören # zusätzliche seltene monster",
+"area contains # additional abysses",
+"area is overrun by the abyssal",
+"gebiet enthält # zusätzliche abgründe",
+"gebiet ist von den abgründigen überrannt"
+],
+"lohn": {},
+"st": [
+[
+"map",
+[
+"(14-18)"
+]
+]
+],
+"e": true
+},
+"MapAbyssalAdditionalPits": {
+"a": "P",
+"de": "Gebiet enthält (2-3) zusätzliche Abgründe",
+"en": "Area contains (2-3) additional Abysses",
+"k": [
+"area contains # additional abysses",
+"gebiet enthält # zusätzliche abgründe"
+],
+"lohn": {},
+"st": [
+[
+"map",
+[
+"(2-3)"
+]
+]
+],
+"e": true
+},
+"MapAbyssalIncreasedAbyssMonsters": {
+"a": "P",
+"de": "Abgründe beschwören (50-100)% erhöhte Monster",
+"en": "Abysses spawn (50-100)% increased Monsters",
+"k": [
+"abgründe beschwören #% erhöhte monster",
+"abysses spawn #% increased monsters"
+],
+"lohn": {},
+"st": [
+[
+"map",
+[
+"(50-100)"
+]
+]
+],
+"e": true
+},
+"MapAbyssalAbyssMonsterExperience": {
+"a": "P",
+"de": "Abgrund-Monster gewähren (50-100)% erhöhte Erfahrung",
+"en": "Abyssal Monsters grant (50-100)% increased Experience",
+"k": [
+"abgrund-monster gewähren #% erhöhte erfahrung",
+"abyssal monsters grant #% increased experience"
+],
+"lohn": {},
+"st": [
+[
+"map",
+[
+"(50-100)"
+]
+]
+],
+"e": true
+},
+"MapAbyssCracksAlwaysLeadToDepths": {
+"a": "P",
+"de": "Abgründe führen zu Abgründigen Tiefen",
+"en": "Abysses lead to an Abyssal Depths",
+"k": [
+"abgründe führen zu abgründigen tiefen",
+"abysses lead to an abyssal depths"
+],
+"lohn": {},
+"st": [
+[
+"map",
+[]
+]
+],
+"e": true
+},
+"MapAbyssAlwaysContainsBoss": {
+"a": "P",
+"de": "Abgründe führen zu einem Abgründigen Boss",
+"en": "Abysses lead to an Abyssal Boss",
+"k": [
+"abgründe führen zu einem abgründigen boss",
+"abysses lead to an abyssal boss"
+],
+"lohn": {},
+"st": [
+[
+"map",
+[]
+]
+],
+"e": true
+},
+"MapAbyssCracksAllMagicMonsterChance": {
+"a": "P",
+"de": "Abgrund-Risse haben (40-60)% Chance, alle Monster als mindestens magisch zu beschwören",
+"en": "Abyss Cracks have (40-60)% chance to spawn all Monsters as at least Magic",
+"k": [
+"abgrund-gruben haben #% chance, alle monster als mindestens magisch zu beschwören",
+"abgrund-risse haben #% chance, alle monster als mindestens magisch zu beschwören",
+"abyss cracks have #% chance to spawn all monsters as at least magic",
+"abyss pits have #% chance to spawn all monsters as at least magic"
+],
+"lohn": {},
+"st": [
+[
+"map",
+[
+"(40-60)"
+]
+]
+],
+"e": true
+},
+"MapAbyssDifficultyRewardIncreasePerPit": {
+"a": "P",
+"de": "Abgrund-Monster haben erhöhte Schwierigkeit und Belohnungen für jede geschlossene Grube",
+"en": "Abyssal Monsters have increased Difficulty and Reward for each closed Pit",
+"k": [
+"abgrund-monster haben erhöhte schwierigkeit und belohnungen für jede geschlossene grube",
+"abyssal monsters have increased difficulty and reward for each closed pit"
+],
+"lohn": {},
+"st": [
+[
+"map",
+[]
+]
+],
+"e": true
+},
+"MapAbyssContainsHarvester": {
+"a": "P",
+"de": "Gebiet enthält eine zusätzliche Inkubatorkönigin",
+"en": "Area contains an additional Incubator Queen",
+"k": [
+"area contains an additional incubator queen",
+"gebiet enthält eine zusätzliche inkubatorkönigin"
+],
+"lohn": {},
+"st": [
+[
+"map",
+[]
+]
+],
+"e": true
+},
+"MapAbyssModManaSiphonGround": {
+"a": "S",
+"de": "Gebiet hat stellenweise Mana entziehenden Boden",
+"en": "Area has patches of Mana Siphoning Ground",
+"k": [
+"area has patches of mana siphoning ground",
+"gebiet hat stellenweise mana entziehenden boden"
+],
+"lohn": {},
+"st": [
+[
+"map",
+[]
+]
+],
+"e": true
+},
+"MapAbyssRareMonstersAbyssalModifier": {
+"a": "P",
+"de": "Natürliche seltene Monster im Gebiet haben 1 extra abgründigen Modifikator",
+"en": "Natural Rare Monsters in Area have 1 extra Abyssal Modifier",
+"k": [
+"natural rare monsters in area have # extra abyssal modifier",
+"natürliche seltene monster im gebiet haben # extra abgründigen modifikator"
+],
+"lohn": {},
+"st": [
+[
+"map",
+[
+"1"
+]
+]
+],
+"e": true
+},
+"MapAbyssRareMonstersSoulEater": {
+"a": "S",
+"de": "Natürliche seltene Monster im Gebiet fressen die Seelen von in ihrer Präsenz getöteten Monstern",
+"en": "Natural Rare Monsters in Area Eat the Souls of slain Monsters in their Presence",
+"k": [
+"natural rare monsters in area eat the souls of slain monsters in their presence",
+"natürliche seltene monster im gebiet fressen die seelen von in ihrer präsenz getöteten monstern",
+"players steal the eaten souls of slain rare monsters in area",
+"spieler stehlen die gefressenen seelen von getöteten seltenen monstern im gebiet"
+],
+"lohn": {},
+"st": [
+[
+"map",
+[]
+]
+],
+"e": true
+},
+"MapAbyssGuaranteeRewards": {
+"a": "P",
+"de": "Abgrund-Gruben im Gebiet haben immer Belohnungen",
+"en": "Abyss Pits in Area always have Rewards",
+"k": [
+"abgrund-gruben im gebiet haben immer belohnungen",
+"abyss pits in area always have rewards"
+],
+"lohn": {},
+"st": [
+[
+"map",
+[]
+]
+],
+"e": true
+},
+"MapAbyssVines": {
+"a": "S",
+"de": "Monster wenden bei Treffer 1 Greifende Ranke an",
+"en": "Monsters inflict 1 Grasping Vine on Hit",
+"k": [
+"monster wenden bei treffer # greifende ranke an",
+"monsters inflict # grasping vine on hit"
+],
+"lohn": {},
+"st": [
+[
+"map",
+[
+"1"
+]
+]
+],
+"e": true
+},
+"MapAbyssActionSpeed": {
+"a": "S",
+"de": "Spieler haben 3% weniger Bewegungs- und Fertigkeitengeschwindigkeit für jedes Mal, das sie kürzlich eine Fertigkeit benutzt haben",
+"en": "Players have 3% less Movement and Skill Speed for each time they've used a Skill Recently",
+"k": [
+"players have #% less movement and skill speed for each time they've used a skill recently",
+"spieler haben #% weniger bewegungs- und fertigkeitengeschwindigkeit für jedes mal, das sie kürzlich eine fertigkeit benutzt haben"
+],
+"lohn": {},
+"st": [
+[
+"map",
+[
+"3"
+]
+]
+],
+"e": true
+},
+"MapAbyssDamageRotation": {
+"a": "S",
+"de": "Spieler und ihre Kreaturen verursachen alle 10 Sekunden für 3 Sekunden keinen Schaden",
+"en": "Players and their Minions deal no damage for 3 out of every 10 seconds",
+"k": [
+"players and their minions deal no damage for # out of every # seconds",
+"spieler und ihre kreaturen verursachen alle # sekunden für # sekunden keinen schaden"
+],
+"lohn": {},
+"st": [
+[
+"map",
+[
+"10"
+]
+]
+],
+"e": true
+},
+"MapAbyssMarkedForDeath": {
+"a": "S",
+"de": "Spieler sind für 10 Sekunden dem Tod geweiht,",
+"en": "Players are Marked for Death for 10 seconds",
+"k": [
+"after killing a rare or unique monster",
+"nachdem sie ein seltenes oder einzigartiges monster getötet haben",
+"players are marked for death for # seconds",
+"spieler sind für # sekunden dem tod geweiht,"
+],
+"lohn": {},
+"st": [
+[
+"map",
+[
+"10"
+]
+]
+],
+"e": true
+}
+}

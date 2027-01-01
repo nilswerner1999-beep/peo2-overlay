@@ -31,7 +31,7 @@ const EV={
  hinweis:['Hinweise','blau','haken',['Steppe','Gebiet Stufe 79, mit Boss. Volle Erfahrung.',''],['gleit','klick','klein',[]]]};
 const AN={gleit:'Gleiten',schlag:'Einschlag',stempel:'Stempel',letter:'Buchstaben fliegen',muenze:'Münzdrehung',hoch:'Rakete',fall:'Aufprall',falt:'Auffalten',glut:'Aus der Glut',herz:'Herzschlag',vorhang:'Vorhang',domino:'Domino',riss:'Zerrissen',wirbel:'Wirbelsturm'};
 const TO={glocke:'Glocken',klick:'Klick',gong:'Gong',einschlag:'Einschlag',amboss:'Amboss',trommel:'Kriegstrommel',donner:'Donner',aufladen:'Aufladen und Knall',fanfare:'Fanfare',aufstieg:'Aufstieg',chor:'Chor',muenzen:'Münzen',jackpot:'Jackpot-Klang',serie:'Tonleiter',herzschlag:'Herzschlag-Ton',arcade:'8-Bit',stumm:'Kein Ton'};
-const GR={klein:'Klein am Rand',karte:'Karte',banner:'Banner quer',voll:'Vollbild'};
+const GR={klein:'Klein',karte:'Karte',banner:'Banner quer',voll:'Vollbild'};
 const EF={welle:'Druckwelle',funken:'Funken',konfetti:'Konfetti',strahlen:'Lichtstrahlen',muenzen:'Münzregen',glutfunken:'Glut von unten',blitze:'Blitze',risse:'Risse im Bild',rand:'Rand glüht',beben:'Beben'};
 const ST={ruhig:['Ruhig','Kleine Karten, leise Glocken'],fancy:['Fancy','Zu jedem Anlass passend'],irre:['Eskalation','Alles, immer, laut'],schmiede:['Schmiede','Glut, Amboss, Trommel'],arcade:['Spielhalle','Bunt mit 8-Bit']};
 const TH={gold:'Messing',schmiede:'Schmiede',arcade:'Arcade',geister:'Geister',frost:'Frost'};
@@ -41,9 +41,8 @@ function stil(st,id){const [,,,,[a,t,g,e]]=EV[id],i=IDS.indexOf(id);if(st==='fan
  if(st==='irre')return{a:['tod','knapp'].includes(id)?a:['wirbel','letter','schlag','riss'][i%4],t,g:id==='hinweis'||id==='halbzeit'?'klein':g==='klein'?'karte':g==='karte'?'banner':'voll',e:id==='tod'?['risse','beben']:['hinweis','halbzeit'].includes(id)?[]:['welle','funken','konfetti','strahlen','beben']};
  if(st==='schmiede')return{a:['glut','stempel','schlag'][i%3],t:['hinweis','karte','halbzeit'].includes(id)?'klick':['amboss','trommel','aufladen','gong'][i%4],g:id==='hinweis'?'klein':g,e:id==='hinweis'?[]:['glutfunken','welle']};
  if(st==='arcade')return{a:['domino','muenze','letter','hoch'][i%4],t:id==='jackpot'?'jackpot':'arcade',g:id==='hinweis'?'klein':g,e:id==='hinweis'?[]:['konfetti']};
- if(id==='rekord')return{a:'domino',t:'klick',g:'banner',e:['rand']};
  return{a:'gleit',t:id==='tod'||id==='gefahr'?'gong':['karte','hinweis','halbzeit'].includes(id)?'klick':'glocke',g:['stufe','jackpot','ende'].includes(id)?'karte':'klein',e:[]}}
-const VOR={stil:'ruhig',laut:38,ev:{},thema:'gold',stumm:false,nacht:true,nachtAb:22,nachtBis:7,tonWann:'gross',kampfKlein:true,blitze:true,gold:true,steigern:true,sparen:true,rahmen:true,element:true,sprueche:true,preis:true,herz:true,herzTon:true,leiste:true,bossUhr:true,xp:true,foto:true,auftritt:true};
+const VOR={stil:'ruhig',laut:38,ev:{},thema:'gold',stumm:false,nacht:true,nachtAb:22,nachtBis:7,tonWann:'gross',kampfKlein:true,blitze:true,gold:true,steigern:true,sparen:true,rahmen:false,element:true,sprueche:true,preis:true,herz:true,herzTon:true,leiste:true,bossUhr:true,xp:true,foto:true,auftritt:true,uhr:'kurz',ort:'unten'};
 const voll=s=>({...VOR,...(s||{})});
 // So kommt ein Anlass: Stil plus eigene Aenderungen
 const fuer=(s,id)=>{const v=voll(s);return{...stil(v.stil in ST?v.stil:'ruhig',id in EV?id:'hinweis'),an:true,ton:true,...(v.ev?.[id]||{})}};

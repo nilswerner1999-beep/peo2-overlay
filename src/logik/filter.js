@@ -39,7 +39,9 @@ const RA=require('../daten/raenge.json');
 const STUFEN={entspannt:'Entspannt',lohnend:'Lohnend',spitze:'Nur Spitze'};const alsStufe=s=>({kampagne:'entspannt',maps:'lohnend'})[s]||(STUFEN[s]?s:'lohnend');
 // Ab welcher Stufe dir eine ungeschnittene Fertigkeitengemme noch hilft
 const GEMAB=s=>s>=72?15:s>=65?14:s>=58?13:0;
-function baue({kurse,uniques,exProDiv,char,streng,stand,ex=null,kampagne=false,stumm=[],schwach=[],phiolen=[],gesperrt=[],regeln=null,gemBedarf=[]}){const out=[];const R4=regeln||RA;const st=alsStufe(streng);
+// Selten gehandelt heisst: Der Kurs ist oft zu hoch. Dann zaehlt nur ein Drittel, ausser du hast den Preis selbst abgelesen
+const echt=k=>!k.eigen&&k.vol!==undefined&&k.vol<2?{...k,div:k.div/3}:k;
+function baue({kurse:kurse0,uniques,exProDiv,char,streng,stand,ex=null,kampagne=false,stumm=[],schwach=[],phiolen=[],gesperrt=[],regeln=null,gemBedarf=[]}){const kurse=kurse0.map(echt),out=[];const R4=regeln||RA;const st=alsStufe(streng);
  const block=(titel,bed,stil,art='Show')=>out.push(`${art} # ${titel}`,...bed.map(b=>'\t'+b),...(art==='Hide'?[]:STIL[stil].filter(z=>!stumm.includes(famVon(stil))||!/^PlayAlert/.test(z)).map(z=>'\t'+z)),'');
  const viel=exProDiv/4,grad=(e,f)=>e>=viel?'viel':e>=20?f+'5':e>=5?f:e>=.5?f+'K':f+'0';
  const NAME={geld:'Waehrung',zutat:'Zutaten zum Craften',rune:'Runen und Seelenkerne',gemme:'Gemmen',karte:'Schluessel und Fragmente',keim:'Risse'};
@@ -111,6 +113,7 @@ function baue({kurse,uniques,exProDiv,char,streng,stand,ex=null,kampagne=false,s
   if(scharf)block('Andere Flaeschchen und Phiolen ausblenden',[ab65,FL,'Rarity Normal Magic'],null,'Hide')}
  block('Flaeschchen und Phiolen',[FL],'zeit');
  // Wegsteine: Karte der Stufe t hat Gebietsstufe 64 + t. Fuenf Stufen darunter braucht man sie nicht mehr
+ if(char.tierMax&&char.tierMax<15)block('Wegsteine, hoeher als deine beste Karte',['Class == "Waystones"',`WaystoneTier >= ${char.tierMax+1}`],'karte5');
  block('Wegsteine, hoechste Stufen',['Class == "Waystones"','WaystoneTier >= 14'],'karte');
  for(let t=15;t>=6;t--)block(`Wegsteine weit unter deiner Karte (Stufe ${t})`,['Class == "Waystones"',`AreaLevel >= ${64+t}`,`WaystoneTier <= ${t-5}`],spitze?null:'schrott',spitze?'Hide':'Show');
  for(let t=15;t>=3;t--)block(`Wegsteine unter deiner Karte (Stufe ${t})`,['Class == "Waystones"',`AreaLevel >= ${64+t}`,`WaystoneTier <= ${t-2}`],'karteK');

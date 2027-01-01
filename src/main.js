@@ -25,7 +25,7 @@ async function charakterLesen(bild,laut,ohneBilder){const nr=++leseNr,alt=()=>nr
 // Offizielle Symbolbilder: einmal laden, selbst pruefen, dann erkennt die Truhe fast alles ohne Anlernen
 let symbole=null;const SB=require('./spielbild');let spielbild=null;function symboleStart(){const px=(d,g)=>{const n=nativeImage.createFromPath(d);return n.isEmpty()?null:(g?n.resize({width:g,height:g,quality:'best'}):n).toBitmap()};symbole=require('./symbole')({ordner:path.join(app.getPath('userData'),'symbole'),px});setTimeout(()=>symbole.atlas().catch(()=>{}).then(()=>symbole.holen()).then(async r=>{await symbole.atlas();return r}).then(()=>panel?.webContents.send('neu')).catch(()=>{}),1500)}
 let liestGerade=false,f3Zeit=0;
-async function lesenLaut(){const auf=()=>{if(!panel._geht)panel.setOpacity(durch?.8:1);karte.setOpacity(1)};panel.setOpacity(0);karte.setOpacity(0);await new Promise(f=>setTimeout(f,180));let b;try{b=await aufnahme()}finally{auf()}grund(b);let r=await charakterLesen(b,true);
+async function lesenLaut(){const auf=()=>{if(!panel._geht)panel.setOpacity(durch?.94:1);karte.setOpacity(1)};panel.setOpacity(0);karte.setOpacity(0);await new Promise(f=>setTimeout(f,180));let b;try{b=await aufnahme()}finally{auf()}grund(b);let r=await charakterLesen(b,true);
   // Einmal in Ruhe nachfassen: Manchmal ist das erste Bild noch im Uebergang
   if(r?.fehler&&(panel.isVisible()&&!panel._geht)&&!/passt nicht|Startpunkt|geskillten/.test(r.fehler)){panel.setOpacity(0);karte.setOpacity(0);await new Promise(f=>setTimeout(f,600));try{b=await aufnahme()}finally{auf()}r=await charakterLesen(b,true)}return r}
 // Der Passivbaum passt nie ganz auf den Bildschirm. Beim Mitlesen schiebt man ihn im Spiel herum, das Overlay macht nur Bilder und setzt sie zusammen
@@ -36,7 +36,7 @@ async function baumMitlesen(){if(mitlesen)return{};if(!spielSuchen())return{fehl
  try{if(panel.isVisible())panelWeg();win.nachVorne(spielHwnd);await w(450);sag();
   while(!m.stop&&Date.now()<ende){await w(350);if(win.vorne()!==spielHwnd){if(++leer>12)break;continue}const bild=await lesen.aufnahme();
    // Das eigene Fenster liegt auf dem Bild: Was darunter liegt, zaehlt nicht
-   const d=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()),b=mini.getBounds(),f=d.scaleFactor,maske=[b.x-d.bounds.x,b.y-d.bounds.y,b.x+b.width-d.bounds.x,b.y+b.height-d.bounds.y].map(x=>x*f);
+   const d=spielSchirm(),b=mini.getBounds(),f=d.scaleFactor,maske=[b.x-d.bounds.x,b.y-d.bounds.y,b.x+b.width-d.bounds.x,b.y+b.height-d.bounds.y].map(x=>x*f);
    let r=await lesen.baum(bild,...dienst.baumStand(),{maske,nur:fest?[fest*.985,fest*1.015]:undefined});if(m.stop)break;if(r.fehlt){if(r.fehlt==='grund'&&++leer>8)break;if(r.fehlt!=='grund')fest=null;continue}
    leer=0;fest=r.lage.s;const g=dienst.baumGelesen(r,true);if(g.fehler)continue;gelesen++;rest=g.rest;if(!rest)break;sag()}
  }catch(e){return{fehler:'Ablesen fehlgeschlagen: '+e.message}}finally{mitlesen=null;inselWeg()}
@@ -57,7 +57,7 @@ async function panelZeigen(auf){
  // Angepinnt: F3 liest nur ab, das Fenster bleibt stehen. Zweimal schnell F3 schliesst es trotzdem
  if(panel.isVisible()&&dienst._s().angepinnt){if(doppelt)return panelWeg();if(liestGerade)return;liestGerade=true;if(spielHwnd&&win.vorne()!==spielHwnd)win.nachVorne(spielHwnd);try{const r=await lesenLaut();if(panel.isVisible()&&!panel._geht)hypeZeig({art:'hinweis',t:r?.fehler?'Nicht erkannt':'Abgelesen',z:r?.fehler||r?.ok||'',bild:r?.fehler?'warnung':'haken',w:1,l:[`Angepinnt: Zweimal schnell ${dienst._s().tastePanel} schließt das Fenster.`]})}catch{}finally{liestGerade=false}return}
  // Hat man im Spiel inzwischen ein anderes Truhenfach angeklickt, wird dieses gelesen. Sonst schliesst die Taste das Fenster
- if(panel.isVisible()){if(typeof auf!=='string'&&!doppelt&&!liestGerade&&!panel._geht&&reiterZuletzt&&spielHwnd&&win.vorne()===spielHwnd){liestGerade=true;try{panel.setOpacity(0);karte.setOpacity(0);await new Promise(f=>setTimeout(f,180));const b=await aufnahme();karte.setOpacity(1);if(lesen.truheOffen(b)&&lesen.reiterAnders(reiterZuletzt,lesen.truheReiter(b))){panel.setOpacity(durch?.8:1);await charakterLesen(b,true);return}}catch{}finally{karte.setOpacity(1);liestGerade=false}}return panelWeg()}
+ if(panel.isVisible()){if(typeof auf!=='string'&&!doppelt&&!liestGerade&&!panel._geht&&reiterZuletzt&&spielHwnd&&win.vorne()===spielHwnd){liestGerade=true;try{panel.setOpacity(0);karte.setOpacity(0);await new Promise(f=>setTimeout(f,180));const b=await aufnahme();karte.setOpacity(1);if(lesen.truheOffen(b)&&lesen.reiterAnders(reiterZuletzt,lesen.truheReiter(b))){panel.setOpacity(durch?.94:1);await charakterLesen(b,true);return}}catch{}finally{karte.setOpacity(1);liestGerade=false}}return panelWeg()}
  if(typeof auf!=='string'&&spielHwnd&&win.vorne()===spielHwnd){try{const b=bildNeu=await aufnahme();charakterLesen(b,false)}catch{}if(panel.isVisible())return;ortWo=bildNeu&&lesen.truheOffen(bildNeu)?'truhe':ruheOrt?'stadt':'karte';if(!ziel&&log.pfad)ziel=dienst.merkOrt(ortWo)[ortWo]||{truhe:'berater',stadt:'craft',karte:'heute'}[ortWo]}
  miniWeg();panel.setBounds(masse());panel.setOpacity(1);grund(bildNeu);panel.webContents.send('zeigen',ziel||null);panel.show();panel.focus();updateSuchen();P.beiBedarf()}
 // Schmale Leiste am Rand, breit nur fuer Baum und Tabellen. Gemerkt wird die Kante, an der sie haengt
@@ -65,7 +65,7 @@ const SCHMAL=500,WEIT=980; // samt 10 Pixel Rand rundum fuer den weichen Schatte
 // Ansicht „Mitte“: volle Hoehe, links bleibt die Truhe frei, rechts das Inventar. Beide Fenster des Spiels sind immer gut 0,6 Bildschirmhoehen breit
 const mitteAn=()=>dienst._s().ansicht==='mitte';
 function masseMitte(d){const l=Math.round(d.height*.622),r=Math.round(d.height*.606),b=Math.max(440,d.width-l-r);return{x:d.x+Math.min(l,Math.max(0,Math.round((d.width-b)/2+(l-r)/2))),y:d.y,width:Math.round(b),height:d.height}}
-function masse(){if(mitteAn()){const b=panel.getBounds(),d=panel.isVisible()?screen.getDisplayMatching(b):screen.getDisplayNearestPoint(screen.getCursorScreenPoint());return masseMitte(d.bounds)}const {seite,leiste:l}=dienst._s(),re=seite==='rechts';const da=l&&screen.getAllDisplays().find(({workArea:a})=>l.kante>=a.x-20&&l.kante<=a.x+a.width+20&&l.y>=a.y-10&&l.y<a.y+a.height-100);const d=(da||screen.getDisplayNearestPoint(screen.getCursorScreenPoint())).workArea;
+function masse(){if(mitteAn()){const b=panel.getBounds(),d=panel.isVisible()?screen.getDisplayMatching(b):spielSchirm();return masseMitte(d.bounds)}const {seite,leiste:l}=dienst._s(),re=seite==='rechts';const da=l&&screen.getAllDisplays().find(({workArea:a})=>l.kante>=a.x-20&&l.kante<=a.x+a.width+20&&l.y>=a.y-10&&l.y<a.y+a.height-100);const d=(da||spielSchirm()).workArea;
  const b=Math.min(d.width-20,Math.max(440,(weit?l?.w:l?.s)||(weit?WEIT:SCHMAL))),h=Math.min(d.height,(da&&l.h)||Math.round(d.height*.88)),k=da?l.kante:re?d.x+d.width:d.x;
  return{x:Math.round(Math.max(d.x,Math.min(d.x+d.width-b,re?k-b:k))),y:Math.max(d.y,Math.min(da?l.y:d.y,d.y+d.height-h)),width:Math.round(b),height:h}}
 function masseMerken(){if(!panel.isVisible()||TEST||mitteAn())return;const b=panel.getBounds(),{seite,leiste:l}=dienst._s();dienst.setze('leiste',{...l,kante:seite==='rechts'?b.x+b.width:b.x,y:b.y,h:b.height,[weit?'w':'s']:b.width})}
@@ -80,11 +80,16 @@ const MINI=54;function miniZeigen(){const m=dienst._s().mini;if(inselAn||!m?.an|
 function miniWeg(){if(inselAn)return inselWeg();if(mini?.isVisible())mini.hide()}
 // Die Show: eine Sorte Meldung fuer alles, vom Hinweis bis zum Rekord. Klicks gehen immer durch, das Fenster ist nur da, solange etwas laeuft
 const SHOW=require('./logik/show'),HYP=require('./logik/hype');
+// Alles erscheint nur auf dem Bildschirm, auf dem das Spiel laeuft, egal wo die Maus gerade ist
+let schirmMerk=null;function spielSchirm(){try{const r=spielHwnd&&win.lebt(spielHwnd)?win.rechteck(spielHwnd):null;if(r)schirmMerk=screen.getDisplayMatching(screen.screenToDipRect(null,r)).id}catch{}return screen.getAllDisplays().find(d=>d.id===schirmMerk)||screen.getPrimaryDisplay()}
+lesen.schirm(spielSchirm);
 let hype=null,hud=null,auge=null,augeAn=false,augeWeg=0,augeFehl=0,ruheOrt=false,standAn=false,boss=null,zielMerk=null,grossZahl=0,goldZahl=Math.floor(Math.random()*40),fotoZeit=0,lahmGesagt=false;const puffer=[],spaeter=[];let pufferT=null;
 const std=()=>new Date().getHours(),lautJetzt=()=>SHOW.laut(dienst._s().show,std()),spielVorn=()=>!!spielHwnd&&win.vorne()===spielHwnd;
 // Kleine Karten sitzen rechts unter der Minikarte. Haengt das Fenster rechts, kommen sie links
 const linksAn=()=>!!panel?.isVisible()&&!mitteAn()&&dienst._s().seite==='rechts';
-function hypeOrt(){const d=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).bounds;hype.setBounds({x:d.x,y:d.y,width:d.width,height:d.height});if(!hype.isVisible()){hype.showInactive();hype.moveTop()}}
+// Das Show-Fenster ist nur so gross wie noetig: ein kleiner Platz unten links neben der Mitte oder rechts am Rand. Den ganzen Bildschirm nimmt es nur fuer Effekte und grosse Karten
+const zoomVon=d=>Math.max(.82,Math.min(1.6,d.height/1440));
+let hypeRaum=null;function hypeOrt(raum='voll'){const d=spielSchirm().bounds,z=zoomVon(d),h=d.height;if(hype.isVisible()&&hypeRaum&&hypeRaum!==raum)raum='voll';const b=raum==='unten'?{x:d.x+Math.round(h*.611)-8,y:d.y+h-Math.round(h*.0225+30*z)-Math.round(260*z),width:Math.round(372*z),height:Math.round(260*z)}:raum==='seite'?{x:linksAn()?d.x:d.x+d.width-Math.round(300*z),y:d.y+Math.round(h*.6),width:Math.round(300*z),height:Math.round(190*z)}:{x:d.x,y:d.y,width:d.width,height:h};if(hypeRaum!==raum||!hype.isVisible()){hypeRaum=raum;hype.webContents.send('raum',{raum,z})}hype.setBounds(b);if(!hype.isVisible()){hype.showInactive();hype.moveTop()}}
 const artSenden=()=>{const s=dienst._s(),v=SHOW.voll(s.show);hype.webContents.send('hypeArt',{ruhig:s.bewegung===false,sanft:!v.blitze,sparen:v.sparen})};
 function hypeZeig(e,probe){const s=dienst._s();if(!hype||s.hype==='aus'&&!probe)return false;const h=dienst.hype(e,probe);if(!h)return false;if(!probe&&!spielVorn()&&!panel.isVisible())return false;h.c=SHOW.fuer(s.show,h.id);if(!h.c.an&&!probe)return false;if(probe){sende(h,true);return true}
  // Was fast gleichzeitig kommt, wird eine Karte
@@ -99,8 +104,8 @@ async function sende(h,probe){const s=dienst._s(),v=SHOW.voll(s.show),gross=SHOW
   if(v.foto&&(['rekord','jackpot'].includes(h.id)||h.rekord)&&spielVorn()&&Date.now()-fotoZeit>6e4){fotoZeit=Date.now();await rekordBild(h).catch(()=>{})}}
  const st=dienst.sitzung(),stufe=v.steigern&&gross&&!probe?Math.min(3,Math.floor((st?.laufMs||0)/36e5)+Math.floor(grossZahl/5)):0;
  const eig=v.ev?.[h.id]?.spr?.length;h.spruch=h.id==='hinweis'||h.id==='halbzeit'||h.id==='gefahr'?null:dienst.spruch(h.id);h.eigen=!!eig;
- h.thema=v.thema;h.links=linksAn();h.ms=SHOW.dauer(h.c.g,text);h.laut=lautJetzt();h.ton=SHOW.klingt(v,h.c);h.goldig=v.gold&&h.id!=='hinweis'&&!probe&&++goldZahl%50===0;h.farbeEl=v.element&&['boss','hit','rekord','combo'].includes(h.id)?{feuer:'feuer',kaelte:'kaelte',blitz:'blitz',chaos:'chaos'}[dienst.element()]||null:null;h.brennt=!!v.rahmen&&dienst.zustand().char.serie>=10;h.schritt=h.id==='serie'?HYP.SERIE.indexOf(parseInt(h.gross,10)):undefined;h.extra=[[],['rand'],['rand','funken'],['rand','funken','welle']][stufe];if(h.bild2)h.foto=h.bild2;if(s.spar){h.c={...h.c,e:[]};h.extra=[];h.brennt=false}
- artSenden();hypeOrt();hype.webContents.send('zeig',h)}
+ h.thema=v.thema;h.links=linksAn();h.wo=v.ort==='rechts'||['auftritt','halbzeit','combo','hit'].includes(h.id)?'seite':'unten';h.ms=SHOW.dauer(h.c.g,text);h.laut=lautJetzt();h.ton=SHOW.klingt(v,h.c);h.goldig=v.gold&&h.id!=='hinweis'&&!probe&&++goldZahl%50===0;h.farbeEl=v.element&&['boss','hit','rekord','combo'].includes(h.id)?{feuer:'feuer',kaelte:'kaelte',blitz:'blitz',chaos:'chaos'}[dienst.element()]||null:null;h.brennt=!!v.rahmen&&dienst.zustand().char.serie>=10;h.schritt=h.id==='serie'?HYP.SERIE.indexOf(parseInt(h.gross,10)):undefined;h.extra=[[],['rand'],['rand','funken'],['rand','funken','welle']][stufe];if(h.bild2)h.foto=h.bild2;if(s.spar){h.c={...h.c,e:[]};h.extra=[];h.brennt=false}
+ const klein=!h.c.e.length&&!h.extra.length&&!h.goldig&&!['banner','voll'].includes(h.c.g);artSenden();hypeOrt(klein?h.c.g==='klein'&&h.wo==='seite'?'seite':'unten':'voll');hype.webContents.send('zeig',h)}
 // Bei Rekorden ein Bild vom Spiel in den Ordner „Bilder“
 const bildOrdner=()=>{const o=path.join(app.getPath('pictures'),'PoE2-Overlay');fs.mkdirSync(o,{recursive:true});return o};
 async function rekordBild(h){const b=await aufnahme();if(!b||b.isEmpty())return;const n=new Date().toLocaleString('sv-SE').replace(/[: ]/g,'-'),f=path.join(bildOrdner(),`${n} ${h.titel.replace(/[^\p{L}\p{N} .-]/gu,'').slice(0,40)}.jpg`);fs.writeFileSync(f,b.toJPEG(86))}
@@ -119,22 +124,26 @@ function kampfEreignis(l){const v=SHOW.voll(dienst._s().show);for(const e of l){
   if(e.art==='boss'){if(!boss||boss.aus)bossDa();continue}
   if(e.art==='stand'||e.art==='pause'){if(e.art==='stand'&&boss&&!boss.aus){if(!boss.seit){boss.seit=Date.now()-e.ms;if(!boss.da)bossAuftritt();hudSenden()}
      for(const [p,k] of [[.5,'halb'],[.1,'zehn']])if(!boss[k]&&e.f<=p&&e.f>p*.4){boss[k]=true;if(e.ms>3000)hypeZeig({art:'halbzeit',p:e.f,ms:e.ms,vorn:boss.best&&k==='zehn'&&boss.best>e.ms?boss.best-e.ms:null})}
-     for(const n of [25,50,100,200])if(e.combo>=n&&(boss.combo||0)<n){boss.combo=n;hypeZeig({art:'combo',n})}
-     // Duell mit dir selbst: die letzten fuenf Sekunden vor deiner Bestzeit werden gezaehlt
-     const r=boss.best?Math.ceil((boss.best-e.ms)/1000):0;if(v.bossUhr&&r>0&&r<=5&&boss.best>7000&&boss.sekunde!==r){boss.sekunde=r;hypeOrt();hype.webContents.send('zaehler',{n:r,laut:v.tonWann==='alle'?lautJetzt()*.6:0})}}
-   const r=e.art==='stand'?HYP.ton(e.salve):null;if(!r&&!standAn)continue;if(!spielVorn())continue;if(r){if(!standAn)hypeOrt();standAn=true;hype.webContents.send('stand',{ton:r,thema:v.thema,links:linksAn(),p:Math.round(e.salve*100),combo:e.combo,n:e.n?HYP.gz(e.n):null})}else{standAn=false;hype.webContents.send('stand',null)}continue}
+     for(const n of [25,50,100,200])if(e.combo>=n&&(boss.combo||0)<n){boss.combo=n;hypeZeig({art:'combo',n})}}
+   const r=e.art==='stand'?HYP.ton(e.salve):null;if(!r&&!standAn)continue;if(!spielVorn())continue;if(r){if(!standAn)hypeOrt('seite');standAn=true;hype.webContents.send('stand',{ton:r,thema:v.thema,links:linksAn(),p:Math.round(e.salve*100),combo:e.combo,n:e.n?HYP.gz(e.n):null})}else{standAn=false;hype.webContents.send('stand',null)}continue}
   if(standAn&&['tot','weg'].includes(e.art)){standAn=false;hype.webContents.send('stand',null)}
   if(e.art==='weg'){bossWeg(600);continue}
   if(e.art==='tot'){if(boss&&!boss.da)bossAuftritt();const b=boss||{key:dienst.zustand().char.gebiet?.name||'Boss'};b.ende=Date.now();const x=dienst.bossMerk(b.key,'sieg',e);b.aus=true;hypeZeig({...e,boss:b.name||null,foto:b.foto||null});if(dienst.zustand().char.rekorde?.bosse===1&&dienst.erstes('boss'))hypeZeig({art:'erstes',text:'Dein erster Boss'});bossWeg();erfolgCheck();hudSenden();continue}
   if(e.art==='knapp'&&Date.now()-todZeit<8000)continue;if(['wucht','knapp'].includes(e.art)){hypeZeig(e);if(e.art==='knapp'){const g=dienst.knapp();if(g)hypeZeig(g)}}}}
-async function bossBild(foto,streifen){const b=boss;if(!b)return;if(typeof foto==='string'&&foto.startsWith('data:image/jpeg'))b.foto=foto;try{b.name=await lesen.bossName((streifen||[]).slice(0,3).map(([p,w,h])=>[p,w,h]))}catch{}if(boss===b){if(b.da&&b.name&&b.key!==b.name)hudSenden();else bossAuftritt()}}
+async function bossBild(foto,streifen){const b=boss;if(!b)return;if(typeof foto==='string'&&foto.startsWith('data:image/jpeg'))b.foto=foto;try{b.name=dienst.nameHeil(await lesen.bossName((streifen||[]).slice(0,3).map(([p,w,h])=>[p,w,h])))}catch{}if(boss===b){if(b.da&&b.name&&b.key!==b.name)hudSenden();else bossAuftritt()}}
 // ---- Kartenleiste im Spiel. Nur in Karten, nie in Stadt oder Versteck
-const HUD={b:314,h:216};function hudSenden(){if(!hud||TEST&&!hud._test)return;const s=dienst._s(),v=SHOW.voll(s.show);
- // Beim Craften steht statt der Kartenleiste der Craft-Begleiter da, zwischen Truhe und Inventar
- const lt=spielVorn()&&!panel.isVisible()&&!(log.pfad&&!ruheOrt&&boss)?dienst.leiterJetzt():null;if(lt?.schritte&&(ruheOrt||!log.pfad||!dienst.leiste())){const d=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).bounds;hud.setBounds({x:d.x+Math.round((d.width-HUD.b)/2),y:d.y+Math.round(d.height*.1),width:HUD.b,height:Math.min(620,d.height-120)});hud.webContents.send('hud',{leiter:lt,taste:s.tasteItem});if(!hud.isVisible()){hud.showInactive();hud.moveTop()}return}
+const HUD={b:346,h:34,cb:314};function hudSenden(){if(!hud||TEST&&!hud._test)return;const s=dienst._s(),v=SHOW.voll(s.show),d=spielSchirm().bounds;
+ // Beim Craften steht statt der Leiste der Craft-Begleiter da, zwischen Truhe und Inventar
+ const lt=spielVorn()&&!panel.isVisible()&&!(log.pfad&&!ruheOrt&&boss)?dienst.leiterJetzt():null;if(lt?.schritte&&(ruheOrt||!log.pfad||!dienst.leiste())){hud.setBounds({x:d.x+Math.round((d.width-HUD.cb)/2),y:d.y+Math.round(d.height*.1),width:HUD.cb,height:Math.min(620,d.height-120)});hud.webContents.send('hud',{leiter:lt,taste:s.tasteItem});if(!hud.isVisible()){hud.showInactive();hud.moveTop()}return}
  const l=v.leiste?dienst.leiste():null,an=!!l&&!ruheOrt&&spielVorn();if(!an){if(hud.isVisible())hud.hide();return}
- const d=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).bounds,re=s.seite==='links'&&panel.isVisible();hud.setBounds({x:re?d.x+d.width-HUD.b-12:d.x+12,y:d.y+Math.round(d.height*(re?.5:.15)),width:HUD.b,height:HUD.h});
- hud.webContents.send('hud',{...l,rechts:re,zeigSerie:true,xp:v.xp?l.xp:null,boss:v.bossUhr&&boss?{name:boss.name||'Boss',seit:boss.seit,ende:boss.ende||null,best:boss.best}:null});if(!hud.isVisible()){hud.showInactive();hud.moveTop()}}
+ // Schmale Zeile direkt ueber dem Erfahrungsbalken, links neben der Ritual-Anzeige. Der Platz aendert sich nie
+ const z=zoomVon(d),hh=Math.round(HUD.h*z);hud.setBounds({x:d.x+Math.round(d.height*.611)-4,y:d.y+d.height-Math.round(d.height*.0225)-hh,width:Math.round(HUD.b*z),height:hh});
+ hud.webContents.send('hud',{...l,z,uhr:v.uhr,xp:v.xp?l.xp:null,boss:v.bossUhr&&boss?{name:boss.name||'Boss',seit:boss.seit,ende:boss.ende||null,best:boss.best}:null});if(!hud.isVisible()){hud.showInactive();hud.moveTop()}}
+// Abgelesen: dein Leben und ob auf der Weltkarte „Karte abgeschlossen“ steht
+async function vitalLesen(l){if(!Array.isArray(l)||!spielVorn())return;try{const v=await lesen.vital(l.slice(0,2));if(v)dienst.vitalMerken(v)}catch{}}
+let weltLaeuft=false;async function weltLesen(l){if(weltLaeuft||!Array.isArray(l)||!spielVorn())return;weltLaeuft=true;try{const n=await lesen.welt(l.slice(0,2)),h=n&&dienst.karteFertig(n);if(h){hypeZeig(h);hudSenden()}}catch{}finally{weltLaeuft=false}}
+// Liegt der Waehrungsmarkt offen, liest F4 daraus das echte Verhaeltnis und bessert den Preis auf der Karte nach
+async function marktBlick(text,maus){try{const b=await lesen.aufnahme(),m=await lesen.markt(b,(x,y)=>!!(dienst.marktId(x)&&dienst.marktId(y)));if(!m)return;const r=dienst.marktGelesen(m);if(!r)return;panel.webContents.send('neu');const o=dienst.bewerte(text);if(o.fehler||o.angelegt||!karte.isVisible())return;const mehr=karte._mehr;karte.webContents.send('item',{...o,_fest:!!karte._fest,_mehr:mehr})}catch{}}
 // Zahlen aus dem Spielprotokoll fuer Erfolge, Bilanz und Vergleich
 const stSeite=()=>{const n=dienst.zustand().char.imSpiel;return statVoll&&n&&stat?.seite(n)||null};
 function erfolgCheck(){try{for(const x of dienst.erfolgPruefen(stSeite()).slice(0,3))hypeZeig({art:'erfolg',n:x.n,t:x.t,stufe:x.stufe,wort:x.art})}catch{}}
@@ -144,7 +153,7 @@ function meilenstein(vor,e){const n=stat?.kurz(e.zeit);if(!vor||!n)return[];cons
   if(n.sonst>=5&&n.heute>n.sonst&&tagGemeldet!==n.tag){tagGemeldet=n.tag;if(vor.tag!==n.tag||vor.heute<=n.sonst)o.push({art:'tag',n:n.heute,alt:n.sonst,ms:n.heuteMs,tode:n.heuteTode})}}return o}
 // Das Auge sieht nur zu, wenn das Spiel vorne ist und du nicht in Stadt oder Versteck stehst
 const augeNoetig=()=>{const s=dienst._s(),v=SHOW.voll(s.show),an=k=>SHOW.fuer(v,k).an;return s.hype!=='aus'&&(v.herz||v.herzTon||v.bossUhr||v.xp||['boss','hit','rekord','knapp','combo','halbzeit'].some(an))};
-let todZeit=0;async function augeWaechter(istSpiel){if(!auge||TEST&&!auge._test)return;const soll=istSpiel&&!ruheOrt&&augeNoetig()&&augeFehl<3;if(soll){augeWeg=0;if(augeAn)return;augeAn=true;try{const d=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()),q=await require('electron').desktopCapturer.getSources({types:['screen'],thumbnailSize:{width:0,height:0}}),x=q.find(y=>y.display_id===String(d.id))||q[0];if(!x)throw new Error('kein Bildschirm');auge.webContents.send('los',{id:x.id,w:Math.round(d.size.width*d.scaleFactor),h:Math.round(d.size.height*d.scaleFactor),takt:dienst._s().spar?260:110})}catch{augeAn=false;augeFehl++}}
+let todZeit=0;async function augeWaechter(istSpiel){if(!auge||TEST&&!auge._test)return;const soll=istSpiel&&!ruheOrt&&augeNoetig()&&augeFehl<3;if(soll){augeWeg=0;if(augeAn)return;augeAn=true;try{const d=spielSchirm(),q=await require('electron').desktopCapturer.getSources({types:['screen'],thumbnailSize:{width:0,height:0}}),x=q.find(y=>y.display_id===String(d.id))||q[0];if(!x)throw new Error('kein Bildschirm');auge.webContents.send('los',{id:x.id,w:Math.round(d.size.width*d.scaleFactor),h:Math.round(d.size.height*d.scaleFactor),takt:dienst._s().spar?330:170})}catch{augeAn=false;augeFehl++}}
  else if(augeAn&&++augeWeg>6){augeAn=false;auge.webContents.send('halt')}}
 // Das kleine Symbol darf nie auf dem Bild sein, das gelesen wird: Es koennte ein Truhenfach verdecken
 async function aufnahme(){if(hype?.isVisible()||hud?.isVisible()){hype.hide();hud?.hide();await new Promise(f=>setTimeout(f,60))}const an=mini?.isVisible();if(an){miniWeg();await new Promise(f=>setTimeout(f,90))}try{return await lesen.aufnahme()}finally{if(an)miniZeigen();hudSenden()}}
@@ -161,7 +170,7 @@ function panelWeg(){if(panel._geht||!panel.isVisible())return;if(durch)setzeDurc
 function panelAus(){clearTimeout(panel._geht);panel._geht=null;panel.setIgnoreMouseEvents(false);panel.hide();miniZeigen()}
 // Milchglas: Das Bild, das F3 ohnehin aufnimmt, liegt winzig und verwischt hinter dem Fenster. Dafuer wird nie extra aufgenommen, es bleibt auf diesem PC
 const ortVon=()=>{const b=panel.getBounds(),d=screen.getDisplayMatching(b);return{x:b.x-d.bounds.x,y:b.y-d.bounds.y,w:d.bounds.width,h:d.bounds.height,id:d.id}};
-function grund(b){try{const o=ortVon();if(!b||b.isEmpty()||screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).id!==o.id)b=null;panel.webContents.send('grund',b?{bild:b.resize({width:240,quality:'good'}).toDataURL(),...o}:null)}catch{panel.webContents.send('grund',null)}}
+function grund(b){try{const o=ortVon();if(!b||b.isEmpty()||spielSchirm().id!==o.id)b=null;panel.webContents.send('grund',b?{bild:b.resize({width:240,quality:'good'}).toDataURL(),...o}:null)}catch{panel.webContents.send('grund',null)}}
 const lage=()=>panel.isVisible()&&panel.webContents.send('lage',ortVon());
 // Karte schliesst sich von selbst, sobald die Maus Item und Karte verlaesst
 let folge=null;function verfolge(){clearInterval(folge);let weg=0;folge=setInterval(()=>{if(!karte.isVisible()||karte._fest)return;const p=screen.getCursorScreenPoint(),m=karte._maus,b=karte.getBounds(),r=45;const nah=Math.abs(p.x-m.x)<r&&Math.abs(p.y-m.y)<r||p.x>b.x-r&&p.x<b.x+b.width+20&&p.y>b.y-20&&p.y<b.y+b.height+20;weg=nah?0:weg+1;if(weg>=3)karteWeg()},80)}
@@ -177,9 +186,9 @@ async function itemPruefen(){
   const vorher=await clipboard.readText(),nr=win.ablageNr();const maus=screen.getCursorScreenPoint();
   win.kopiere(); // genau ein Tastendruck pro Hotkey
   for(let i=0;i<30&&win.ablageNr()===nr;i++)await new Promise(f=>setTimeout(f,20));
-  let o;if(win.ablageNr()===nr)o={fehler:'Nichts kopiert. Maus direkt aufs Item halten. Läuft das Spiel als Administrator, starte auch das Overlay als Administrator.'};
-  else{await new Promise(f=>setTimeout(f,30));const t=await clipboard.readText();const d=screen.getDisplayNearestPoint(maus).bounds;o=dienst.bewerte(t,{links:(maus.x-d.x)/d.height,rechts:(d.x+d.width-maus.x)/d.height,oben:(maus.y-d.y)/d.height});if(o.gelernt)panel.webContents.send('neu');if(o.angelegt){panel.webContents.send('neu');aufnahme().then(b=>charakterLesen(b,false,true)).catch(()=>{})}await clipboard.writeText(vorher)}
-  if(o.leiter){hudSenden();for(const t of(o.leiter.neuGut||[]).slice(0,1))if(!o.treffer)hypeZeig({art:'craft',text:t,n:o.leiter.gut.length,wert:1})}karteZeigen(o,maus);itemJubel(o);preisKlang(o);return o;
+  let o,roh=null;if(win.ablageNr()===nr)o={fehler:'Nichts kopiert. Maus direkt aufs Item halten. Läuft das Spiel als Administrator, starte auch das Overlay als Administrator.'};
+  else{await new Promise(f=>setTimeout(f,30));const t=roh=await clipboard.readText();const d=screen.getDisplayNearestPoint(maus).bounds;o=dienst.bewerte(t,{links:(maus.x-d.x)/d.height,rechts:(d.x+d.width-maus.x)/d.height,oben:(maus.y-d.y)/d.height});if(o.gelernt)panel.webContents.send('neu');if(o.angelegt){panel.webContents.send('neu');aufnahme().then(b=>charakterLesen(b,false,true)).catch(()=>{})}await clipboard.writeText(vorher)}
+  if(o.leiter){hudSenden();for(const t of(o.leiter.neuGut||[]).slice(0,1))if(!o.treffer)hypeZeig({art:'craft',text:t,n:o.leiter.gut.length,wert:1})}karteZeigen(o,maus);itemJubel(o);preisKlang(o);if(o.preis?.boerse&&roh)marktBlick(roh,maus);return o;
  }finally{laeuft=false}}
 function karteZeigen(o,maus){karte._maus=maus;karte._mehr=!o.kurz||!!o.angelegt||!!o.fehler;karte.webContents.send('item',{...o,_fest:!!karte._fest});globalShortcut.register('Escape',karteWeg)}
 function karteLegen(h){const o=karte._fest?karte._ort:null,m=karte._maus||{x:0,y:0};const d=screen.getDisplayNearestPoint(o||m).workArea;const z={klein:.9,gross:1.14}[dienst._s().schrift]||1,b=Math.round(400*z);h=Math.min(Math.ceil(h),d.height-20);
@@ -245,7 +254,7 @@ function tasten(an,alle){if(an===tastenAn&&!alle)return;tastenAn=an;const s=dien
  if(!an)karteWeg()}
 // Das Spiel zaehlt auch, wenn es noch nie vorne war, etwa nach einem Neustart des Overlays
 function spielSuchen(){if(!win.lebt(spielHwnd))spielHwnd=win.finde(SPIEL);return spielHwnd}
-function waechter(){const h=win.vorne();const istSpiel=h&&win.titel(h)===SPIEL;if(istSpiel){spielHwnd=h;spielGesehen=true}else spielSuchen();const an=!!istSpiel||!!BrowserWindow.getFocusedWindow();if(!an)miniWeg();else if(istSpiel)miniZeigen();tasten(an);augeWaechter(!!istSpiel);if(!!istSpiel!==!!hud?._war){hud._war=!!istSpiel;hudSenden();if(!istSpiel)hype.webContents.send('wenig',{an:false})}}
+function waechter(){const h=win.vorne();const istSpiel=h&&win.titel(h)===SPIEL;if(istSpiel){spielHwnd=h;spielGesehen=true}else spielSuchen();const an=!!istSpiel||!!BrowserWindow.getFocusedWindow();if(!an)miniWeg();else if(istSpiel)miniZeigen();tasten(an);augeWaechter(!!istSpiel);{const st=!!istSpiel&&!ruheOrt&&!!dienst._s().angepinnt;if(panel&&panel._still!==st){panel._still=st;panel.webContents.send('spielt',st)}}if(!!istSpiel!==!!hud?._war){hud._war=!!istSpiel;hudSenden();if(!istSpiel)hype.webContents.send('wenig',{an:false})}}
 // Englisch: Die Fenster holen sich die Woerter beim Laden. Umschalten laedt sie neu
 const englisch=()=>dienst?._s().sprache==='en';let woerter=null;const wt=()=>woerter??={texte:require('./daten/englisch-texte.json'),spiel:require('./daten/englisch-spiel.json')};let ueb=null;
 const ue=t=>{if(!englisch())return t;ueb??=require('./fenster/uebersetzen').bau(wt().texte,wt().spiel);return ueb(t)};
@@ -270,7 +279,7 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='protokollWahl'){const r=await dialog.showOpenDialog(panel,{title:ue('Client.txt im Ordner „logs“ von Path of Exile 2 wählen'),filters:[{name:'Client.txt',extensions:['txt']}],properties:['openFile']});if(r.canceled)return{};const f=r.filePaths[0];if(!/client\.txt$/i.test(f))return{fehler:'Das ist nicht die Client.txt.'};dienst.setze('protokoll',{an:true,pfad:f});logStart();return{ok:true}}
  if(k==='killsFragen')return killsFragen();
  if(k==='baumMitlesen')return baumMitlesen();
- if(k==='kampf')return kampfEreignis(a[0]);if(k==='kampfZahl')return lesen.schaden(a[0],a[1],a[2]);if(k==='kampfAuge'){if(a[0])augeFehl=0;else{augeAn=false;augeFehl++}return}if(k==='hypeWeg'){hype?.hide();return}if(k==='hypeProbe')return hypeProbe(a[0]);if(k==='bossBild')return bossBild(a[0],a[1]);
+ if(k==='vital')return void vitalLesen(a[0]);if(k==='welt')return void weltLesen(a[0]);if(k==='kampf')return kampfEreignis(a[0]);if(k==='kampfZahl')return lesen.schaden(a[0],a[1],a[2]);if(k==='kampfAuge'){if(a[0])augeFehl=0;else{augeAn=false;augeFehl++}return}if(k==='hypeWeg'){hype?.hide();return}if(k==='hypeProbe')return hypeProbe(a[0]);if(k==='bossBild')return bossBild(a[0],a[1]);
  if(k==='hypeLahm'){if(!lahmGesagt){lahmGesagt=true;dienst._s().sparTipp=true;meldung({t:'Gerade ruckelt es',z:'Ich zeige ab jetzt weniger Effekte. In den Einstellungen gibt es dafür den Sparmodus.',art:'tempo',w:2})}return}
  if(k==='klangProbe')return klang(String(a[0]||'glocke'));if(k==='hoeheZeig'){const h=dienst.zustand().char.hoehe?.[a[0]];if(!h)return false;h.c=SHOW.fuer(dienst._s().show,h.id);sende({...h,zeit:undefined},true);return true}
  if(k==='klangOrdner'){const o=klangOrdner();shell.openPath(o);return o}if(k==='klangListe'){hype?.webContents.send('klang',{leeren:true});try{return fs.readdirSync(klangOrdner()).filter(f=>/\.(mp3|wav|ogg)$/i.test(f)).slice(0,60)}catch{return[]}}if(k==='klangDatei'){const n=path.basename(String(a[0]||''));if(!/\.(mp3|wav|ogg)$/i.test(n))return null;try{const f=path.join(klangOrdner(),n);return fs.statSync(f).size>4e6?null:fs.readFileSync(f)}catch{return null}}
@@ -311,7 +320,7 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
 app.on('second-instance',()=>panel&&(durch||!panel.isVisible())&&trayKlick());
 app.on('window-all-closed',()=>{});
 app.whenReady().then(async()=>{
- dienst=require('./dienst')(path.join(app.getPath('userData'),'speicher.json'));
+ dienst=require('./dienst')(path.join(app.getPath('userData'),'speicher.json'));dienst.bossNeu();
  try{dienst.regelnNeu(JSON.parse(fs.readFileSync(regelDatei(),'utf8')))}catch{}
  if(!TEST)startVorgabe();
  panel=new BrowserWindow({...opt,transparent:true,backgroundColor:'#00000000',resizable:false,hasShadow:false,width:SCHMAL,height:800,minWidth:440,minHeight:420,title:'PoE2-Overlay'});mini=new BrowserWindow({...opt,width:MINI,height:MINI,resizable:false,transparent:true,backgroundColor:'#00000000',focusable:false,hasShadow:false,title:'PoE2-Overlay Symbol'});sicher(mini);await seite(mini,'mini.html');hype=new BrowserWindow({...opt,width:1200,height:600,resizable:false,transparent:true,backgroundColor:'#00000000',focusable:false,hasShadow:false,title:'PoE2-Overlay Show',webPreferences:{...opt.webPreferences,autoplayPolicy:'no-user-gesture-required',backgroundThrottling:false}});sicher(hype);hype.setIgnoreMouseEvents(true);await seite(hype,'hype.html');hud=new BrowserWindow({...opt,width:HUD.b,height:HUD.h,resizable:false,transparent:true,backgroundColor:'#00000000',focusable:false,hasShadow:false,title:'PoE2-Overlay Kartenleiste',webPreferences:{...opt.webPreferences,backgroundThrottling:false}});sicher(hud);hud.setIgnoreMouseEvents(true);await seite(hud,'hud.html');auge=new BrowserWindow({...opt,width:320,height:200,title:'PoE2-Overlay Auge',webPreferences:{...opt.webPreferences,backgroundThrottling:false}});sicher(auge);await seite(auge,'auge.html');karte=new BrowserWindow({...opt,transparent:true,backgroundColor:'#00000000',hasShadow:false,width:400,height:300,resizable:false,title:'PoE2-Overlay Karte'});
@@ -322,6 +331,8 @@ app.whenReady().then(async()=>{
  app.on('before-quit',e=>{if(app.beendet)return;app.beendet=true;e.preventDefault();const su=dienst._s(),will=!TEST&&up.bereit&&su.updateAuto!==false;win.waechter(will?60000:8000);if(will)for(const w of [panel,karte,mini,hype,hud])try{w.hide()}catch{}Promise.race([will?up.holen().catch(()=>null):null,new Promise(f=>setTimeout(f,will?50000:0))]).then(()=>lesen.ende()).finally(()=>{const v=up.bereit,s=dienst._s();if(!TEST&&v&&s.updateAuto!==false&&s.updateVersuch!==v){dienst.setze('updateVersuch',v);autoUpdater.quitAndInstall(true,false)}else app.quit()})});
  tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'fenster','symbol.png')));trayText();tray.on('click',trayKlick);
  setInterval(waechter,300);logStart();setInterval(logSchauen,2000);setInterval(()=>{if(!log.pfad)logStart()},60e3);lesen.start().catch(()=>{});await preiseStart();
+ // Das Spiel hat immer Vorrang: Alle eigenen Prozesse laufen mit niedrigerer Prioritaet
+ const leiser=()=>{for(const m of app.getAppMetrics())try{require('os').setPriority(m.pid,10)}catch{}};leiser();setInterval(leiser,6e4);
  if(TEST)require('./selbsttest')({app,panel,karte,mini,protokoll:{ereignis:logEreignis},problem,win,dienst,screen,clipboard,SPIEL,mitlesen:baumMitlesen,show:{auge,hype,hud,probe:hypeProbe,senden:hudSenden,an:x=>{auge._test=x;hud._test=x;ruheOrt=false;if(!x&&augeAn){augeAn=false;auge.webContents.send('halt')}},stand:()=>({augeAn,augeFehl})},kills:{frage:killsFragen,vergiss:()=>{spielHwnd=0},log:f=>{log.pfad=f;log.pos=0;log.rest='';return statStart(true)}}});else{updates();symboleStart();panelZeigen();regelnHolen();setInterval(regelnHolen,3*3600e3);if(process.argv.includes('--endetest'))setTimeout(()=>app.quit(),4000)}
 });
 app.on('will-quit',()=>globalShortcut.unregisterAll());
