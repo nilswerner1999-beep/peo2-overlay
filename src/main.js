@@ -39,8 +39,11 @@ function masse(){if(mitteAn()){const b=panel.getBounds(),d=panel.isVisible()?scr
  return{x:Math.round(Math.max(d.x,Math.min(d.x+d.width-b,re?k-b:k))),y:Math.max(d.y,Math.min(da?l.y:d.y,d.y+d.height-h)),width:Math.round(b),height:h}}
 function masseMerken(){if(!panel.isVisible()||TEST||mitteAn())return;const b=panel.getBounds(),{seite,leiste:l}=dienst._s();dienst.setze('leiste',{...l,kante:seite==='rechts'?b.x+b.width:b.x,y:b.y,h:b.height,[weit?'w':'s']:b.width})}
 // Durchklicken: Die Leiste bleibt sichtbar, die Maus geht ins Spiel
-function durchklicken(){if(!panel.isVisible())return;setzeDurch(!durch);if(durch&&spielHwnd)win.nachVorne(spielHwnd)}
-function setzeDurch(an){durch=an;panel.setIgnoreMouseEvents(an);panel.setOpacity(an?.8:1);panel.webContents.send('durch',an)}
+function durchklicken(){if(!panel.isVisible())return;setzeDurch(!durch);if(durch){if(spielHwnd)win.nachVorne(spielHwnd)}else if(!spielHwnd||win.vorne()!==spielHwnd)panel.focus()}
+// Solange Durchklicken an ist, bleibt diese eine Taste immer scharf, auch auf dem Desktop. Sonst kaeme man nicht mehr zurueck
+function setzeDurch(an){const war=durch;durch=an;panel.setIgnoreMouseEvents(an);panel.setOpacity(an?.8:1);panel.webContents.send('durch',an);if(war&&!an&&!tastenAn)try{globalShortcut.unregister(dienst._s().tasteDurch)}catch{}}
+// Rueckweg per Maus: Symbol unten rechts neben der Uhr
+function trayKlick(){if(durch&&panel.isVisible()){setzeDurch(false);panel.focus();return}panelZeigen()}
 // Kleines Symbol: ein Klick oeffnet die Leiste, ziehen verschiebt es
 const MINI=54;function miniZeigen(){const m=dienst._s().mini;if(inselAn||!m?.an||panel.isVisible()||mini.isVisible())return;const d=screen.getPrimaryDisplay().workArea,ok=m.x!==undefined&&screen.getAllDisplays().some(({workArea:a})=>m.x>=a.x-5&&m.x<a.x+a.width-20&&m.y>=a.y-5&&m.y<a.y+a.height-20);mini.setBounds({x:ok?m.x:d.x+8,y:ok?m.y:d.y+Math.round(d.height*.3),width:MINI,height:MINI});try{const n=dienst.heute({protokollDa:!!log.pfad}).hinweise.filter(x=>x.w>=5).length;mini.webContents.send('stand',{n,fest:!!m.fest})}catch{}mini.showInactive()}
 function miniWeg(){if(inselAn)return inselWeg();if(mini?.isVisible())mini.hide()}
@@ -114,7 +117,7 @@ const P=require('./preise')({hole:(...a)=>fetch(...a),warte:ms=>new Promise(f=>s
  neu:d=>{dienst.daten(d);fs.writeFileSync(cacheDatei(),JSON.stringify(d));if(dienst._s().filterAuto)filterSchreiben();panel.webContents.send('neu');for(const m of dienst.preisMeldungen())meldung(m)},melde:m=>{prStand=m;panel.webContents.send('preisstand',m)}});
 async function preiseStart(){try{const d=JSON.parse(fs.readFileSync(cacheDatei(),'utf8'));if(P.gueltig(d)){dienst.daten(d);P.merke(d);if(dienst._s().filterAuto)filterSchreiben();panel.webContents.send('neu')}}catch{}
  const p=P.aktualisieren(false);if(TEST)await p;setInterval(()=>P.beiBedarf(),30*60e3)}
-function tasten(an){if(an===tastenAn)return;tastenAn=an;const s=dienst._s();for(const [t,f] of [[s.tastePanel,panelZeigen],[s.tasteItem,itemPruefen],[s.tasteDurch,durchklicken]])try{an?globalShortcut.register(t,f):globalShortcut.unregister(t)}catch{}
+function tasten(an,alle){if(an===tastenAn&&!alle)return;tastenAn=an;const s=dienst._s();for(const [t,f] of [[s.tastePanel,panelZeigen],[s.tasteItem,itemPruefen],[s.tasteDurch,durchklicken]])try{if(an){if(!globalShortcut.isRegistered(t))globalShortcut.register(t,f)}else if(alle||!durch||f!==durchklicken)globalShortcut.unregister(t)}catch{}
  if(!an)karteWeg()}
 function waechter(){const h=win.vorne();const istSpiel=h&&win.titel(h)===SPIEL;if(istSpiel)spielHwnd=h;const an=!!istSpiel||!!BrowserWindow.getFocusedWindow();if(!an)miniWeg();else if(istSpiel)miniZeigen();tasten(an)}
 ipcMain.handle('ruf',async(e,k,...a)=>{
@@ -153,11 +156,11 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='build'){const b=dienst.buildDatei();const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2','BuildPlanner');fs.mkdirSync(o,{recursive:true});const f=path.join(o,b.name+'.build');fs.writeFileSync(f,b.inhalt);return f}
  if(k==='mitte'){dienst.setze('leiste',null);dienst.setze('ansicht','leiste');aussehen();panel.setBounds(masse());return}
  if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||k==='skillsLesen'||k==='bilderPruefen'||k==='urteile'||k==='protokollEreignis'||k==='protokollRueckblick'||k==='meldungMerken'||k==='preisMeldungen'||k==='regelnNeu'||k==='problemBericht'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
- let vor=null;if(k==='setze'&&/^taste/.test(a[0])){vor=true;tasten(false)}
+ let vor=null;if(k==='setze'&&/^taste/.test(a[0])){vor=true;tasten(false,true)}
  const r=await dienst[k](...a);if(vor)waechter();if(k==='setze'&&['glas','schrift','bewegung'].includes(a[0]))aussehen();
  if(k==='setze'&&a[0]==='protokoll')logStart();if(k==='setze'&&a[0]==='mini'&&!a[1]?.an)miniWeg();
  if(k==='anlegen'||k==='zurueck')panel.webContents.send('neu');return r});
-app.on('second-instance',()=>panel&&!panel.isVisible()&&panelZeigen());
+app.on('second-instance',()=>panel&&(durch||!panel.isVisible())&&trayKlick());
 app.on('window-all-closed',()=>{});
 app.whenReady().then(async()=>{
  dienst=require('./dienst')(path.join(app.getPath('userData'),'speicher.json'));
@@ -169,7 +172,7 @@ app.whenReady().then(async()=>{
  panel.on('close',e=>{if(!app.beendet){e.preventDefault();panelWeg()}});karte.on('close',e=>{if(!app.beendet){e.preventDefault();karteWeg()}});
  app.on('before-quit',e=>{if(app.beendet)return;app.beendet=true;e.preventDefault();win.waechter(8000);lesen.ende().finally(()=>{const v=up.bereit,s=dienst._s();if(!TEST&&v&&s.updateAuto!==false&&s.updateVersuch!==v){dienst.setze('updateVersuch',v);autoUpdater.quitAndInstall(true,false)}else app.quit()})});
  tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'fenster','symbol.png')));tray.setToolTip('PoE2-Overlay: F3 Leiste, F4 Item');
- tray.setContextMenu(Menu.buildFromTemplate([{label:'Leiste öffnen',click:panelZeigen},{label:'Mit Windows starten',type:'checkbox',checked:app.getLoginItemSettings().openAtLogin,click:m=>app.setLoginItemSettings({openAtLogin:m.checked})},{type:'separator'},{label:'Beenden',click:()=>app.quit()}]));tray.on('click',panelZeigen);
+ tray.setContextMenu(Menu.buildFromTemplate([{label:'Leiste öffnen',click:trayKlick},{label:'Mit Windows starten',type:'checkbox',checked:app.getLoginItemSettings().openAtLogin,click:m=>app.setLoginItemSettings({openAtLogin:m.checked})},{type:'separator'},{label:'Beenden',click:()=>app.quit()}]));tray.on('click',trayKlick);
  setInterval(waechter,300);logStart();setInterval(logSchauen,2000);setInterval(()=>{if(!log.pfad)logStart()},60e3);lesen.start().catch(()=>{});await preiseStart();
  if(TEST)require('./selbsttest')({app,panel,karte,mini,protokoll:{ereignis:logEreignis},problem,win,dienst,screen,clipboard,SPIEL});else{updates();symboleStart();panelZeigen();regelnHolen();setInterval(regelnHolen,3*3600e3);if(process.argv.includes('--endetest'))setTimeout(()=>app.quit(),4000)}
 });
