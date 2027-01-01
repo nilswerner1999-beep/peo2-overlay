@@ -2,15 +2,17 @@
 // Belege: Goetzenbilder aus Akt 3 (Wert 54.546 und 36.364) bringen 6.000 und 4.000. Werte von poe2ref.com, 462 Einzigartige genau.
 // Fuer Modifikatoren gibt es Stichproben je Stufe. Daraus ist die Kurve unten, abgeglichen mit gemessenen Verkaeufen und Handelsgebuehren. Seltene Teile sind deshalb eine Schaetzung
 const D=require('../daten/gold.json'),T=require('../daten/texte.json');const ANTEIL=.11,MIND=9091;
-// Aufschlag je Seltenheit auf Basis plus Modifikatoren. Gemessen: seltener Dolch, Itemstufe 40, 856 Gold; seltener Ring 507; Koerperruestung weiss 200, selten 1.400; magische Stiefel 38
-const FAKTOR={Normal:1,Magisch:1.9,Selten:2.9};
+// Aufschlag je Seltenheit, gemessen am Haendler: seltener Dolch 856, Speer 667, Helm 972, magischer Dolch 153, weisser Schuppenpanzer mit 15 % Qualitaet 190 (1.507 x 11 % x 1,15)
+const FAKTOR={Normal:1,Magisch:1.1,Selten:2.93};
 const UNI={Brynabas:19908,'Splinter of Loratta':9091};for(const [g,l] of Object.entries(D.unikat))for(const n of l)UNI[n]=+g;
 // Modifikator nach Stufe
-const KURVE=[[1,60],[10,170],[20,420],[24,540],[36,600],[46,680],[54,1000],[60,1400],[65,1700],[75,3200],[80,4200],[82,4900]];
+const KURVE=[[1,60],[8,200],[16,310],[20,380],[24,420],[33,520],[46,600],[54,1000],[60,1400],[65,1700],[75,3200],[80,4200],[82,4900]];
 const linie=(k,x)=>{if(x<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(x<=k[i][0]){const [a,b]=k[i-1],[c,d]=k[i];return b+(d-b)*(x-a)/(c-a)}return k.at(-1)[1]};
-const mod=(l,ref='')=>linie(KURVE,l)*(/to level of all|increased (?:physical|spell|attack speed|armour|evasion|energy shield)|increased spirit/i.test(ref)?1.3:1);
+const mod=(l,ref='')=>linie(KURVE,l)*(l>=50&&/to level of all|increased (?:physical|spell|attack speed|armour|evasion|energy shield)|increased spirit/i.test(ref)?1.3:1);
 const GROSS=/^(Two Hand|Warstaff|Crossbow|Staff)/;
-function basis(it){const l=Math.min(it.erfordert?.stufe||it.ilvl||1,80),p=(top,bei,e)=>top*Math.min(1.5,Math.max(.03,(l/bei)**e));return it.slot==='koerper'?p(3509,65,1.57):GROSS.test(it.art||'')?p(3110,62,1.55):it.slot==='waffe'?p(3299,79,1.9):['ring','amulett','guertel'].includes(it.slot)?900*(Math.max(l,5)/60)**.25:Math.min(2200,p(1950,60,1.5))}
+// Basiswert nach Stufe, aus der Liste abgelesen. Ringe haben immer 1.000
+const BASIS={koerper:[[1,60],[8,120],[20,450],[33,1102],[37,1507],[45,1969],[59,2985],[65,3509],[70,4100],[80,4900]],gross:[[1,60],[8,110],[20,430],[33,1058],[45,1891],[58,2950],[67,3561],[79,4798]],waffe:[[1,60],[8,100],[20,380],[33,770],[39,970],[48,1429],[59,1970],[77,3144],[79,3299]],klein:[[1,60],[8,110],[20,400],[40,980],[45,1100],[54,1500],[62,1950],[65,2400],[75,4000],[80,4600]]};
+function basis(it){const l=Math.min(it.erfordert?.stufe||it.ilvl||1,80),q=1+(it.qualitaet||0)/100;if(['ring','amulett','guertel'].includes(it.slot))return 1000;return q*linie(it.slot==='koerper'?BASIS.koerper:it.slot==='waffe'?GROSS.test(it.art||'')?BASIS.gross:BASIS.waffe:BASIS.klein,l)}
 const rund=x=>x>=1000?Math.round(x/100)*100:x>=100?Math.round(x/10)*10:Math.round(x);
 // g: Gold, art: genau | mindestens | etwa
 function unikat(en){return UNI[en]?{g:rund(UNI[en]*ANTEIL),art:'genau'}:{g:rund(MIND*ANTEIL),art:'mindestens'}}
