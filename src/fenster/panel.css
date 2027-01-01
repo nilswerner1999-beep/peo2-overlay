@@ -218,3 +218,11 @@ body{transition:transform .19s cubic-bezier(.5,0,.8,.4),opacity .17s,--a 1.1s ea
 #tropf,#ut{background:linear-gradient(in oklab 115deg,color-mix(in oklab,var(--a1) 86%,#ffffff40),var(--a2))}.fremd{background:linear-gradient(in oklab 115deg,rgba(39,180,232,.3),rgba(96,120,240,.28) 50%,rgba(160,92,235,.26))}
 .blatt.bunt{background:linear-gradient(180deg,transparent,#0d141a 330px),linear-gradient(in oklab 115deg,var(--a1),color-mix(in oklab,var(--a1),var(--a2)) 50%,var(--a2)),#0d141a}
 #titel{background-image:linear-gradient(in oklab 92deg,#fff 20%,var(--a))}.zu>summary::before{background:linear-gradient(in oklab 180deg,color-mix(in oklab,var(--s,var(--a1)) 55%,#fff),var(--s,var(--a1)))}
+
+/* Ansicht Mitte: volle Hoehe zwischen Truhe und Inventar. Lange Listen laufen zweispaltig */
+.mitte header{-webkit-app-region:no-drag}.mitte #gr-s,.mitte #gr-u,.mitte #gr-e{display:none}.mitte main{padding-left:22px;padding-right:22px}body.mitte.weg{transform:scale(.97);transform-origin:50% 40%}body.mitte.kommt{--von:0px;transform-origin:50% 40%}
+.mitte #dock{left:50%;right:auto;width:min(600px,calc(100% - 28px));transform:translateX(-50%)}
+@media(min-width:700px){.mitte .pg:not(:has(>.bz)):has(>.pz:nth-child(4)){display:grid;grid-template-columns:1fr 1fr;gap:0 26px;align-items:start}.mitte .pg:not(:has(>.bz)):has(>.pz:nth-child(4))>.pz:nth-child(2){border-top:0}.mitte .rzl{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;align-items:start}.mitte .rzl .rz{margin:0}.mitte .rzl .rz[open]{grid-column:1/-1}}
+body[data-b=craften]{--a:#c9a2ff;--a1:#6b3fe0;--a2:#1f62b8}#dock button{font-size:12.500px}
+.mg .pz{align-items:start}.mg .pz>span:last-child{white-space:nowrap}
+.mitte.weit #dock,.mitte #dock{margin-left:0}.rz>.box{padding-top:12px}.rz>.box>p:first-child{margin:0 0 12px}.rz .schr{margin-bottom:12px}

@@ -6,7 +6,7 @@ const WAFFE={'Two Hand Sword':'Two Hand Swords','Two Hand Mace':'Two Hand Maces'
 const ALLE=['Helmets','Body Armours','Gloves','Boots','Rings','Amulets','Belts','Two Hand Swords','Two Hand Maces','One Hand Swords','One Hand Maces','Quarterstaves','Bows','Crossbows','Staves','Talismans','Traps','Spears','Daggers','Wands','Sceptres','Quivers','Bucklers','Targes','Crest Shields','Tower Shields','Foci'];
 // Sonderbasen aus Rissen, dem Genesisbaum und anderen Quellen: selten oder gar nicht normal zu finden. Einteilung nach NeverSink
 const SONDER={hoch:['Aberrant Sledge','Abyssal Signet','Ancient Gauntlets','Ancient Leggings','Ancient Mail','Ancient Visor','Anemic Flask','Diamond','Glacial Fortress','Heartwood Shortbow','Loaded Belt','Ornate Ringmail','Pearlescent Amulet','Perching Staff','Primal Markings','Primordial Blade','Reflecting Staff','Runic Fork','Sacrificial Regalia','Scarlet Pendant','Tenebrous Crown','Twisted Wand','Two-Stone Ring','Venerable Defender','Veridical Chain','Warding Quarterstaff','Dusk Amulet','Dusk Ring','Gloam Amulet','Gloam Ring','Penumbra Amulet','Penumbra Ring','Tenebrous Amulet','Tenebrous Ring','Absent Amulet','Grasping Mail','Refined Breach Ring'],mittel:['Biostatic Ring','Corona Amulet','Distorted Amulet','Enriched Bloodstone Amulet','Enriched Crimson Amulet','Forking Belt','Grasping Ring','Invoking Belt','Kinetic Ring','Lament Amulet','Mnemonic Ring','Oneiric Ring','Portent Amulet','Sinew Belt','Stalking Belt','Twisted Amulet','Vitalic Ring']};
-const BA=require('./basis');
+const BA=require('./basis'),GO=require('./goldwert');
 const q=l=>l.map(x=>`"${x}"`).join(' ');
 // Jede Art Beute hat ihre eigene Farbe, der Wert bestimmt, wie voll sie leuchtet. Alle elf Strahlfarben des Spiels sind genau einmal vergeben.
 // rot Waehrung, pink Zutaten, orange Runen, weiss Gemmen, kupfer Einzigartig, gold Preis pruefen, gruen fuer dich, blau Craft-Basis, lila Karten, tuerkis Risse, grau nur bei Zeit
@@ -19,6 +19,8 @@ const TON={geld:'1 300',zutat:'2 280',rune:'2 280',gemme:'2 280',unikat:'3 300',
 const STIL={
  viel:stil('geld',45,{grund:[255,255,255],deck:255,text:[225,0,0,255],ton:'6 300',strahl:'Red',punkt:'0 Red Star'}),
  zeit:stil('zeit',34,{hell:.3,rand:200}),
+ // Bringt beim Haendler viel Gold: gut lesbar, goldene Schrift, kleines Zeichen auf der Karte, kein Ton
+ gold:['SetFontSize 36','SetTextColor 255 214 92 255','SetBorderColor 190 145 40 255','SetBackgroundColor 48 34 8 235','MinimapIcon 2 Yellow Moon'],
  schrott:stil('zeit',27,{hell:0,deck:120,rand:0,text:[165,160,150,190]}),
 };
 for(const s in FARBE){const [f,form]=FARBE[s];
@@ -33,7 +35,7 @@ const GRUPPE={Fragments:'karte',Breach:'keim',Essences:'zutat',Delirium:'zutat',
 const RA=require('../daten/raenge.json');
 // streng: entspannt (nichts verschwindet), lohnend, spitze. Alte Namen bleiben gueltig. schwach: Itemklassen, in denen dein Teil am meisten Luft nach oben hat
 const STUFEN={entspannt:'Entspannt',lohnend:'Lohnend',spitze:'Nur Spitze'};const alsStufe=s=>({kampagne:'entspannt',maps:'lohnend'})[s]||(STUFEN[s]?s:'lohnend');
-function baue({kurse,uniques,exProDiv,char,streng,stand,gold=true,ex=null,kampagne=false,stumm=[],schwach=[],phiolen=[],gesperrt=[],regeln=null}){const out=[];const R4=regeln||RA;const st=alsStufe(streng);
+function baue({kurse,uniques,exProDiv,char,streng,stand,ex=null,kampagne=false,stumm=[],schwach=[],phiolen=[],gesperrt=[],regeln=null}){const out=[];const R4=regeln||RA;const st=alsStufe(streng);
  const block=(titel,bed,stil,art='Show')=>out.push(`${art} # ${titel}`,...bed.map(b=>'\t'+b),...(art==='Hide'?[]:STIL[stil].filter(z=>!stumm.includes(famVon(stil))||!/^PlayAlert/.test(z)).map(z=>'\t'+z)),'');
  const viel=exProDiv/4,grad=(e,f)=>e>=viel?'viel':e>=20?f+'5':e>=5?f:e>=.5?f+'K':f+'0';
  const NAME={geld:'Waehrung',zutat:'Zutaten zum Craften',rune:'Runen und Seelenkerne',gemme:'Gemmen',karte:'Schluessel und Fragmente',keim:'Risse'};
@@ -104,14 +106,15 @@ function baue({kurse,uniques,exProDiv,char,streng,stand,gold=true,ex=null,kampag
  for(let t=15;t>=3;t--)block(`Wegsteine unter deiner Karte (Stufe ${t})`,['Class == "Waystones"',`AreaLevel >= ${64+t}`,`WaystoneTier <= ${t-2}`],'karteK');
  block('Wegsteine',['Class == "Waystones"'],'karte');block('Tafeln',['BaseType "Tablet"'],'karte');
  // Zerlegen nur markieren, wenn es sich nach derselben Rechnung lohnt wie auf der Karte
- {const V=require('./weiter'),ab=V.abWert(gold),pr=ex||(n=>{const k=kurse.find(k=>k.id===n);return k?k.div*exProDiv:null}),zw=['Wands','Staves','Sceptres'],rk=ALLE.filter(c=>[...RUEST,'Bucklers','Targes','Crest Shields','Tower Shields','Foci'].includes(c)),wk=ALLE.filter(c=>!rk.includes(c)&&!zw.includes(c)&&!SCHMUCK.includes(c)&&c!=='Quivers'),rar='Rarity Normal Magic Rare';
+ {const V=require('./weiter'),ab=V.abWert(),pr=ex||(n=>{const k=kurse.find(k=>k.id===n);return k?k.div*exProDiv:null}),zw=['Wands','Staves','Sceptres'],rk=ALLE.filter(c=>[...RUEST,'Bucklers','Targes','Crest Shields','Tower Shields','Foci'].includes(c)),wk=ALLE.filter(c=>!rk.includes(c)&&!zw.includes(c)&&!SCHMUCK.includes(c)&&c!=='Quivers'),rar='Rarity Normal Magic Rare';
   for(const [n,kl,o] of [['Ruestung',rk,'scrap'],['Waffen',wk,'whetstone'],['Zauberwaffen',zw,'etcher']]){const p=pr(o)||0;if(!p)continue;const min=Math.max(1,Math.ceil(5*ab/p-1e-9));for(const qu of [...new Set([20,15,10,5,min])].filter(x=>x>=min&&x<=20).sort((a,b)=>b-a)){const v=qu/5*p;block(`Zerlegen lohnt: ${n} ab ${qu} % Qualitaet, ca. ${v.toFixed(1)} Erhabene`,[`Quality >= ${qu}`,rar,`Class == ${q(kl)}`],v>=4?'geldK':'zeit')}}
   const f=V.splitter(id=>pr(id)??null,'artificers','artificers-shard');if(f>0){for(const [n,kl,o] of [['Ruestung',rk,'scrap'],['Waffen',wk,'whetstone'],['Zauberwaffen',zw,'etcher']]){const p=pr(o)||0;if(p)for(const k of [2,1])if(k*f<ab){const m=Math.max(1,Math.ceil(5*(ab-k*f)/p-1e-9));if(m<Math.ceil(5*ab/p-1e-9)&&m<=20)block(`Zerlegen lohnt: ${n} mit ${k} Fassung${k>1?'en':''} und ${m} % Qualitaet`,[`Sockets >= ${k}`,`Quality >= ${m}`,rar,`Class == ${q(kl)}`],'zeit')}}const n=Math.max(1,Math.ceil(ab/f-1e-9));if(n<=6)block(`Zerlegen lohnt: ab ${n} Fassungen, ca. ${(n*f).toFixed(2)} Erhabene`,[`Sockets >= ${n}`,rar,`Class == ${q([...rk,...wk,...zw])}`],'zeit')}}
  if(maps)block('Craft-Basis: Schmuck',[...rein,'ItemLevel >= 82','Rarity Normal',`Class == ${q(SCHMUCK)}`],'bauK');
  if(maps){const S=['Rarity Rare',ab65],M=['Rarity Magic',ab65];
+  if(!spitze)block('GOLD: bringt beim Haendler am meisten',[...S,`Class == ${q(GO.KLASSEN)}`],'gold');
   if(!spitze){block('Selten und schon identifiziert',[...S,'Identified True',ALL],'zeit');block('Selten, Fundstufe 3',[...S,T(3),ALL],'zeit');block('Selten, Fundstufe 2, Spitzenbasis',[...S,T(2),`BaseType == ${q(A)}`],'zeit');block('Schmuck ohne Fundstufe',[...S,`Class == ${q(SCHMUCK)}`],'zeit')}
   if(st==='entspannt'){block('Magisch, Fundstufe 2 und 3',[...M,T(2),ALL],'zeit');block('Selten, niedrige Fundstufe',[...S,ALL],'zeit')}
-  else if(gold&&!spitze)block('Selten, niedrige Fundstufe: nur fuer Gold',[...S,ALL],'schrott');else block('Selten, niedrige Fundstufe ausblenden',[...S,ALL],null,'Hide');
+  else block('Selten, niedrige Fundstufe ausblenden',[...S,ALL],null,'Hide');
   if(scharf)block('Normal und magisch ohne Fundstufe ausblenden',[ab65,'Rarity Normal Magic',ALL],null,'Hide')}
  block('Andere seltene Teile: Gold, Splitter oder Verkauf',['Rarity Rare',ALL],'zeit');block('Am Anfang noch alles zeigen',['AreaLevel <= 15','Rarity Normal Magic',ALL],'zeit');block('Nur fuer Gold',['Rarity Normal Magic',ALL],'schrott');
  // Netz fuer Neues: Was keine Preisliste kennt, faellt trotzdem auf

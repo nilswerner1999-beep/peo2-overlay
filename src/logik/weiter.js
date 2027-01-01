@@ -8,17 +8,17 @@ const splitter=(ex,orb,s)=>{const a=ex(orb),b=ex(s);const v=Math.min(a===null?In
 // Einzelne Scherben liegen darunter: Erst 10 ergeben eine Sphaere, die man tauschen kann.
 const abWert=()=>.5;
 // Liegt es schon im Inventar, ist eine Scherbe trotzdem besser als etwas Gold
-const besserAlsGold=gold=>gold?.15:.1;
+const GO=require('./goldwert');const besserAlsGold=it=>GO.gut(it)?.5:.15;
 // Was du wirklich bekommst: Scherben nicht in Bruchteile von Erhabenen umrechnen
 const ertrag=x=>/^\d+× [^+]*[Ss]cherbe/.test(x.e)&&!/\+/.test(x.e)?`${x.e}, 10 davon sind 1 Sphäre`:x.v>=.05?`${x.e}, ca. ${x.v.toLocaleString('de-DE',{maximumSignificantDigits:2})} Erhabene`:x.e;
-function verwerte(it,ex,gold){const w=[];if(!it.slot)return{haupt:{t:'Beim Händler verkaufen',e:'Gold',text:'Gold',v:0},sonst:[],wert:0};const N=T.waehrung,q=['ring','amulett','guertel'].includes(it.slot)?0:it.qualitaet||0,st=q/5,f=it.fassungen||0;const zahl=x=>x.toLocaleString('de-DE',{maximumFractionDigits:0});
+function verwerte(it,ex){const w=[];if(!it.slot)return{haupt:{t:'Beim Händler verkaufen',e:'Gold',text:'Gold',v:0},sonst:[],wert:0};const N=T.waehrung,q=['ring','amulett','guertel'].includes(it.slot)?0:it.qualitaet||0,st=q/5,f=it.fassungen||0;const zahl=x=>x.toLocaleString('de-DE',{maximumFractionDigits:0});
  if(f||q){const n=Math.floor(st),rest=q%5;w.push({t:'Zerlegen an der Werkbank',e:[q?(n?`${zahl(n)}${rest?` bis ${n+1}`:''}× ${N[qualOrb(it)]}`:`vielleicht 1× ${N[qualOrb(it)]}`):'',f?`${f}× ${N['artificers-shard']}`:''].filter(Boolean).join(' + '),v:st*(ex(qualOrb(it))||0)+f*splitter(ex,'artificers','artificers-shard')})}
  if(/Selten/.test(it.seltenheit)){const n=it.prae+it.suf>=6?2:1;w.push({t:'Entzaubern beim Händler',e:`${n}× ${N['regal-shard']}`,v:n*splitter(ex,'regal','regal-shard')})}
  if(/Einzig/.test(it.seltenheit))w.push({t:'Entzaubern beim Händler',e:`1× ${N['chance-shard']}`,v:splitter(ex,'chance','chance-shard')});
  if(/Magisch/.test(it.seltenheit))w.push({t:'Entzaubern beim Händler',e:`1× ${N['transmutation-shard']}`,v:splitter(ex,'transmute','transmutation-shard')});
  w.sort((a,b)=>b.v-a.v);const h={t:'Beim Händler verkaufen',e:'Gold',v:0};const wert=w[0]?.v||0;
  // Gold nur, wenn sonst fast nichts herauskommt
- if(!w.length||wert<besserAlsGold(gold))w.unshift(h);else w.push(h);for(const x of w)x.text=ertrag(x);return{haupt:w[0],sonst:w.slice(1),wert}}
+ const viel=GO.gut(it);if(viel)h.e=h.text='viel Gold';if(!w.length||wert<besserAlsGold(it))w.unshift(h);else w.push(h);for(const x of w)x.text??=ertrag(x);return{haupt:w[0],sonst:w.slice(1),wert}}
 // Uebersicht mit aktuellen Preisen
 function uebersicht(ex){const N=T.waehrung,l=[];const z=(was,gibt,v,wo)=>l.push({was,gibt,v,wo});const W='Werkbank',H='Händler';
  for(const [n,o] of [['Rüstungsteil','scrap'],['Waffe','whetstone'],['Zauberwaffe','etcher']])if(ex(o)!==null)for(const q of [20,10,5])z(`${n} mit ${q} % Qualität`,`${q/5}× ${N[o]}`,q/5*ex(o),W);

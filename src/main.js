@@ -31,10 +31,13 @@ async function panelZeigen(){
  miniWeg();panel.setBounds(masse());panel.setOpacity(1);grund(bildNeu);panel.webContents.send('zeigen',ziel||null);panel.show();panel.focus();updateSuchen();P.beiBedarf()}
 // Schmale Leiste am Rand, breit nur fuer Baum und Tabellen. Gemerkt wird die Kante, an der sie haengt
 const SCHMAL=500,WEIT=980; // samt 10 Pixel Rand rundum fuer den weichen Schatten
-function masse(){const {seite,leiste:l}=dienst._s(),re=seite==='rechts';const da=l&&screen.getAllDisplays().find(({workArea:a})=>l.kante>=a.x-20&&l.kante<=a.x+a.width+20&&l.y>=a.y-10&&l.y<a.y+a.height-100);const d=(da||screen.getDisplayNearestPoint(screen.getCursorScreenPoint())).workArea;
+// Ansicht „Mitte“: volle Hoehe, links bleibt die Truhe frei, rechts das Inventar. Beide Fenster des Spiels sind immer gut 0,6 Bildschirmhoehen breit
+const mitteAn=()=>dienst._s().ansicht==='mitte';
+function masseMitte(d){const l=Math.round(d.height*.622),r=Math.round(d.height*.606),b=Math.max(440,d.width-l-r);return{x:d.x+Math.min(l,Math.max(0,Math.round((d.width-b)/2+(l-r)/2))),y:d.y,width:Math.round(b),height:d.height}}
+function masse(){if(mitteAn()){const b=panel.getBounds(),d=panel.isVisible()?screen.getDisplayMatching(b):screen.getDisplayNearestPoint(screen.getCursorScreenPoint());return masseMitte(d.bounds)}const {seite,leiste:l}=dienst._s(),re=seite==='rechts';const da=l&&screen.getAllDisplays().find(({workArea:a})=>l.kante>=a.x-20&&l.kante<=a.x+a.width+20&&l.y>=a.y-10&&l.y<a.y+a.height-100);const d=(da||screen.getDisplayNearestPoint(screen.getCursorScreenPoint())).workArea;
  const b=Math.min(d.width-20,Math.max(440,(weit?l?.w:l?.s)||(weit?WEIT:SCHMAL))),h=Math.min(d.height,(da&&l.h)||Math.round(d.height*.88)),k=da?l.kante:re?d.x+d.width:d.x;
  return{x:Math.round(Math.max(d.x,Math.min(d.x+d.width-b,re?k-b:k))),y:Math.max(d.y,Math.min(da?l.y:d.y,d.y+d.height-h)),width:Math.round(b),height:h}}
-function masseMerken(){if(!panel.isVisible()||TEST)return;const b=panel.getBounds(),{seite,leiste:l}=dienst._s();dienst.setze('leiste',{...l,kante:seite==='rechts'?b.x+b.width:b.x,y:b.y,h:b.height,[weit?'w':'s']:b.width})}
+function masseMerken(){if(!panel.isVisible()||TEST||mitteAn())return;const b=panel.getBounds(),{seite,leiste:l}=dienst._s();dienst.setze('leiste',{...l,kante:seite==='rechts'?b.x+b.width:b.x,y:b.y,h:b.height,[weit?'w':'s']:b.width})}
 // Durchklicken: Die Leiste bleibt sichtbar, die Maus geht ins Spiel
 function durchklicken(){if(!panel.isVisible())return;setzeDurch(!durch);if(durch&&spielHwnd)win.nachVorne(spielHwnd)}
 function setzeDurch(an){durch=an;panel.setIgnoreMouseEvents(an);panel.setOpacity(an?.8:1);panel.webContents.send('durch',an)}
@@ -53,7 +56,7 @@ function inselNaechste(){clearTimeout(inselZeit);const m=schlange.shift();if(!m)
  const o=inselOrt();inselAn=m;mini.setIgnoreMouseEvents(true);mini.setBounds({x:o.x,y:o.y,width:INSEL.b,height:INSEL.h});const ms=m.w>=3?8500:m.l?.length?7000:5000;mini.webContents.send('insel',{...m,seite:o.seite,ms,taste:m.ziel?dienst._s().tastePanel:null});if(!mini.isVisible())mini.showInactive();inselZeit=setTimeout(inselNaechste,ms)}
 function inselWeg(){clearTimeout(inselZeit);if(inselAn){inselAn=null;mini.webContents.send('insel',null)}mini.setIgnoreMouseEvents(false);if(mini.isVisible())mini.hide()}
 // Glas, Schriftgroesse und Bewegung gelten fuer alle Fenster
-function aussehen(){const s=dienst._s(),x={glas:s.glas??84,schrift:s.schrift||'normal',bewegung:s.bewegung!==false};for(const w of [panel,karte,mini])w?.webContents.send('aussehen',x);return x}
+function aussehen(){const s=dienst._s(),x={glas:s.glas??84,schrift:s.schrift||'normal',bewegung:s.bewegung!==false,ansicht:s.ansicht||'leiste'};for(const w of [panel,karte,mini])w?.webContents.send('aussehen',x);return x}
 // Beim Schliessen gleitet das Fenster erst hinaus. Das Spiel hat die Tasten sofort, Klicks gehen schon durch
 function panelWeg(){if(panel._geht||!panel.isVisible())return;if(durch)setzeDurch(false);if(spielHwnd)win.nachVorne(spielHwnd);if(dienst._s().bewegung===false){panel._geht=1;return panelAus()}panel.setIgnoreMouseEvents(true);panel.webContents.send('geht');panel._geht=setTimeout(panelAus,200)}
 function panelAus(){clearTimeout(panel._geht);panel._geht=null;panel.setIgnoreMouseEvents(false);panel.hide();miniZeigen()}
@@ -122,7 +125,8 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='auf'){if(!panel.isVisible())panelZeigen();return true}
  if(k==='ziehen'){const m=dienst._s().mini;if(m.fest)return;const c=screen.getCursorScreenPoint();if(a[0]==='los')mini._zug={x:c.x-mini.getBounds().x,y:c.y-mini.getBounds().y};else if(mini._zug){const x=c.x-mini._zug.x,y=c.y-mini._zug.y;mini.setBounds({x,y,width:MINI,height:MINI});if(a[0]==='ende'){mini._zug=null;dienst.setze('mini',{...m,x,y})}}return}
  // Durchsichtige Fenster kann Windows nicht selbst in der Groesse aendern: Griffe am Rand
- if(k==='groesse'){const c=screen.getCursorScreenPoint(),b=panel.getBounds();if(a[0]==='los')panel._gr={c,b,re:dienst._s().seite==='rechts',art:a[1]};else if(panel._gr){const g=panel._gr,d=screen.getDisplayMatching(g.b).workArea;let{x,y,width:w,height:h}=g.b;if(g.art!=='unten'){const dx=c.x-g.c.x;w=Math.max(440,Math.min(d.width,g.b.width+(g.re?-dx:dx)));if(g.re)x=g.b.x+g.b.width-w}if(g.art!=='seite')h=Math.max(420,Math.min(d.y+d.height-y,g.b.height+c.y-g.c.y));panel.setBounds({x:Math.round(x),y,width:Math.round(w),height:Math.round(h)});if(a[0]==='ende'){panel._gr=null;masseMerken()}}return}
+ if(k==='ansicht'){dienst.setze('ansicht',a[0]==='mitte'?'mitte':'leiste');aussehen();panel.setBounds(masse());lage();return mitteAn()}
+ if(k==='groesse'){if(mitteAn())return;const c=screen.getCursorScreenPoint(),b=panel.getBounds();if(a[0]==='los')panel._gr={c,b,re:dienst._s().seite==='rechts',art:a[1]};else if(panel._gr){const g=panel._gr,d=screen.getDisplayMatching(g.b).workArea;let{x,y,width:w,height:h}=g.b;if(g.art!=='unten'){const dx=c.x-g.c.x;w=Math.max(440,Math.min(d.width,g.b.width+(g.re?-dx:dx)));if(g.re)x=g.b.x+g.b.width-w}if(g.art!=='seite')h=Math.max(420,Math.min(d.y+d.height-y,g.b.height+c.y-g.c.y));panel.setBounds({x:Math.round(x),y,width:Math.round(w),height:Math.round(h)});if(a[0]==='ende'){panel._gr=null;masseMerken()}}return}
  if(k==='aussehen')return aussehen();
  if(k==='symbolStand')return symbole?.stand||null;
  if(k==='problem')return problem().catch(e=>({fehler:'Speichern fehlgeschlagen: '+e.message}));
@@ -141,12 +145,13 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='updatesuchen')return updateSuchen(true);
  if(k==='updaten'){if(!await up.holen())return false;await lesen.ende();app.beendet=true;autoUpdater.quitAndInstall(true,true);return true}
  if(k==='hoehe')return karteLegen(a[0]);
+ if(k==='bild')return symbole?.bild(a[0])||null;
  if(k==='oeffnen'){const u=new URL(a[0]);if(u.protocol==='https:'&&['poe2db.tw','www.poe2wiki.net','www.pathofexile.com','duckduckgo.com','poe2.re','github.com','mobalytics.gg','poe.ninja'].includes(u.host))shell.openExternal(u.href);return}
  if(k==='aktualisieren')return P.aktualisieren(true);
  if(k==='zugang')return zugangSetzen(a[0]);
  if(k==='preisstand')return{...prStand,zugang:fs.existsSync(zugangDatei())};
  if(k==='build'){const b=dienst.buildDatei();const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2','BuildPlanner');fs.mkdirSync(o,{recursive:true});const f=path.join(o,b.name+'.build');fs.writeFileSync(f,b.inhalt);return f}
- if(k==='mitte'){dienst.setze('leiste',null);panel.setBounds(masse());return}
+ if(k==='mitte'){dienst.setze('leiste',null);dienst.setze('ansicht','leiste');aussehen();panel.setBounds(masse());return}
  if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||k==='skillsLesen'||k==='bilderPruefen'||k==='urteile'||k==='protokollEreignis'||k==='protokollRueckblick'||k==='meldungMerken'||k==='preisMeldungen'||k==='regelnNeu'||k==='problemBericht'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
  let vor=null;if(k==='setze'&&/^taste/.test(a[0])){vor=true;tasten(false)}
  const r=await dienst[k](...a);if(vor)waechter();if(k==='setze'&&['glas','schrift','bewegung'].includes(a[0]))aussehen();

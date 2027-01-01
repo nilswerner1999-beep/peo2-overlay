@@ -38,7 +38,7 @@ const kachel=(n,f)=>`<span class="ka k-${f}">${ikon(n)}</span>`;
 const WERT=[[/Feuer/,'flamme','feuer'],[/Kälte/,'flocke','kaelte'],[/Blitz/,'blitz','blitz'],[/Chaos/,'chaos','chaos'],[/Element/,'flamme','lila'],[/Lebensraub|Leben/,'herz','leben'],[/Mana|Füllung|Wiederherst|Fläsch/,'tropfen','mana'],[/Rüstung|Ausweich|Energieschild|Block|Betäub/,'schild','grau'],[/tempo|geschwindigkeit/i,'tempo','gruen'],[/Kritisch|Krit|Treffgen/,'ziel','orange'],[/Stärke|Geschick|Intelligenz|Attribut/,'person','indigo'],[/Seltenheit/,'stern','gold'],[/Schaden|Stufe (Nahk|Zaub|aller)|Angriff|Zauber/i,'schwert','rot']];
 const wertKachel=t=>{const w=WERT.find(([r])=>r.test(t));return w?kachel(w[1],w[2]):kachel('plus','grau')};
 // Symbol zur Antwort, damit man sie auch ohne Farbe erkennt
-const TAT=[[/^Angelegt/,'person'],[/^Anziehen/,'haken'],[/^Einsetzen/,'gemme'],[/^Aufheben/,'ablage'],[/^Noch nicht/,'uhr'],[/^(Verkaufen|Händler)/,'muenze'],[/^Mitnehmen/,'stern'],[/^Vielleicht verk/,'muenze'],[/^Vielleicht/,'wuerfel'],[/^(Behalten|Craften|Einpflanzen)/,'hammer'],[/^(Zerlegen|Entzaubern)/,'teilen'],[/^(Erst|Preis|Unbekannt)/,'lupe'],[/^Spielen/,'karte'],[/^Vorsicht/,'warnung'],[/^Normale Gemme/,'gemme']];
+const TAT=[[/^Angelegt/,'person'],[/^Anziehen/,'haken'],[/^Einsetzen/,'gemme'],[/^Aufheben/,'ablage'],[/^Noch nicht/,'uhr'],[/^(Verkaufen|Händler|Für Gold)/,'muenze'],[/^Mitnehmen/,'stern'],[/^Vielleicht verk/,'muenze'],[/^Vielleicht/,'wuerfel'],[/^(Behalten|Craften|Einpflanzen)/,'hammer'],[/^(Zerlegen|Entzaubern)/,'teilen'],[/^(Erst|Preis|Unbekannt)/,'lupe'],[/^Spielen/,'karte'],[/^Vorsicht/,'warnung'],[/^Normale Gemme/,'gemme']];
 const tatIkon=t=>ikon((TAT.find(([r])=>r.test(t||''))||[0,'kreuz'])[1]);
 
 // Jede Waehrung hat ihre eigene Farbe und ihr eigenes Zeichen, damit man sie in einer langen Liste sofort findet
@@ -50,5 +50,10 @@ const dingArt=(id,fam)=>{id=String(id||'');if(DING[id])return DING[id];const sch
  if(/-rune(-|$)/.test(id)||fam==='rune'){const z=RUNE.find(([r])=>r.test(id));if(z)return[z[1],z[2]]}const g=id.match(/^uncut-(support|skill|spirit)-gem-(\d+)/);if(g)return[g[1]==='spirit'?'stern':'gemme',{support:['#5fa0ff','#27b4e8','#12b5a4','#2bb75a','#f2b705'][Math.min(4,g[2]-1)],skill:['#6a66f5','#9a5cf0','#d04fd8','#f0457e'][Math.min(3,Math.floor(g[2]/6))],spirit:'#e9c46a'}[g[1]]];
  return[{zutat:'flamme',rune:'gemme',gemme:'gemme',karte:'karte',keim:'baum'}[fam]||'muenze',BUNT[hash(id)%BUNT.length]]};
 const hell=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*299+(n>>8&255)*587+(n&255)*114)/1000>165};
-const dingKachel=(id,fam)=>{const [i,f]=dingArt(id,fam);return`<span class="ka k-x" style="--k:${f}${hell(f)?';color:#101012':''}">${ikon(i)}</span>`};
+const dingKachel=(id,fam)=>{const [i,f]=dingArt(id,fam);return`<span class="ka k-x"${id?` data-bild="${String(id).replace(/[^\p{L}\d~-]/gu,'')}"`:''} style="--k:${f}${hell(f)?';color:#101012':''}">${ikon(i)}</span>`};
 const dunkler=(h,q=.62)=>'#'+[16,8,0].map(s=>Math.round((parseInt(h.slice(1),16)>>s&255)*q).toString(16).padStart(2,'0')).join('');
+
+// Echte Bilder aus dem Spiel, sobald sie auf dem PC liegen. Bis dahin und ohne Bild bleibt das gezeichnete Symbol stehen
+const BILD=new Map();const bildSetzen=e=>{const id=e.dataset.bild;e.removeAttribute('data-bild');if(!BILD.has(id))BILD.set(id,api.ruf('bild',id).catch(()=>null));BILD.get(id).then(u=>{if(!u||!e.isConnected)return;const i=new Image();i.alt='';i.src=u;i.onload=()=>{e.replaceChildren(i);e.classList.add('bild')}})};
+const bilderSuchen=w=>{if(w.nodeType!==1)return;if(w.dataset.bild)bildSetzen(w);w.querySelectorAll('[data-bild]').forEach(bildSetzen)};
+if(typeof MutationObserver!=='undefined')new MutationObserver(l=>{for(const m of l)m.addedNodes.forEach(bilderSuchen)}).observe(document.documentElement,{childList:true,subtree:true});

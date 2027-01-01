@@ -1,0 +1,16 @@
+{"schritte":[
+{"id":"wid","t":"Feuer, Kälte und Blitz auf 75 %","z":"Nach der Kampagne ziehen dir die Gebiete 60 % Widerstand ab. Ohne volle Widerstände stirbst du in Karten an einem einzigen Treffer."},
+{"id":"turm","t":"Den ersten Wegbereiter-Turm abschließen","z":"Er deckt die Umgebung auf und zeigt dir die Festung in der Nähe. Lauf auf dem Atlas immer zuerst zu Türmen."},
+{"id":"festung","t":"In der Festung die Karten mit Symbol spielen","z":"Nur sie und die Quests geben Punkte für den Atlasbaum. Normale Karten geben keine. Insgesamt brauchst du 75."},
+{"id":"baum","t":"Atlaspunkte in dieser Reihenfolge setzen","z":"Zuerst mehr Wegsteine, dann Tresore und Essenzen, danach seltene Monster und Kartenbosse, zuletzt stärkere Tafeln. Härtere Monster erst, wenn du ohne Tode durchkommst."},
+{"id":"monolith","t":"Den Brennenden Monolith und die beiden Rätselkammern schaffen","z":"Das ist die Hauptgeschichte im Endgame. Für die Rätselkammern keinen höheren Wegstein nehmen als nötig."},
+{"id":"spielart","t":"Eine Spielart aussuchen und dabei bleiben","z":"Für den Anfang empfehlen die Guides Expedition, Abgrund oder Ritual. Riss und Delirium brauchen einen stärkeren Charakter."},
+{"id":"burg","t":"Burgen angreifen","z":"In der Schatzkammer liegen Gold, Gegenstände und das Material zum Umschmieden."},
+{"id":"kommandant","t":"Kommandanten losschicken","z":"Bis zu drei spielen Karten von selbst und bringen Beute und Gold. Sie brauchen Truppen und Wegsteine, und Truppen kosten Gold. Erst machen, wenn du genug übrig hast."},
+{"id":"meister","t":"Die Atlasmeister zum Schluss","z":"Es ist immer nur einer aktiv, der Wechsel kostet nichts."}],
+"regeln":[
+["Wegsteine","Ab Stufe 6 mit Sphäre der Alchemie selten machen. Erhabene Sphären erst ab Stufe 14 hineinstecken."],
+["Der sechste Wert","Hat ein Wegstein sechs Werte, gibt es in der Karte keine Wiederbelebung. Bei fünf aufhören, solange du öfter stirbst."],
+["Zu kleine Wegsteine","Drei gleiche ergeben an der Schmiedemeister-Werkbank einen der nächsten Stufe."],
+["Keine Wegsteine mehr","Doryani verkauft welche eine Stufe unter deiner höchsten geschafften Karte."],
+["Vaalsphäre auf Wegsteine","Lass es, bis du Stufe 15 sicher schaffst. Nur so entsteht Stufe 16, sie kann den Stein aber auch verderben."]]}

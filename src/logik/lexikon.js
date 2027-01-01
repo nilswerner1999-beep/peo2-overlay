@@ -37,7 +37,7 @@ const F={
  fluss:['Flussmittel','Aufheben.','Wandelt einen Widerstand in einen anderen um. Ideal, wenn dir nur eine Art fehlt.'],
  flussT:['Flussmittel','Mitnehmen.','Preis prüfen, die hohen Stufen sind gefragt.'],
  amboss:['Material für den Verisium-Amboss','Mitnehmen und sammeln.','Am Verisium-Amboss verwandelst du damit Ausrüstung oder schmiedest Einzigartiges.'],
- schmiede:['Schmiedematerial','Mitnehmen und sammeln.','Seltenes Material. Vor dem Benutzen den Preis prüfen.'],
+ schmiede:['Material zum Umschmieden','Mitnehmen. Damit tauschst du bei Varric einen schlechten Wert gegen einen neuen.','Tauscht einen schlechten Wert gegen einen zufälligen neuen, der für immer bleibt. Die großen Sorten sind viel wert: erst den Preis ansehen.'],
  emotion:['Flüssige Emotion','Aufheben.','Setzt einen garantierten Wert auf ein seltenes Juwel.'],
  emotionU:['Flüssige Emotion, uralt','Aufheben oder verkaufen.','Wie die normale, aber für Zeitverlorene Juwelen. Oft deutlich teurer.'],
  kata:['Katalysator','Aufheben.','Qualität für Ringe und Amulette, die nur eine Art von Werten verstärkt. Passend zu deinem Schmuck benutzen.'],
