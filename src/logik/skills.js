@@ -38,7 +38,7 @@ function faktor(z,p){if(!p)return 1;let f=1;if(/Buried Blade/i.test(z)&&!p.kling
  if(/increased (Melee |Attack )?Physical Damage/i.test(z))f=p.phys;else if(/increased Elemental Damage/i.test(z))f=2.5*p.ele;else{const e=/increased Lightning Damage/i.test(z)?'blitz':/increased Cold Damage/i.test(z)?'kaelte':/increased Fire Damage/i.test(z)?'feuer':null;if(e)f=2.5*p[e]}
  return f}
 const art=x=>{const a=[];const e={feuer:'Feuer',kaelte:'Kälte',blitz:'Blitz'};const s=Object.entries(x.el).filter(([,v])=>v>0);if(x.hilf)return x.diener?'Diener':'Hilfsfertigkeit';for(const [k] of s)a.push(e[k]);if(s.reduce((q,[,v])=>q+v,0)<1&&!x.zauber)a.unshift('Physisch');if(x.blut)a.push('Blutung');return a.join(', ')};
-const passendeVorlage=(char)=>{const p=profil(char);if(!p)return null;const w=char.ausruestung?.waffe;const v=p.zauber>.5?'Zauber':/Two Hand (Sword|Axe|Mace)/.test(w?.art||'')?'Zweihand-Nahkampf':w?.art==='Bow'?'Bogen':/Crossbow|Spear|Warstaff/.test(w?.art||'')?'Angriff':null;return v&&v!==char.vorlage&&!(v==='Zauber'&&char.vorlage==='Energieschild')?v:null};
+const passendeVorlage=(char)=>{const p=profil(char);if(!p)return null;const w=char.ausruestung?.waffe;const v=p.diener>=.5?'Kreaturen':p.zauber>.5?'Zauber':/Two Hand (Sword|Axe|Mace)/.test(w?.art||'')?'Zweihand-Nahkampf':w?.art==='Bow'?'Bogen':/Crossbow|Spear|Warstaff/.test(w?.art||'')?'Angriff':null;return v&&v!==char.vorlage&&!(v==='Zauber'&&char.vorlage==='Energieschild')?v:null};
 const fuerAnzeige=char=>({liste:liste(char).map(x=>({id:x.id,n:x.n,art:x.std?'zählt nicht':art(x),std:!!x.std,aus:(char.skillsAus||[]).includes(x.id)})),profil:profil(char),vorlage:passendeVorlage(char)});
 // Erste Fertigkeit, die mit dieser Waffenart nicht geht, sonst null
 const WART={Warstaff:'Quarterstaff'};

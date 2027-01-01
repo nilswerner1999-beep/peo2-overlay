@@ -39,7 +39,7 @@ const widerstand=t=>{const m=t.match(/^(-?\d{1,3})%?\(?(-?\d{1,3})%?\)?$/);if(!m
  // Plausibel nur, wenn der angezeigte Wert zum Klammerwert passt
  return a===b||(a<b&&a>=75&&a<=90)?b:null};
 async function lesenJetzt(bild,hoehe=bild.getSize().height){const s=hoehe/1440,w=await start();
- const stufe=await sicher(w,bild,FELD.stufe,s,false,t=>{const m=t.match(/stufe\s*(\d{1,3})\b/i);return m&&+m[1]>=1&&+m[1]<=100?+m[1]:null});if(stufe===undefined)return null;
+ const stufe=await sicher(w,bild,FELD.stufe,s,false,t=>{const m=t.match(/(?:stufe|level)\s*(\d{1,3})\b/i);return m&&+m[1]>=1&&+m[1]<=100?+m[1]:null});if(stufe===undefined)return null;
  const o={stufe};for(const k of ['staerke','geschick','intelligenz']){const v=await sicher(w,bild,FELD[k],s,true,t=>/^\d{1,4}$/.test(t)?+t:null);if(v!==undefined)o[k]=v}
  const z=zeilen(bild,s);if(!z){o.verdeckt=true;return o}
  for(const k of ['feuer','kaelte','blitz','chaos']){const f=FELD[k];const v=await sicher(w,bild,[f[0]+z.dx,f[1]+z.dy,f[2]+z.dx,f[3]+z.dy],s,true,widerstand);if(v!==undefined)o[k]=v}

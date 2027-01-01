@@ -13,6 +13,8 @@ Ruhiges Ingame-Panel für Path of Exile 2 (deutscher Client).
 
 **Download:** unter [Releases](../../releases/latest) die Datei `PoE2-Overlay-Setup.exe`. Windows warnt, weil das Programm nicht signiert ist: „Weitere Informationen“, dann „Trotzdem ausführen“. PoE2 muss im randlosen Fenstermodus laufen.
 
+**English:** download `PoE2-Overlay-English-Setup.exe` from the same page. It starts in English with the Spectre Infernalist build and gets the same updates. Every version can be switched between German and English in the settings; the language of the game is recognised automatically.
+
 ## Was das Tool im Spiel tut
 Nur eines: Pro Druck auf F4 sendet es einmal Strg+Alt+C und liest danach einmal die Zwischenablage. Bei F3 und beim Knopf „Vom Spiel ablesen“ macht es ein einzelnes Bild vom Bildschirm und liest daraus Stufe, Attribute und Widerstände, falls das Charakterfenster offen ist. Das Bild bleibt auf dem PC und wird nicht gespeichert. Es liest keinen Spielspeicher, verändert keine Spieldateien und klickt nichts. Der Filter-Knopf schreibt `PoE2-Overlay.filter` in den Spielordner unter Dokumente, der dafür vorgesehen ist. Der Baum-Export schreibt auf Knopfdruck eine `.build`-Datei in den dafür vorgesehenen Ordner `BuildPlanner`. Preise kommen von GitHub, dein PC fragt weder GGG noch poe.ninja ab. Neue Versionen lädt das Overlay aus den Releases dieses Repos und installiert sie erst auf Klick.
 
@@ -34,6 +36,6 @@ Zusätzlich liest es auf Wunsch die Textdatei „Client.txt“, die das Spiel se
 - Woher ein Unique kommt: [PoE2-Wiki](https://www.poe2wiki.net) über [Woke PoE Trade](https://github.com/guybnd/woke-poe-trade), MIT-Lizenz
 - Gültige Filternamen: [NeverSink](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), MIT-Lizenz
 
-Nach einem Patch: Quell-Repos klonen, dann `node werkzeug/daten-bauen.js <baum> <ee2>` und `node werkzeug/mods-bauen.js <pob> <ee2>`.
+Nach einem Patch (englische Namen: `python3 werkzeug/englisch-bauen.py <Klon von repoe-fork/poe2>`, fehlende Übersetzungen zeigt `node werkzeug/texte-sammeln.js <Ordner mit acorn>`): Quell-Repos klonen, dann `node werkzeug/daten-bauen.js <baum> <ee2>` und `node werkzeug/mods-bauen.js <pob> <ee2>`.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.

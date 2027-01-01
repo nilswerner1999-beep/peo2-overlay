@@ -4,7 +4,7 @@ const T=require('../daten/texte.json');const {W,SLOTNAME,RES,refIch}=require('./
 const RUEST=['helm','koerper','handschuhe','stiefel'],ELE=['feuer','kaelte','blitz'];
 // Diese Runen geben nichts, was dein Charakter dringend braucht. Leben, Attribute und Widerstaende bleiben immer drin
 const WEG=new Set(['mana','manaregen','betaeubung','genauigkeit','seltenheit','lebenTreffer','manaKill']);
-const KERN=['nahkampfStufe','projektilStufe','raub','angrifftempo'];
+const KERN=['nahkampfStufe','projektilStufe','raub','angrifftempo','kreaturStufe','reservierung'];
 const n=id=>T.waehrung[id]||id,sum=(i,k)=>(i?.werte?.[k]||0)+(i?.runenWerte?.[k]||0);
 const stand=char=>Object.fromEntries(U.bedarf(char).map(b=>[b.k,{jetzt:Math.round(b.roh),fehlt:Math.round(b.fehlt),ziel:b.ziel}]));
 function runen(char0,ex,da0,budget){let char=char0;const da={...da0},aus=[];

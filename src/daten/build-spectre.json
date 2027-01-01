@@ -1,0 +1,1716 @@
+{
+"id": "spectre",
+"name": "Schemen-Infernalist",
+"kurz": "Kreaturen kämpfen für dich, hoher Energieschild",
+"autor": "GhazzyTV & Lollash",
+"eigen": true,
+"quelle": "https://www.poe-vault.com/poe2/witch/infernalist/spectre-build-guide",
+"danach": "",
+"stand": "30.12.2026",
+"klasse": "Witch",
+"aszendenz": "Witch1",
+"vorlage": "Kreaturen",
+"nurFolgen": true,
+"ikone": "flamme",
+"questPunkte": 24,
+"gewichte": {},
+"start": {
+"stufe": 93,
+"attribute": {
+"staerke": 84,
+"geschick": 30,
+"intelligenz": 183
+},
+"abzug": 60,
+"wid": {
+"feuer": 90,
+"kaelte": 83,
+"blitz": 86,
+"chaos": 81
+},
+"gelesen": true
+},
+"wille": [
+{
+"n": "Schemen",
+"da": 1,
+"t": "Zuerst fünf Plague Harvester, zusammen 420 Wille vor der Reservierungseffizienz."
+},
+{
+"n": "Gefräßiger Schwarm",
+"da": 1,
+"t": "Danach. Läuft von selbst."
+},
+{
+"n": "Skelett-Sturmmagier",
+"da": 1,
+"t": "Einer, für Schock."
+},
+{
+"n": "Rekonvaleszenz",
+"da": 1,
+"t": "Ab 3.000 Energieschild. Du hast 5.763, also ja."
+},
+{
+"n": "Weitere Schemen",
+"t": "Alles, was übrig ist, in noch mehr Schemen derselben Sorte."
+},
+{
+"n": "Skelettkleriker",
+"t": "Erst, wenn nichts anderes mehr passt. Danach ein zweiter Sturmmagier oder Kleriker."
+}
+],
+"buffs": [
+[
+"Schmerzopfer",
+"Taste F, immer erneuern",
+"Kreaturen greifen schneller an und machen mehr Schaden."
+],
+[
+"Kürzlich getroffen",
+"Mit „Exhumieren“ selbst einen Gegner treffen",
+"Schaltet 30 % mehr Kreaturenschaden aus dem Baum frei, dazu den Wert auf dem Ring."
+],
+[
+"Nass und geschockt",
+"„Gewittersturm“, dann trifft der Sturmmagier",
+"Geschockte Gegner nehmen mehr Schaden von allen."
+],
+[
+"Verflucht",
+"„Verwundbarkeit“ vorher auf den Boden legen",
+"Mit „Verfluchter Boden“ wirkt sie auf alles, was hineinläuft."
+]
+],
+"bogen": [],
+"flasche": [
+10,
+16,
+23,
+30,
+40,
+50,
+60
+],
+"orbs": [
+{
+"id": "perfect-jewellers-orb",
+"n": "Perfekte Sphäre des Goldschmieds",
+"l": [
+"Schemen",
+"Gefräßiger Schwarm",
+"Exhumieren"
+]
+},
+{
+"id": "gcp",
+"n": "Prisma des Gemmenschneiders",
+"l": [
+"Schemen",
+"Rekonvaleszenz"
+]
+}
+],
+"aszendenzPunkte": [
+[
+"Vasall von K'Tash",
+"Gibt dir den Dämonenmagus."
+],
+[
+"Verändertes Fleisch",
+"20 % von Kälte und Blitz und 15 % vom physischen Schaden bekommst du als Feuer ab. Da hast du vollen Widerstand."
+],
+[
+"Beidats Wille",
+"Reserviert ein Drittel deines Lebens und gibt dafür Wille."
+],
+[
+"Beidats Hand",
+"Reserviert ein Drittel deines Lebens und gibt dafür Energieschild."
+]
+],
+"quests": [
+[
+"Akt 3, Giftgemisch",
+"Die Wahl, die dir am meisten Schutz gibt"
+]
+],
+"tipps": [
+[
+"Nur eine Sorte",
+"Mische keine Schemen. Alle Unterstützungen passen immer nur zu einer Schadensart."
+],
+[
+"Dein Leben ist absichtlich halb leer",
+"Zwei Drittel sind für Wille und Energieschild reserviert. 921 freies Leben ist richtig so, dein Schutz ist der Energieschild."
+],
+[
+"Dämonenmagus leert dein Mana",
+"Er zaubert mit deinem. Wird es knapp: weniger Gemmen in ihm oder „Effizienz II“."
+],
+[
+"Leichenexplosion",
+"Nie hochstufen. Auf Stufe 7 kostet sie kaum Mana und wirkt trotzdem."
+],
+[
+"Juwelen",
+"Energieschild, Schaden und Tempo deiner Kreaturen. In die Fassung bei „Unbarmherzige Gefallene“ passt „Gegen die Dunkelheit“."
+],
+[
+"Amulett salben",
+"Mit flüssigen Emotionen „Massenhysterie“ drauf: Kreaturen greifen schneller an. Später „Kriegsfürst-Anführer“."
+]
+],
+"baeume": {
+"m": {
+"p": [
+"4739",
+"18845",
+"1755",
+"41965",
+"51184",
+"22314",
+"22821",
+"3823",
+"10192",
+"60230",
+"56935",
+"57710",
+"34058",
+"39037",
+"40783",
+"59376",
+"36286",
+"11672",
+"517",
+"15358",
+"46358",
+"41130",
+"14033",
+"48030",
+"9642",
+"10320",
+"30979",
+"34553",
+"62436",
+"41372",
+"14666",
+"14548",
+"41905",
+"44733",
+"3215",
+"6715",
+"2254",
+"59541",
+"3443",
+"10742",
+"29432",
+"1433",
+"116",
+"63545",
+"55180",
+"41991",
+"8357",
+"4061",
+"31238",
+"95",
+"15782",
+"47155",
+"28544",
+"61026",
+"38972",
+"27491",
+"48552",
+"8737",
+"53675",
+"17394",
+"28458",
+"36994",
+"44495",
+"56284",
+"59498",
+"49088",
+"22393",
+"7424",
+"23382",
+"50104",
+"1928",
+"54814",
+"1447",
+"1823",
+"11679",
+"59093",
+"9065",
+"47168",
+"37594",
+"14945",
+"61042",
+"15885",
+"4140",
+"752",
+"6006",
+"8983",
+"54453",
+"22783",
+"56956",
+"4725",
+"47420",
+"38105",
+"33612",
+"19006",
+"17501",
+"54632",
+"49593",
+"64653",
+"44299",
+"40200",
+"39461",
+"54036",
+"36507",
+"34493",
+"49455",
+"61842",
+"229",
+"30720",
+"65328",
+"17229",
+"13537",
+"33240",
+"29123",
+"48565"
+],
+"s1": [],
+"s2": []
+},
+"h": {
+"p": [
+"4739",
+"18845",
+"1755",
+"41965",
+"51184",
+"22314",
+"22821",
+"3823",
+"10192",
+"60230",
+"56935",
+"57710",
+"34058",
+"39037",
+"40783",
+"59376",
+"36286",
+"11672",
+"517",
+"15358",
+"46358",
+"41130",
+"14033",
+"48030",
+"9642",
+"10320",
+"30979",
+"34553",
+"62436",
+"41372",
+"14666",
+"14548",
+"41905",
+"44733",
+"3215",
+"6715",
+"2254",
+"59541",
+"3443",
+"29432",
+"1433",
+"116",
+"63545",
+"55180",
+"4061",
+"31238",
+"15782",
+"47155",
+"28544",
+"27491",
+"48552",
+"46628",
+"53675",
+"17394",
+"36994",
+"44495",
+"40894",
+"59498",
+"49088",
+"7424",
+"23382",
+"50104",
+"1218",
+"17378",
+"54814",
+"1823",
+"11679",
+"59093",
+"9065",
+"47168",
+"37594",
+"14945",
+"61026",
+"61042",
+"15885",
+"4140",
+"752",
+"6006",
+"8983",
+"54453",
+"22783",
+"56956",
+"33722",
+"4725",
+"47420",
+"38105",
+"22331",
+"19006",
+"17501",
+"54632",
+"47931",
+"49593",
+"64653",
+"44299",
+"40200",
+"39461",
+"54036",
+"36507",
+"32474",
+"34493",
+"49455",
+"61842",
+"229",
+"30720",
+"55888",
+"65328",
+"54964",
+"17229",
+"13537",
+"33240",
+"29123",
+"18746",
+"49256",
+"440",
+"48565",
+"23078",
+"46384",
+"14342",
+"6133",
+"23940",
+"7960"
+],
+"s1": [],
+"s2": []
+},
+"o": {
+"p": [
+"4739",
+"18845",
+"1755",
+"41965",
+"51184",
+"22314",
+"22821",
+"3823",
+"10192",
+"60230",
+"56935",
+"57710",
+"34058",
+"39037",
+"40783",
+"59376",
+"36286",
+"11672",
+"517",
+"15358",
+"46358",
+"41130",
+"14033",
+"48030",
+"9642",
+"10320",
+"30979",
+"34553",
+"62436",
+"41372",
+"14666",
+"14548",
+"41905",
+"44733",
+"3215",
+"6715",
+"2254",
+"59541",
+"3443",
+"29432",
+"1433",
+"116",
+"63545",
+"55180",
+"4061",
+"31238",
+"95",
+"15782",
+"47155",
+"28544",
+"27491",
+"48552",
+"8737",
+"46628",
+"53675",
+"17394",
+"36994",
+"44495",
+"56284",
+"40894",
+"59498",
+"49088",
+"7424",
+"23382",
+"50104",
+"1928",
+"1218",
+"17378",
+"54814",
+"1823",
+"11679",
+"59093",
+"9065",
+"47168",
+"37594",
+"14945",
+"61042",
+"15885",
+"4140",
+"752",
+"6006",
+"8983",
+"54453",
+"22783",
+"56956",
+"33722",
+"4725",
+"47420",
+"38105",
+"33612",
+"19006",
+"17501",
+"54632",
+"47931",
+"49593",
+"64653",
+"44299",
+"40200",
+"39461",
+"54036",
+"36507",
+"32474",
+"34493",
+"61842",
+"229",
+"30720",
+"55888",
+"65328",
+"54964",
+"17229",
+"33240",
+"29123",
+"18746",
+"49256",
+"440",
+"48565",
+"23078",
+"46384",
+"14342",
+"6133",
+"23940",
+"7960"
+],
+"s1": [],
+"s2": []
+}
+},
+"stufen": [
+{
+"ab": 1,
+"bis": 94,
+"titel": "Mittleres Budget",
+"attr": [
+0,
+0,
+0
+],
+"attrText": "",
+"f": [
+{
+"n": "Schemen",
+"id": "SummonSpectrePlayer",
+"u": [
+"Rausch III",
+"Brutalität II",
+"Muskelkraft",
+"Großer Schwung",
+"Fressrausch II"
+],
+"wozu": "Dein Hauptschaden. Nur eine Sorte nehmen: Plague Harvester (84 Wille) schlägt am härtesten, Bladelash Transcendent (48 Wille) ist die günstige Alternative. Beide machen physischen Schaden im Nahkampf, deshalb diese Unterstützungen."
+},
+{
+"n": "Gefräßiger Schwarm",
+"id": "RavenousSwarmPlayer",
+"u": [
+"Uruks Verhüttung",
+"Rausch III",
+"Muskelkraft",
+"Brutalität II",
+"Großer Schwung"
+],
+"wozu": "Läuft von selbst mit und trifft ständig mit. Kommt gleich nach den ersten fünf Schemen."
+},
+{
+"n": "Exhumieren",
+"id": "UnearthPlayer",
+"u": [
+"Brutalität II",
+"Fressrausch II",
+"Rausch III",
+"Großer Schwung",
+"Muskelkraft"
+],
+"wozu": "Auf die Maustaste. Holt Knochenkreaturen aus Leichen. Ein Treffer damit schaltet außerdem 30 % mehr Kreaturenschaden aus dem Baum und den Wert auf deinem Ring frei."
+},
+{
+"n": "Schmerzopfer",
+"id": "PainOfferingPlayer",
+"u": [
+"Fleischschild II",
+"Totentanz",
+"Vergrößerter Bereich II",
+"Effizienz II"
+],
+"wozu": "Immer aktiv halten. Deine Kreaturen greifen schneller an und treffen härter."
+},
+{
+"n": "Verwundbarkeit",
+"id": "VulnerabilityPlayer",
+"u": [
+"Ritueller Fluch",
+"Fluchmaximierer",
+"Verfluchter Boden"
+],
+"wozu": "Auf Bosse und zähe seltene Gegner, am besten kurz bevor sie da sind. Hilft physischem Schaden."
+},
+{
+"n": "Gewittersturm",
+"id": "ThunderstormPlayer",
+"u": [
+"Vergrößerter Bereich II",
+"Schnelles Zaubern II",
+"Effizienz II"
+],
+"wozu": "Macht Gegner nass. Dann schockt der Sturmmagier viel zuverlässiger."
+},
+{
+"n": "Rekonvaleszenz",
+"id": "ConvalescencePlayer",
+"u": [
+"Zweite Luft III",
+"Abklingzeit II",
+"Schnelles Zaubern II"
+],
+"wozu": "Dein Rettungsknopf: füllt den Energieschild auch unter Beschuss wieder auf. Lohnt sich ab 3.000 Energieschild, am besten auf Stufe 20."
+},
+{
+"n": "Skelett-Sturmmagier",
+"id": "SummonSkeletalStormMagesPlayer",
+"u": [
+"Schock",
+"Übermäßige Verstärkung",
+"Elementardurchdringung",
+"Fressrausch II"
+],
+"wozu": "Nur einer, allein für Schock: Geschockte Gegner nehmen mehr Schaden von allen Kreaturen."
+},
+{
+"n": "Dämonenmagus",
+"id": "DemonMagusPlayer",
+"u": [
+"Romiras Vergeltung",
+"Leichenexplosion",
+"Knochensturm",
+"Effizienz II",
+"Vergrößerter Bereich II"
+],
+"wozu": "Kommt aus der Aszendenz. Er zaubert mit deinem Mana, was du ihm einsetzt. Die Gemmen darin musst du selbst hochstufen. „Leichenexplosion“ bleibt absichtlich auf der niedrigsten Stufe."
+},
+{
+"n": "Skelettkrieger",
+"id": "SummonSkeletalWarriorsPlayer",
+"u": [
+"Opferlamm II",
+"Fleischschild II",
+"Elementararmee"
+],
+"wozu": "Kommen gratis mit deinem Zepter. Sie lenken Gegner ab und schützen dich."
+}
+],
+"raus": [
+{
+"n": "Elementarempfindlichkeit",
+"id": "ElementalWeaknessPlayer",
+"t": "Hilft nur Elementarschaden. Mit Plague Harvester oder Bladelash Transcendent kommt „Verwundbarkeit“ auf die Taste Q. Solange du bei Chaos Zealot bleibst, behalte sie."
+}
+],
+"baum": "m",
+"spiel": [
+{
+"t": "Immer",
+"z": "",
+"l": [
+[
+"Schmerzopfer",
+"Exhumieren"
+]
+]
+},
+{
+"t": "Gruppen",
+"z": "",
+"l": [
+[
+"Gewittersturm",
+"Exhumieren"
+]
+]
+},
+{
+"t": "Bosse",
+"z": "",
+"l": [
+[
+"Verwundbarkeit",
+"Schmerzopfer",
+"Gewittersturm",
+"Exhumieren"
+]
+]
+},
+{
+"t": "Wenn es eng wird",
+"z": "",
+"l": [
+[
+"Rekonvaleszenz"
+]
+]
+}
+],
+"teile": [
+{
+"s": "waffe",
+"n": "Zepter",
+"t": "Rasselndes Zepter, darin Primaten-Götzen",
+"l": [
+"Stufe der Kreaturen-Fertigkeiten",
+"Verbündete in deiner Präsenz: Schaden",
+"Wille"
+]
+},
+{
+"s": "nebenhand",
+"n": "Schild",
+"t": "Gibt rund 50 Wille, das sind mehr Kreaturen",
+"l": [
+"Spektralwächter"
+]
+},
+{
+"s": "helm",
+"n": "Helm",
+"t": "Zwielichttiara",
+"l": [
+"Stufe der Kreaturen-Fertigkeiten",
+"Energieschild",
+"Leben",
+"Widerstände"
+]
+},
+{
+"s": "koerper",
+"n": "Körper",
+"t": "Unheilvolle Robe, Große Wüstenrunen hinein",
+"l": [
+"Wille",
+"Energieschild",
+"Leben",
+"Widerstände"
+]
+},
+{
+"s": "stiefel",
+"n": "Stiefel",
+"t": "Untote Kreaturen kosten damit deutlich weniger Wille. Darin Amanamus Blick",
+"l": [
+"Gebeine des Ullr"
+]
+},
+{
+"s": "amulett",
+"n": "Amulett",
+"t": "Sternamulett, gesalbt mit „Massenhysterie“",
+"l": [
+"Stufe der Kreaturen-Fertigkeiten",
+"Wille",
+"Energieschild"
+]
+},
+{
+"s": "ring1",
+"n": "Ringe",
+"t": "Spektralring und Amethystring. Der Wert „wenn du kürzlich getroffen hast“ lässt sich herstellen",
+"l": [
+"Widerstände",
+"Energieschild",
+"Leben",
+"Kreaturenschaden nach einem Treffer"
+]
+},
+{
+"s": "handschuhe",
+"n": "Handschuhe",
+"t": "",
+"l": [
+"Energieschild",
+"Leben",
+"Widerstände"
+]
+},
+{
+"s": "guertel",
+"n": "Gürtel",
+"t": "Plattengürtel",
+"l": [
+"Leben",
+"Energieschild",
+"Widerstände"
+]
+},
+{
+"s": "flasche",
+"n": "Fläschchen und Phiolen",
+"t": "Ultimatives Lebensfläschchen, dazu Laviangas Seelen für Mana",
+"l": [
+"Auftauende Phiole",
+"Stillende Phiole",
+"Löschende Phiole"
+]
+}
+],
+"kaufen": [
+{
+"n": "Bones of Ullr",
+"zahl": 1
+},
+{
+"n": "Prism Guardian",
+"zahl": 1
+},
+{
+"n": "Lavianga's Spirits",
+"zahl": 1
+}
+],
+"note": "Abgestimmt auf deinen Stand vom 1. Januar: Stufe 93, 511 Wille, 5.763 Energieschild, alle Widerstände auf 75 %. Von oben nach unten, das Billigste zuerst.",
+"schritte": [
+[
+"„Rekonvaleszenz“ auf Stufe 20 bringen",
+"Deine ist erst Stufe 15, alles andere ist weiter. Sie ist dein Rettungsknopf und wird mit jeder Stufe stärker.",
+{
+"hand": "sp:rek",
+"so": [
+"Fertigkeitenfenster öffnen (Taste G) und nachsehen, ob die Gemme sich aufstufen lässt.",
+"Sonst eine ungeschnittene Fertigkeitengemme Stufe 19 oder 20 nehmen, rechtsklicken und „Rekonvaleszenz“ damit ersetzen.",
+"Hier auf „Erledigt“ klicken."
+]
+}
+],
+[
+"Zwei leere Fassungen füllen",
+"Bei „Skelettkrieger“ und bei deinem Fluch ist je ein Platz frei. Das kostet fast nichts.",
+{
+"hand": "sp:leer",
+"ziel": "gemmen",
+"so": [
+"Skelettkrieger: „Opferlamm II“, „Fleischschild II“ und „Elementararmee“ sollen drin sein.",
+"Fluch: „Ritueller Fluch“, „Fluchmaximierer“ und „Verfluchter Boden“ sollen drin sein.",
+"Fehlt eine: ungeschnittene Unterstützungsgemme rechtsklicken und sie auswählen."
+]
+}
+],
+[
+"Stiefel „Gebeine des Ullr“ anziehen",
+"Untote Kreaturen reservieren damit rund 27 % effizienter. Das sind sofort mehr Schemen.",
+{
+"einzig": "Gebeine des Ullr",
+"so": [
+"Auf „Suchen“ klicken. Die Handelsseite geht im Browser auf, das billigste Angebot steht oben.",
+"Kaufen und anziehen.",
+"Maus auf das angelegte Teil, F4. Dann hakt das Overlay ab."
+]
+}
+],
+[
+"Schild „Spektralwächter“ anziehen",
+"Bringt rund 50 Wille, dazu Widerstände.",
+{
+"einzig": "Spektralwächter",
+"so": [
+"Auf „Suchen“ klicken. Die Handelsseite geht im Browser auf, das billigste Angebot steht oben.",
+"Kaufen und anziehen.",
+"Maus auf das angelegte Teil, F4. Dann hakt das Overlay ab."
+]
+}
+],
+[
+"Plague Harvester unterwerfen",
+"Du spielst 16 Chaos Zealot. Der Guide nimmt Plague Harvester: einer kostet 84 statt 39 Wille, schlägt aber viel härter zu. Erst mit fünf ausprobieren, deine alte Gemme bleibt dir.",
+{
+"hand": "sp:pest",
+"so": [
+"Ungeschnittene Fertigkeitengemme rechtsklicken und „Schemen unterwerfen“ wählen.",
+"Akt 2, „Die Dreadnought“. Plague Harvester gibt es auch in Karten.",
+"„Schemen unterwerfen“ auf ihn legen und ihn töten. Aus der Gemme wird dann ein Schemen dieser Sorte.",
+"Gemme auf die Stufe deiner jetzigen bringen und fünf Stück aktivieren.",
+"Gefällt es dir nicht: Chaos Zealot wieder einsetzen, dann lässt du den nächsten Schritt aus."
+]
+}
+],
+[
+"Fluch und Unterstützungen auf physisch umstellen",
+"Plague Harvester macht physischen Schaden. „Elementarempfindlichkeit“ bringt dafür nichts, „Verwundbarkeit“ schon.",
+{
+"hand": "gemmen",
+"gemmen": 1,
+"ziel": "gemmen",
+"so": [
+"Auf Taste Q „Verwundbarkeit“ statt „Elementarempfindlichkeit“ legen.",
+"„Zu den Gemmen“ antippen. Dort steht, was wohin gehört.",
+"Fehlt eine: ungeschnittene Unterstützungsgemme rechtsklicken und sie auswählen.",
+"Unter „Gemmen“ abhaken, was drin ist."
+]
+}
+],
+[
+"Baum anpassen",
+"Öffne den Passivbaum im Spiel, zoom ganz heraus und drück F3. „Zum Baum“ zeigt dann Runde für Runde, was raus und was rein kommt. Kostet nur Gold, davon hast du über 2 Millionen.",
+{
+"baum": 1,
+"ziel": "baum",
+"so": [
+"Passivbaum öffnen, ganz herauszoomen, F3.",
+"In der Stadt Punkte zurücknehmen, die hier rot sind.",
+"Neue Punkte setzen, wieder F3."
+]
+}
+],
+[
+"Amulett salben: „Massenhysterie“",
+"Du und deine Kreaturen greifen schneller an.",
+{
+"hand": "sp:salbe",
+"so": [
+"Die nötigen flüssigen Emotionen stehen im Spiel beim Salben dabei.",
+"Amulett und Emotionen in das Salb-Fenster legen und bestätigen.",
+"Hier auf „Erledigt“ klicken."
+]
+}
+],
+[
+"Ring mit „Kreaturenschaden nach einem Treffer“",
+"Du triffst mit „Exhumieren“ sowieso ständig, der Wert ist also immer an.",
+{
+"hand": "sp:ring",
+"ziel": "markt",
+"so": [
+"Im Markt nach „Kreaturen verursachen erhöhten Schaden, wenn Ihr kürzlich einen Gegner getroffen habt“ suchen.",
+"Oder auf deinen Ring herstellen, wenn ein Platz frei ist.",
+"Auf 75 % bei Feuer, Kälte und Blitz achten, wenn ein alter Ring rausfliegt."
+]
+}
+]
+]
+},
+{
+"ab": 95,
+"bis": 97,
+"titel": "Hohes Budget",
+"attr": [
+0,
+0,
+0
+],
+"attrText": "",
+"f": [
+{
+"n": "Schemen",
+"id": "SummonSpectrePlayer",
+"u": [
+"Rausch III",
+"Brutalität II",
+"Muskelkraft",
+"Großer Schwung",
+"Fressrausch II"
+],
+"wozu": "Dein Hauptschaden. Nur eine Sorte nehmen: Plague Harvester (84 Wille) schlägt am härtesten, Bladelash Transcendent (48 Wille) ist die günstige Alternative. Beide machen physischen Schaden im Nahkampf, deshalb diese Unterstützungen."
+},
+{
+"n": "Gefräßiger Schwarm",
+"id": "RavenousSwarmPlayer",
+"u": [
+"Uruks Verhüttung",
+"Rausch III",
+"Muskelkraft",
+"Brutalität II",
+"Großer Schwung"
+],
+"wozu": "Läuft von selbst mit und trifft ständig mit. Kommt gleich nach den ersten fünf Schemen."
+},
+{
+"n": "Exhumieren",
+"id": "UnearthPlayer",
+"u": [
+"Brutalität II",
+"Fressrausch II",
+"Rausch III",
+"Großer Schwung",
+"Muskelkraft"
+],
+"wozu": "Auf die Maustaste. Holt Knochenkreaturen aus Leichen. Ein Treffer damit schaltet außerdem 30 % mehr Kreaturenschaden aus dem Baum und den Wert auf deinem Ring frei."
+},
+{
+"n": "Schmerzopfer",
+"id": "PainOfferingPlayer",
+"u": [
+"Fleischschild II",
+"Totentanz",
+"Vergrößerter Bereich II",
+"Effizienz II"
+],
+"wozu": "Immer aktiv halten. Deine Kreaturen greifen schneller an und treffen härter."
+},
+{
+"n": "Verwundbarkeit",
+"id": "VulnerabilityPlayer",
+"u": [
+"Ritueller Fluch",
+"Fluchmaximierer",
+"Verfluchter Boden",
+"Vergrößerter Bereich II"
+],
+"wozu": "Auf Bosse und zähe seltene Gegner, am besten kurz bevor sie da sind. Hilft physischem Schaden."
+},
+{
+"n": "Gewittersturm",
+"id": "ThunderstormPlayer",
+"u": [
+"Vergrößerter Bereich II",
+"Schnelles Zaubern II",
+"Effizienz II"
+],
+"wozu": "Macht Gegner nass. Dann schockt der Sturmmagier viel zuverlässiger."
+},
+{
+"n": "Rekonvaleszenz",
+"id": "ConvalescencePlayer",
+"u": [
+"Zweite Luft III",
+"Abklingzeit II",
+"Schnelles Zaubern II"
+],
+"wozu": "Dein Rettungsknopf: füllt den Energieschild auch unter Beschuss wieder auf. Lohnt sich ab 3.000 Energieschild, am besten auf Stufe 20."
+},
+{
+"n": "Skelett-Sturmmagier",
+"id": "SummonSkeletalStormMagesPlayer",
+"u": [
+"Schock",
+"Übermäßige Verstärkung",
+"Elementardurchdringung",
+"Fressrausch II",
+"Kontrollierte Zerstörung"
+],
+"wozu": "Nur einer, allein für Schock: Geschockte Gegner nehmen mehr Schaden von allen Kreaturen."
+},
+{
+"n": "Skelettkleriker",
+"id": "SummonSkeletalClericsPlayer",
+"u": [
+"Letzter Atemzug",
+"Fleischschild II",
+"Schnelles Zaubern II",
+"Elementararmee"
+],
+"wozu": "Einer reicht. Er heilt und belebt deine anderen Skelette."
+},
+{
+"n": "Dämonenmagus",
+"id": "DemonMagusPlayer",
+"u": [
+"Romiras Vergeltung",
+"Leichenexplosion",
+"Triskelion-Kaskade",
+"Effizienz II",
+"Schnelles Zaubern II"
+],
+"wozu": "Kommt aus der Aszendenz. Er zaubert mit deinem Mana, was du ihm einsetzt. Die Gemmen darin musst du selbst hochstufen. „Leichenexplosion“ bleibt absichtlich auf der niedrigsten Stufe."
+},
+{
+"n": "Skelettkrieger",
+"id": "SummonSkeletalWarriorsPlayer",
+"u": [
+"Opferlamm II",
+"Fleischschild II",
+"Elementararmee"
+],
+"wozu": "Kommen gratis mit deinem Zepter. Sie lenken Gegner ab und schützen dich."
+}
+],
+"raus": [
+{
+"n": "Elementarempfindlichkeit",
+"id": "ElementalWeaknessPlayer",
+"t": "Hilft nur Elementarschaden. Mit Plague Harvester oder Bladelash Transcendent kommt „Verwundbarkeit“ auf die Taste Q. Solange du bei Chaos Zealot bleibst, behalte sie."
+}
+],
+"baum": "h",
+"spiel": [
+{
+"t": "Immer",
+"z": "",
+"l": [
+[
+"Schmerzopfer",
+"Exhumieren"
+]
+]
+},
+{
+"t": "Gruppen",
+"z": "",
+"l": [
+[
+"Gewittersturm",
+"Exhumieren"
+]
+]
+},
+{
+"t": "Bosse",
+"z": "",
+"l": [
+[
+"Verwundbarkeit",
+"Schmerzopfer",
+"Gewittersturm",
+"Exhumieren"
+]
+]
+},
+{
+"t": "Wenn es eng wird",
+"z": "",
+"l": [
+[
+"Rekonvaleszenz"
+]
+]
+}
+],
+"teile": [
+{
+"s": "waffe",
+"n": "Zepter",
+"t": "Rasselndes Zepter, darin Primaten-Götzen",
+"l": [
+"Stufe der Kreaturen-Fertigkeiten",
+"Verbündete in deiner Präsenz: Schaden",
+"Wille"
+]
+},
+{
+"s": "nebenhand",
+"n": "Schild",
+"t": "Gibt rund 50 Wille, das sind mehr Kreaturen",
+"l": [
+"Spektralwächter"
+]
+},
+{
+"s": "helm",
+"n": "Helm",
+"t": "Zwielichttiara",
+"l": [
+"Stufe der Kreaturen-Fertigkeiten",
+"Energieschild",
+"Leben",
+"Widerstände"
+]
+},
+{
+"s": "koerper",
+"n": "Körper",
+"t": "Rabenmantel mit Runenschmiede: Grenze für zeitweilige Kreaturen +2, dazu Perfekte Körperrunen",
+"l": [
+"Wille",
+"Energieschild",
+"Leben",
+"Widerstände"
+]
+},
+{
+"s": "stiefel",
+"n": "Stiefel",
+"t": "Untote Kreaturen kosten damit deutlich weniger Wille. Darin Amanamus Blick",
+"l": [
+"Gebeine des Ullr"
+]
+},
+{
+"s": "amulett",
+"n": "Amulett",
+"t": "Bernsteinamulett mit +3, gesalbt mit „Kriegsfürst-Anführer“",
+"l": [
+"Stufe der Kreaturen-Fertigkeiten",
+"Wille",
+"Energieschild"
+]
+},
+{
+"s": "ring1",
+"n": "Ringe",
+"t": "Topasring oder Saphirring mit Reservierungseffizienz",
+"l": [
+"Widerstände",
+"Energieschild",
+"Leben",
+"Kreaturenschaden nach einem Treffer"
+]
+},
+{
+"s": "handschuhe",
+"n": "Handschuhe",
+"t": "",
+"l": [
+"Energieschild",
+"Leben",
+"Widerstände"
+]
+},
+{
+"s": "guertel",
+"n": "Gürtel",
+"t": "Feiner Gürtel mit „Kreaturen treffen im Umkreis“ (hergestellt)",
+"l": [
+"Leben",
+"Energieschild",
+"Widerstände"
+]
+},
+{
+"s": "flasche",
+"n": "Fläschchen und Phiolen",
+"t": "Ultimatives Lebensfläschchen, dazu Laviangas Seelen für Mana",
+"l": [
+"Amethyst-Phiole",
+"Auftauende Phiole",
+"Stein-Phiole"
+]
+}
+],
+"kaufen": [
+{
+"n": "Against the Darkness",
+"zahl": 1
+},
+{
+"n": "Prism of Belief",
+"zahl": 1
+}
+],
+"note": "Ab hier kosten die Teile richtig. Kauf zuerst, was mehr Wille oder Kreaturenstufen bringt.",
+"schritte": [
+[
+"Baum erweitern",
+"Der Baum für hohes Budget tauscht einige Knoten gegen mehr Schaden.",
+{
+"punkte": 1,
+"ziel": "baum",
+"so": [
+"Passivbaum öffnen, ganz herauszoomen, F3.",
+"„Zum Baum“ zeigt dir, was raus und was rein kommt."
+]
+}
+],
+[
+"Skelettkleriker dazu",
+"Einer reicht. Er heilt und belebt deine Skelette wieder.",
+{
+"hand": "sp:kleriker",
+"so": [
+"Ungeschnittene Fertigkeitengemme rechtsklicken und „Skelettkleriker“ wählen.",
+"Unterstützungen stehen unter „Gemmen“."
+]
+}
+],
+[
+"Amulett mit +3 Kreaturenstufen und Wille",
+"Der größte einzelne Sprung für deinen Schaden.",
+{
+"hand": "sp:amu",
+"ziel": "markt",
+"so": [
+"Im Markt nach Stufe der Kreaturen-Fertigkeiten und mindestens 40 Wille suchen.",
+"Mit „Kriegsfürst-Anführer“ salben."
+]
+}
+],
+[
+"Körperrüstung mit über 60 Wille",
+"Dazu viel Energieschild. Jeder freie Wille wird ein weiterer Schemen.",
+{
+"hand": "sp:koerper",
+"ziel": "markt",
+"so": [
+"Im Markt nach Körperrüstung mit Wille ab 55 und Energieschild suchen.",
+"Perfekte Körperrunen einsetzen."
+]
+}
+],
+[
+"Gürtel: Kreaturen treffen im Umkreis",
+"„Die Schläge deiner Kreaturen“ treffen damit ganze Gruppen. Das macht Karten viel schneller.",
+{
+"hand": "sp:guertel",
+"so": [
+"Der Wert wird auf den Gürtel hergestellt.",
+"Hier auf „Erledigt“ klicken."
+]
+}
+],
+[
+"Triskelion-Kaskade für den Dämonenmagus",
+"Ersetzt „Knochensturm“. Dazu „Schützende Rune der Leibwächter“ ins Zepter.",
+{
+"hand": "sp:trisk",
+"ziel": "gemmen",
+"so": [
+"„Zu den Gemmen“ antippen. Dort steht, was wohin gehört.",
+"Fehlt eine: ungeschnittene Unterstützungsgemme rechtsklicken und sie auswählen.",
+"Unter „Gemmen“ abhaken, was drin ist."
+]
+}
+]
+]
+},
+{
+"ab": 98,
+"bis": 100,
+"titel": "Ausgereizt",
+"attr": [
+0,
+0,
+0
+],
+"attrText": "",
+"f": [
+{
+"n": "Schemen",
+"id": "SummonSpectrePlayer",
+"u": [
+"Rausch III",
+"Zusammentreiben",
+"Fressrausch II",
+"Diallas Verlangen",
+"Uul-Netols Umarmung"
+],
+"wozu": "Dein Hauptschaden. Nur eine Sorte nehmen: Plague Harvester (84 Wille) schlägt am härtesten, Bladelash Transcendent (48 Wille) ist die günstige Alternative. Beide machen physischen Schaden im Nahkampf, deshalb diese Unterstützungen."
+},
+{
+"n": "Gefräßiger Schwarm",
+"id": "RavenousSwarmPlayer",
+"u": [
+"Uruks Verhüttung",
+"Rausch III",
+"Muskelkraft",
+"Brutalität II",
+"Großer Schwung"
+],
+"wozu": "Läuft von selbst mit und trifft ständig mit. Kommt gleich nach den ersten fünf Schemen."
+},
+{
+"n": "Exhumieren",
+"id": "UnearthPlayer",
+"u": [
+"Brutalität II",
+"Fressrausch II",
+"Rausch III",
+"Großer Schwung",
+"Muskelkraft"
+],
+"wozu": "Auf die Maustaste. Holt Knochenkreaturen aus Leichen. Ein Treffer damit schaltet außerdem 30 % mehr Kreaturenschaden aus dem Baum und den Wert auf deinem Ring frei."
+},
+{
+"n": "Schmerzopfer",
+"id": "PainOfferingPlayer",
+"u": [
+"Fleischschild II",
+"Totentanz",
+"Vergrößerter Bereich II",
+"Effizienz II",
+"Opfergabe"
+],
+"wozu": "Immer aktiv halten. Deine Kreaturen greifen schneller an und treffen härter."
+},
+{
+"n": "Verzweiflung",
+"id": "DespairPlayer",
+"u": [
+"Ritueller Fluch",
+"Fluchmaximierer",
+"Doedres Ruin",
+"Kalisas Crescendo",
+"Effizienz II"
+],
+"wozu": "Ersetzt „Verwundbarkeit“. Auf Bosse und zähe seltene Gegner."
+},
+{
+"n": "Gewittersturm",
+"id": "ThunderstormPlayer",
+"u": [
+"Vergrößerter Bereich II",
+"Schnelles Zaubern II",
+"Effizienz II"
+],
+"wozu": "Macht Gegner nass. Dann schockt der Sturmmagier viel zuverlässiger."
+},
+{
+"n": "Rekonvaleszenz",
+"id": "ConvalescencePlayer",
+"u": [
+"Zweite Luft III",
+"Abklingzeit II",
+"Schnelles Zaubern II"
+],
+"wozu": "Dein Rettungsknopf: füllt den Energieschild auch unter Beschuss wieder auf. Lohnt sich ab 3.000 Energieschild, am besten auf Stufe 20."
+},
+{
+"n": "Skelettschläger",
+"id": "SummonSkeletalBrutesPlayer",
+"u": [
+"Tecrods Rache",
+"Wille des Meisters",
+"Vergrößerter Bereich II",
+"Kreaturenbeherrschung"
+],
+"wozu": "Hält Gegner fest und betäubt sie."
+},
+{
+"n": "Skelett-Sturmmagier",
+"id": "SummonSkeletalStormMagesPlayer",
+"u": [
+"Schock",
+"Übermäßige Verstärkung",
+"Elementardurchdringung",
+"Fressrausch II",
+"Kontrollierte Zerstörung"
+],
+"wozu": "Nur einer, allein für Schock: Geschockte Gegner nehmen mehr Schaden von allen Kreaturen."
+},
+{
+"n": "Skelettkleriker",
+"id": "SummonSkeletalClericsPlayer",
+"u": [
+"Letzter Atemzug",
+"Fleischschild II",
+"Schnelles Zaubern II",
+"Elementararmee"
+],
+"wozu": "Einer reicht. Er heilt und belebt deine anderen Skelette."
+},
+{
+"n": "Dämonenmagus",
+"id": "DemonMagusPlayer",
+"u": [
+"Romiras Vergeltung",
+"Leichenexplosion",
+"Triskelion-Kaskade",
+"Effizienz II",
+"Schnelles Zaubern II"
+],
+"wozu": "Kommt aus der Aszendenz. Er zaubert mit deinem Mana, was du ihm einsetzt. Die Gemmen darin musst du selbst hochstufen. „Leichenexplosion“ bleibt absichtlich auf der niedrigsten Stufe."
+},
+{
+"n": "Skelettkrieger",
+"id": "SummonSkeletalWarriorsPlayer",
+"u": [
+"Opferlamm II",
+"Fleischschild II",
+"Elementararmee"
+],
+"wozu": "Kommen gratis mit deinem Zepter. Sie lenken Gegner ab und schützen dich."
+}
+],
+"raus": [
+{
+"n": "Elementarempfindlichkeit",
+"id": "ElementalWeaknessPlayer",
+"t": "Hilft nur Elementarschaden. Mit Plague Harvester oder Bladelash Transcendent kommt „Verwundbarkeit“ auf die Taste Q. Solange du bei Chaos Zealot bleibst, behalte sie."
+},
+{
+"n": "Verwundbarkeit",
+"id": "VulnerabilityPlayer",
+"t": "„Verzweiflung“ übernimmt den Platz."
+}
+],
+"baum": "o",
+"spiel": [
+{
+"t": "Immer",
+"z": "",
+"l": [
+[
+"Schmerzopfer",
+"Exhumieren"
+]
+]
+},
+{
+"t": "Gruppen",
+"z": "",
+"l": [
+[
+"Gewittersturm",
+"Exhumieren"
+]
+]
+},
+{
+"t": "Bosse",
+"z": "",
+"l": [
+[
+"Verzweiflung",
+"Schmerzopfer",
+"Gewittersturm",
+"Exhumieren"
+]
+]
+},
+{
+"t": "Wenn es eng wird",
+"z": "",
+"l": [
+[
+"Rekonvaleszenz"
+]
+]
+}
+],
+"teile": [
+{
+"s": "waffe",
+"n": "Zepter",
+"t": "Rasselndes Zepter, darin Primaten-Götzen",
+"l": [
+"Stufe der Kreaturen-Fertigkeiten",
+"Verbündete in deiner Präsenz: Schaden",
+"Wille"
+]
+},
+{
+"s": "nebenhand",
+"n": "Schild",
+"t": "Gibt rund 50 Wille, das sind mehr Kreaturen",
+"l": [
+"Spektralwächter"
+]
+},
+{
+"s": "helm",
+"n": "Helm",
+"t": "Ahnen-Tiara",
+"l": [
+"Stufe der Kreaturen-Fertigkeiten",
+"Energieschild",
+"Leben",
+"Widerstände"
+]
+},
+{
+"s": "koerper",
+"n": "Körper",
+"t": "Rabenmantel mit Runenschmiede, Perfekte Körperrunen",
+"l": [
+"Wille",
+"Energieschild",
+"Leben",
+"Widerstände"
+]
+},
+{
+"s": "stiefel",
+"n": "Stiefel",
+"t": "Untote Kreaturen kosten damit deutlich weniger Wille. Darin Amanamus Blick",
+"l": [
+"Gebeine des Ullr"
+]
+},
+{
+"s": "amulett",
+"n": "Amulett",
+"t": "Sonnenamulett mit +3",
+"l": [
+"Stufe der Kreaturen-Fertigkeiten",
+"Wille",
+"Energieschild"
+]
+},
+{
+"s": "ring1",
+"n": "Ringe",
+"t": "Topasring oder Saphirring mit Reservierungseffizienz, oder Ventors Glücksspiel",
+"l": [
+"Widerstände",
+"Energieschild",
+"Leben",
+"Kreaturenschaden nach einem Treffer"
+]
+},
+{
+"s": "handschuhe",
+"n": "Handschuhe",
+"t": "",
+"l": [
+"Energieschild",
+"Leben",
+"Widerstände"
+]
+},
+{
+"s": "guertel",
+"n": "Gürtel",
+"t": "Feiner Gürtel mit „Kreaturen treffen im Umkreis“",
+"l": [
+"Leben",
+"Energieschild",
+"Widerstände"
+]
+},
+{
+"s": "flasche",
+"n": "Fläschchen und Phiolen",
+"t": "Laviangas Seelen für Mana",
+"l": [
+"Arakaalis Geschenk",
+"Sanguis Heroum",
+"Hoffnungsschimmer",
+"Beiras Qualen"
+]
+}
+],
+"kaufen": [
+{
+"n": "Ventor's Gamble",
+"zahl": 1
+},
+{
+"n": "Heart of the Well",
+"zahl": 1
+},
+{
+"n": "Megalomaniac",
+"zahl": 1
+},
+{
+"n": "Arakaali's Gift",
+"zahl": 1
+},
+{
+"n": "Sanguis Heroum",
+"zahl": 1
+},
+{
+"n": "Nascent Hope",
+"zahl": 1
+},
+{
+"n": "Beira's Anguish",
+"zahl": 1
+},
+{
+"n": "Pale Sovereign's Demand",
+"zahl": 1
+}
+],
+"note": "Die letzte Ausbaustufe des Guides. Nur, wenn du viel Währung übrig hast.",
+"schritte": [
+[
+"Legendäre Unterstützungen für die Schemen",
+"„Diallas Verlangen“ und „Uul-Netols Umarmung“. Davor immer den Preis ansehen.",
+{
+"hand": "sp:legende",
+"ziel": "gemmen",
+"so": [
+"Im Währungs- oder Gemmenmarkt kaufen.",
+"„Zu den Gemmen“ zeigt, welche dafür rausfliegt."
+]
+}
+],
+[
+"Fluch auf „Verzweiflung“ wechseln",
+"Zusammen mit „Doedres Ruin“ und „Kalisas Crescendo“.",
+{
+"hand": "sp:despair",
+"ziel": "gemmen",
+"so": [
+"„Zu den Gemmen“ antippen. Dort steht, was wohin gehört.",
+"Fehlt eine: ungeschnittene Unterstützungsgemme rechtsklicken und sie auswählen.",
+"Unter „Gemmen“ abhaken, was drin ist."
+]
+}
+],
+[
+"Baum fertigstellen",
+"Der letzte Stand des Guides.",
+{
+"punkte": 1,
+"ziel": "baum",
+"so": [
+"Passivbaum öffnen, ganz herauszoomen, F3.",
+"„Zum Baum“ zeigt dir, was raus und was rein kommt."
+]
+}
+],
+[
+"Einzigartige Phiolen",
+"Arakaalis Geschenk, Sanguis Heroum, Hoffnungsschimmer oder Beiras Qualen, je nachdem, was dich gerade umbringt.",
+{
+"hand": "sp:phiolen",
+"ziel": "phiolen",
+"so": [
+"„Phiolen ansehen“ zeigt dir deine Lücken.",
+"Die passende kaufen und einsetzen."
+]
+}
+]
+]
+}
+]
+}

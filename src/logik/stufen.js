@@ -19,7 +19,7 @@ function grenze(it){if(!it?.slot||it.unidentifiziert||/Einzigartig|Normal/.test(
  const alleEle=it.mods.find(m=>/to all elemental resistances/i.test(m.ref||'')&&['P','S'].includes(m.art))?.wert||0;
  if(it.slot==='stiefel'){if(v('tempo')>=30)return`${Math.round(v('tempo'))} % Lauftempo, höchstens möglich sind 35 %`;if(v('tempo')>=25&&l>=80&&r>=2)return'Lauftempo, Leben und zwei Widerstände zusammen'}
  if(it.slot==='ring'){if(l>=120&&r>=1)return`${l} Leben und ein starker Widerstand`;if(alleEle>=12&&(l>=80||r>=1))return'Widerstand gegen alle Elemente und noch ein guter Wert';if(r>=2&&l>=80)return'Zwei starke Widerstände mit Leben'}
- if(it.slot==='amulett'){for(const [k,n] of [['nahkampfStufe','Nahkampf'],['zauberStufe','Zauber'],['projektilStufe','Projektil']])if(v(k)>=3)return`+${v(k)} auf alle ${n}-Fertigkeiten, mehr geht nicht`;if(v('wille')>=47)return`${v('wille')} Wille, fast der Höchstwert`}
+ if(it.slot==='amulett'){for(const [k,n] of [['nahkampfStufe','Nahkampf'],['zauberStufe','Zauber'],['projektilStufe','Projektil'],['kreaturStufe','Kreaturen']])if(v(k)>=3)return`+${v(k)} auf alle ${n}-Fertigkeiten, mehr geht nicht`;if(v('wille')>=47)return`${v('wille')} Wille, fast der Höchstwert`}
  if(it.slot==='guertel'&&l>=160)return`${l} Leben, das ist die höchste Stufe`;if(it.slot==='guertel'&&l>=120&&r>=2)return'Viel Leben und zwei starke Widerstände';
  if(it.slot==='koerper'){const d=(it.kopf.ruestung>=900||it.kopf.ausweichen>=900||it.kopf.schild>=350)?1:0;if((l>=180?1:0)+(r>=2?1:0)+d>=(mag?1:3)&&(l>=180||!mag))return mag?`${l} Leben: gute Craft-Basis`:'Viel Leben, zwei Widerstände und hohe Verteidigung'}
  if(['helm','handschuhe'].includes(it.slot)&&l>=120&&r>=2)return'Viel Leben und zwei starke Widerstände';

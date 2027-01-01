@@ -18,6 +18,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run bauen
+      - run: npm run bauen-en
+      - run: node -e "const d=require('./dist-en/win-unpacked/resources/start.json');if(d.sprache!=='en')process.exit(1);if(require('fs').existsSync('dist/win-unpacked/resources/start.json'))process.exit(1)"
       - name: Fertiges Programm mit nachgestelltem Spielfenster testen
         shell: pwsh
         run: |
@@ -48,4 +50,4 @@ jobs:
         env: {GH_TOKEN: '${{ github.token }}'}
         run: |
           V=v$(node -p "require('./package.json').version")
-          gh release view $V >/dev/null 2>&1 && gh release upload $V dist/PoE2-Overlay-Setup.exe dist/PoE2-Overlay-Setup.exe.blockmap dist/latest.yml --clobber || gh release create $V dist/PoE2-Overlay-Setup.exe dist/PoE2-Overlay-Setup.exe.blockmap dist/latest.yml --target ${{ github.sha }} --title "PoE2-Overlay $V" --notes "PoE2-Overlay-Setup.exe herunterladen und starten. This product isn't affiliated with or endorsed by Grinding Gear Games in any way."
+          gh release view $V >/dev/null 2>&1 && gh release upload $V dist/PoE2-Overlay-Setup.exe dist/PoE2-Overlay-Setup.exe.blockmap dist/latest.yml dist-en/PoE2-Overlay-English-Setup.exe --clobber || gh release create $V dist/PoE2-Overlay-Setup.exe dist/PoE2-Overlay-Setup.exe.blockmap dist/latest.yml dist-en/PoE2-Overlay-English-Setup.exe --target ${{ github.sha }} --title "PoE2-Overlay $V" --notes "PoE2-Overlay-Setup.exe herunterladen und starten. English with the Spectre build: PoE2-Overlay-English-Setup.exe. This product isn't affiliated with or endorsed by Grinding Gear Games in any way."

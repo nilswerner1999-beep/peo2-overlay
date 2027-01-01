@@ -30,6 +30,7 @@ function basisSuche(it){for(const n of [it.basis,it.basis.replace(/ \(hochwertig
 const KL=[[/^helme?$/i,'helm'],[/^körperrüst/i,'koerper'],[/^handschuhe/i,'handschuhe'],[/^stiefel/i,'stiefel'],[/^gürtel/i,'guertel'],[/^amulett/i,'amulett'],[/^ringe?$/i,'ring'],[/^(schilde?|buckler|fokus|foki|köcher|tartsche)/i,'nebenhand']];
 
 function lies(text){
+ if(/^\s*Item Class: /.test(text||'')){const e=text,it=lies(require('./englisch').nachDeutsch(text));if(it)it.englisch=e;return it}
  if(!/^\s*Gegenstandsklasse: /.test(text))return null;
  const teile=text.replace(/\r/g,'').trim().split(/\n-{4,}\n/).map(t=>t.split('\n').map(z=>z.trim()).filter(Boolean));
  const kopf=teile[0];const feld=(p)=>{for(const t of teile)for(const z of t)if(z.startsWith(p))return z.slice(p.length).trim();return null};

@@ -1,5 +1,5 @@
 // Fertige Builds zum Nachspielen: Was gilt auf deiner Stufe, was fehlt dir noch, welche Punkte kommen als Naechstes?
-const L=[require('../daten/build-blitzpfeil.json'),require('../daten/build-blitzklinge.json'),require('../daten/build-ausweiden.json')];
+const L=[require('../daten/build-blitzpfeil.json'),require('../daten/build-blitzklinge.json'),require('../daten/build-ausweiden.json'),require('../daten/build-spectre.json')];
 // Der Hochlevel-Build bringt seine Schritte als „plan“ mit, damit aeltere Versionen sie uebergehen
 const norm=b=>{for(const s of b.stufen)if(s.plan&&!s.schritte)s.schritte=s.plan;if(b.willeAb&&!b.wille)b.wille=b.willeAb;return b};const VON=Object.fromEntries(L.map(b=>[b.id,norm(b)]));
 const T=require('../daten/texte.json');const B=require('./baum');
@@ -65,9 +65,10 @@ function seite(char,wahl,taste,item){const b=von(char);if(!b)return null;const s
   f:x.f.map(y=>{const a=v?.f.find(q=>q.n===y.n);return{...y,el:EL(y.id),an:da.has(y.id),neu:!!v&&!a,neuU:v&&a?y.u.filter(u=>!a.u.includes(u)):[]}}),weg:v?v.f.filter(y=>!x.f.some(q=>q.n===y.n)).map(y=>y.n):[],
   bogenbau:b.bogenbau||null,tipps:x.tipps||b.tipps,satz2:x.f.some(y=>y.set===2)?x.satz2||b.satz2:null,punkte:p.frei,gesamt:p.gesamt,orbs:x.orbs||b.orbs,spiel:x.spiel?x.spiel.map(y=>({...y,l:y.l?.[0]})):b.spiel.map(y=>({...y,l:y.l?.[0].filter(n=>x.f.some(q=>n.includes(q.n)||/Blitzruten/.test(n))),tausch:y.tausch?y.tausch.replace(/„Elementare Bewaffnung I+“/,'„'+(x.f[0].u.find(u=>/^Elementare Bewaffnung/.test(u))||'Elementare Bewaffnung I')+'“'):null})),teile:x.teile||b.teile,asz:b.aszendenzPunkte,quests:b.quests}}
 // Neues Profil aus einem Build
-function profil(id,VORLAGEN){const b=VON[id];if(!b||b.nurFolgen)return null;const g=b.start;const c={name:b.name,build:b.id,klasse:b.klasse,aszendenz:b.aszendenz,stufe:g.stufe,attribute:{...g.attribute},abzug:g.abzug,zielAbzug:Math.min(60,g.abzug+10),vorlage:b.vorlage,gewichte:{...VORLAGEN[b.vorlage]},schwelle:5,ohneTreff:2,ausruestung:{},belegt:[],geplant:[],
+function profil(id,VORLAGEN){const b=VON[id];if(!b||!b.start)return null;const g=b.start;const c={name:b.name,build:b.id,klasse:b.klasse,aszendenz:b.aszendenz,stufe:g.stufe,attribute:{...g.attribute},abzug:g.abzug,zielAbzug:Math.min(60,g.abzug+10),vorlage:b.vorlage,gewichte:{...VORLAGEN[b.vorlage]},schwelle:5,ohneTreff:2,ausruestung:{},belegt:[],geplant:[],
+  ...(g.skills?{skills:g.skills}:{}),
   // Diese Werte enthalten die Ausruestung schon, die das Tool noch nicht kennt
   extra:Object.fromEntries(Object.entries(g.wid).map(([k,v])=>[k,v+(k==='chaos'?0:g.abzug)]))};c.geplant=plan(c).offen;return c}
 const EL=id=>{const x=require('./skills').VON[id],e=Object.entries(x?.el||{}).sort((a,b)=>b[1]-a[1])[0]?.[0];return{feuer:'Feuer',kaelte:'Kälte',blitz:'Blitz'}[e]||({IceTippedArrowsPlayer:'Kälte',WindDancerPlayer:'Ausweich'}[id])||'Angriff'};
-const liste=()=>L.map(b=>({id:b.id,ikone:b.ikone||'blitz',eigen:!!b.eigen,name:b.name,kurz:b.kurz,autor:b.autor,klasse:b.klasse,aszendenz:b.aszendenz,nurFolgen:!!b.nurFolgen}));
+const liste=()=>L.map(b=>({id:b.id,ikone:b.ikone||'blitz',eigen:!!b.eigen,name:b.name,kurz:b.kurz,autor:b.autor,klasse:b.klasse,aszendenz:b.aszendenz,nurFolgen:!!b.nurFolgen,start:!!b.start}));
 module.exports={norm,lv,gemDrin,gemFertig,gemAlle,VON,von,stufe,plan,runden,tun,seite,profil,liste,bogen,namen};

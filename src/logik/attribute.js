@@ -10,6 +10,6 @@ function rat(char){const st=Math.min(80,char.stufe+10),need=[0,0,0],wofuer=['','
  if(bu)nimm(BU.stufe(bu,char.stufe+6).attr,'Unterstützungsgemmen');
  const vonTeilen=k=>Object.values(char.ausruestung).reduce((a,i)=>a+(i?.werte?.[k]||0)+(i?.runenWerte?.[k]||0),0);
  const l=KEY.map((k,i)=>({k,name:NAME[k],hat:char.attribute[k]||0,ohneTeile:(char.attribute[k]||0)-vonTeilen(k),brauch:need[i],wofuer:wofuer[i]}));for(const x of l){x.fehlt=Math.max(0,x.brauch-x.hat);x.knapp=!x.fehlt&&x.ohneTeile<x.brauch}
- const f=l.filter(x=>x.fehlt).sort((a,b)=>b.fehlt-a.fehlt)[0];const zauber=/Zauber|Energie/.test(char.vorlage);const nutz=zauber?'intelligenz':bo?'geschick':'staerke';
+ const f=l.filter(x=>x.fehlt).sort((a,b)=>b.fehlt-a.fehlt)[0];const zauber=/Zauber|Energie|Kreatur/.test(char.vorlage);const nutz=zauber?'intelligenz':bo?'geschick':'staerke';
  return{bis:st,liste:l,nimm:f?f.k:nutz,name:NAME[f?f.k:nutz],knoten:f?Math.ceil(f.fehlt/5):null,grund:f?`Für ${f.wofuer} bis Stufe ${st} brauchst du ${f.brauch}, du hast ${f.hat}.`:nutz==='geschick'?`Deine Anforderungen bis Stufe ${st} sind gedeckt. Bessere Bögen brauchen als Nächstes wieder Geschick.`:nutz==='staerke'?`Deine Anforderungen bis Stufe ${st} sind gedeckt. Stärke gibt 10 Leben je Knoten.`:`Deine Anforderungen bis Stufe ${st} sind gedeckt. Intelligenz gibt 10 Mana je Knoten.`,achtung:l.filter(x=>x.knapp).map(x=>`${x.name}: ${x.hat-x.ohneTeile} davon kommen von deiner Ausrüstung. Ohne sie wären es ${x.ohneTeile}, nötig sind ${x.brauch}.`)}}
 module.exports={rat};

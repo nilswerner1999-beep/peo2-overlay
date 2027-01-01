@@ -120,6 +120,13 @@ async function preiseStart(){try{const d=JSON.parse(fs.readFileSync(cacheDatei()
 function tasten(an,alle){if(an===tastenAn&&!alle)return;tastenAn=an;const s=dienst._s();for(const [t,f] of [[s.tastePanel,panelZeigen],[s.tasteItem,itemPruefen],[s.tasteDurch,durchklicken]])try{if(an){if(!globalShortcut.isRegistered(t))globalShortcut.register(t,f)}else if(alle||!durch||f!==durchklicken)globalShortcut.unregister(t)}catch{}
  if(!an)karteWeg()}
 function waechter(){const h=win.vorne();const istSpiel=h&&win.titel(h)===SPIEL;if(istSpiel)spielHwnd=h;const an=!!istSpiel||!!BrowserWindow.getFocusedWindow();if(!an)miniWeg();else if(istSpiel)miniZeigen();tasten(an)}
+// Englisch: Die Fenster holen sich die Woerter beim Laden. Umschalten laedt sie neu
+const englisch=()=>dienst?._s().sprache==='en';let woerter=null;const wt=()=>woerter??={texte:require('./daten/englisch-texte.json'),spiel:require('./daten/englisch-spiel.json')};let ueb=null;
+const ue=t=>{if(!englisch())return t;ueb??=require('./fenster/uebersetzen').bau(wt().texte,wt().spiel);return ueb(t)};
+ipcMain.on('sprache',e=>{e.returnValue=englisch()?wt():null});
+function trayText(){if(!tray)return;tray.setToolTip(ue('PoE2-Overlay: F3 Leiste, F4 Item'));tray.setContextMenu(Menu.buildFromTemplate([{label:ue('Leiste öffnen'),click:trayKlick},{label:ue('Mit Windows starten'),type:'checkbox',checked:app.getLoginItemSettings().openAtLogin,click:m=>app.setLoginItemSettings({openAtLogin:m.checked})},{type:'separator'},{label:ue('Beenden'),click:()=>app.quit()}]))}
+// Der eigene Installer fuer einen Mitspieler bringt eine kleine Datei mit: Sprache und Build fuer den ersten Start. Gilt nur einmal
+function startVorgabe(){try{const d=JSON.parse(fs.readFileSync(path.join(process.resourcesPath,'start.json'),'utf8'));dienst.startVorgabe(d)}catch{}}
 ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='kopieren'){await clipboard.writeText(String(a[0]));return true}
  if(k==='zu')return e.sender===karte.webContents?karteWeg():panelWeg();
@@ -134,7 +141,7 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='symbolStand')return symbole?.stand||null;
  if(k==='problem')return problem().catch(e=>({fehler:'Speichern fehlgeschlagen: '+e.message}));
  if(k==='protokollStand')return!dienst._s().protokoll?.an?{text:'Ausgeschaltet.'}:log.pfad?{gut:true,text:'Gefunden: '+log.pfad}:{text:'Client.txt nicht gefunden. Sie liegt im Spielordner unter „logs“.'};
- if(k==='protokollWahl'){const r=await dialog.showOpenDialog(panel,{title:'Client.txt im Ordner „logs“ von Path of Exile 2 wählen',filters:[{name:'Client.txt',extensions:['txt']}],properties:['openFile']});if(r.canceled)return{};const f=r.filePaths[0];if(!/client\.txt$/i.test(f))return{fehler:'Das ist nicht die Client.txt.'};dienst.setze('protokoll',{an:true,pfad:f});logStart();return{ok:true}}
+ if(k==='protokollWahl'){const r=await dialog.showOpenDialog(panel,{title:ue('Client.txt im Ordner „logs“ von Path of Exile 2 wählen'),filters:[{name:'Client.txt',extensions:['txt']}],properties:['openFile']});if(r.canceled)return{};const f=r.filePaths[0];if(!/client\.txt$/i.test(f))return{fehler:'Das ist nicht die Client.txt.'};dienst.setze('protokoll',{an:true,pfad:f});logStart();return{ok:true}}
  if(k==='heute')return dienst.heute({protokollDa:!!log.pfad});
  if(k==='lesen'){karteWeg();return lesenLaut()}
  if(k==='angepinnt')return!!dienst._s().angepinnt;
@@ -150,30 +157,30 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='hoehe')return karteLegen(a[0]);
  if(k==='bild'){const n=String(a[0]||'');spielbild??=SB({ordner:path.join(app.getPath('userData'),'spielbilder')});return n.startsWith('n:')?spielbild.name(n.slice(2)):symbole?.bild(n)||spielbild.id(n)}
  if(k==='bildDa')return SB.da(a[0]);
- if(k==='oeffnen'){const u=new URL(a[0]);if(u.protocol==='https:'&&['poe2db.tw','www.poe2wiki.net','www.pathofexile.com','duckduckgo.com','poe2.re','github.com','mobalytics.gg','poe.ninja'].includes(u.host))shell.openExternal(u.href);return}
+ if(k==='oeffnen'){const u=new URL(a[0]);if(u.protocol==='https:'&&['poe2db.tw','www.poe2wiki.net','www.pathofexile.com','duckduckgo.com','poe2.re','github.com','mobalytics.gg','poe.ninja','www.poe-vault.com','metaroad.gg'].includes(u.host))shell.openExternal(u.href);return}
  if(k==='aktualisieren')return P.aktualisieren(true);
  if(k==='zugang')return zugangSetzen(a[0]);
  if(k==='preisstand')return{...prStand,zugang:fs.existsSync(zugangDatei())};
  if(k==='build'){const b=dienst.buildDatei();const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2','BuildPlanner');fs.mkdirSync(o,{recursive:true});const f=path.join(o,b.name+'.build');fs.writeFileSync(f,b.inhalt);return f}
  if(k==='mitte'){dienst.setze('leiste',null);dienst.setze('ansicht','leiste');aussehen();panel.setBounds(masse());return}
- if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||k==='skillsLesen'||k==='bilderPruefen'||k==='urteile'||k==='protokollEreignis'||k==='protokollRueckblick'||k==='meldungMerken'||k==='preisMeldungen'||k==='regelnNeu'||k==='problemBericht'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
+ if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||k==='skillsLesen'||k==='bilderPruefen'||k==='urteile'||k==='protokollEreignis'||k==='protokollRueckblick'||k==='meldungMerken'||k==='preisMeldungen'||k==='regelnNeu'||k==='problemBericht'||k==='startVorgabe'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
  let vor=null;if(k==='setze'&&/^taste/.test(a[0])){vor=true;tasten(false,true)}
  const r=await dienst[k](...a);if(vor)waechter();if(k==='setze'&&['glas','schrift','bewegung'].includes(a[0]))aussehen();
  if(k==='setze'&&a[0]==='protokoll')logStart();if(k==='setze'&&a[0]==='mini'&&!a[1]?.an)miniWeg();
- if(k==='anlegen'||k==='zurueck')panel.webContents.send('neu');return r});
+ if(k==='setze'&&a[0]==='sprache'){trayText();for(const w of [panel,karte,mini])w.webContents.reload()}if(k==='anlegen'||k==='zurueck')panel.webContents.send('neu');return r});
 app.on('second-instance',()=>panel&&(durch||!panel.isVisible())&&trayKlick());
 app.on('window-all-closed',()=>{});
 app.whenReady().then(async()=>{
  dienst=require('./dienst')(path.join(app.getPath('userData'),'speicher.json'));
  try{dienst.regelnNeu(JSON.parse(fs.readFileSync(regelDatei(),'utf8')))}catch{}
+ if(!TEST)startVorgabe();
  panel=new BrowserWindow({...opt,transparent:true,backgroundColor:'#00000000',resizable:false,hasShadow:false,width:SCHMAL,height:800,minWidth:440,minHeight:420,title:'PoE2-Overlay'});mini=new BrowserWindow({...opt,width:MINI,height:MINI,resizable:false,transparent:true,backgroundColor:'#00000000',focusable:false,hasShadow:false,title:'PoE2-Overlay Symbol'});sicher(mini);await seite(mini,'mini.html');karte=new BrowserWindow({...opt,transparent:true,backgroundColor:'#00000000',hasShadow:false,width:400,height:300,resizable:false,title:'PoE2-Overlay Karte'});
  sicher(panel);sicher(karte);await seite(panel,'panel.html');await seite(karte,'karte.html');
  panel.on('moved',masseMerken);panel.on('move',lage);panel.on('resize',lage);mini.on('close',e=>{if(!app.beendet)e.preventDefault()});
  karte.on('will-move',()=>{if(karte._fest)return;karte._fest=true;karte.webContents.send('festgesteckt')});karte.on('moved',()=>{if(karte._fest){const b=karte.getBounds();karte._ort={x:b.x,y:b.y}}});
  panel.on('close',e=>{if(!app.beendet){e.preventDefault();panelWeg()}});karte.on('close',e=>{if(!app.beendet){e.preventDefault();karteWeg()}});
  app.on('before-quit',e=>{if(app.beendet)return;app.beendet=true;e.preventDefault();win.waechter(8000);lesen.ende().finally(()=>{const v=up.bereit,s=dienst._s();if(!TEST&&v&&s.updateAuto!==false&&s.updateVersuch!==v){dienst.setze('updateVersuch',v);autoUpdater.quitAndInstall(true,false)}else app.quit()})});
- tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'fenster','symbol.png')));tray.setToolTip('PoE2-Overlay: F3 Leiste, F4 Item');
- tray.setContextMenu(Menu.buildFromTemplate([{label:'Leiste öffnen',click:trayKlick},{label:'Mit Windows starten',type:'checkbox',checked:app.getLoginItemSettings().openAtLogin,click:m=>app.setLoginItemSettings({openAtLogin:m.checked})},{type:'separator'},{label:'Beenden',click:()=>app.quit()}]));tray.on('click',trayKlick);
+ tray=new Tray(nativeImage.createFromPath(path.join(__dirname,'fenster','symbol.png')));trayText();tray.on('click',trayKlick);
  setInterval(waechter,300);logStart();setInterval(logSchauen,2000);setInterval(()=>{if(!log.pfad)logStart()},60e3);lesen.start().catch(()=>{});await preiseStart();
  if(TEST)require('./selbsttest')({app,panel,karte,mini,protokoll:{ereignis:logEreignis},problem,win,dienst,screen,clipboard,SPIEL});else{updates();symboleStart();panelZeigen();regelnHolen();setInterval(regelnHolen,3*3600e3);if(process.argv.includes('--endetest'))setTimeout(()=>app.quit(),4000)}
 });

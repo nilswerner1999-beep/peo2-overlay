@@ -1,7 +1,7 @@
 {
   "name": "poe2-overlay",
   "productName": "PoE2-Overlay",
-  "version": "3.10.4",
+  "version": "3.11.0",
   "description": "Entspanntes Ingame-Panel fuer Path of Exile 2",
   "author": "Nils",
   "license": "MIT",
@@ -10,7 +10,8 @@
   "scripts": {
     "start": "electron .",
     "test": "node --test test/logik.test.js",
-    "bauen": "electron-builder --win --publish never"
+    "bauen": "electron-builder --win --publish never",
+    "bauen-en": "electron-builder --win --publish never --config werkzeug/installer-en.js"
   },
   "build": {
     "appId": "de.nils.poe2overlay",
