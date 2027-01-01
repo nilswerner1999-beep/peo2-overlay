@@ -5,7 +5,7 @@ const FELD={stufe:[84,162,362,208],staerke:[668,164,800,206],geschick:[668,196,8
 let ocr=null;
 function start(){if(zu)return Promise.reject(new Error('wird beendet'));return ocr??=(async()=>{const {createWorker}=require('tesseract.js');return createWorker('eng',1,{langPath:path.join(path.dirname(require.resolve('@tesseract.js-data/eng/package.json')),'4.0.0_best_int'),gzip:true,cacheMethod:'none'})})().catch(e=>{ocr=null;throw e})}
 async function aufnahme(){const d=screen.getDisplayNearestPoint(screen.getCursorScreenPoint());const g={width:Math.round(d.size.width*d.scaleFactor),height:Math.round(d.size.height*d.scaleFactor)};
- const q=await desktopCapturer.getSources({types:['screen'],thumbnailSize:g});return(q.find(s=>s.display_id===String(d.id))||q[0]).thumbnail}
+ const q=await Promise.race([desktopCapturer.getSources({types:['screen'],thumbnailSize:g}),new Promise((_,f)=>setTimeout(()=>f(new Error('Windows hat kein Bild geliefert')),8000))]);return(q.find(s=>s.display_id===String(d.id))||q[0]).thumbnail}
 const F=3; // Vergroesserung gegenueber 1440
 // Schneidet den Bereich aus und behaelt nur Teile, die zur Textzeile gehoeren. stufe: Schwelle ueber dem Hintergrund
 function feld(bild,b,s){const g=bild.getSize();const r={x:Math.max(0,Math.round(b[0]*s)),y:Math.max(0,Math.round(b[1]*s)),width:Math.round((b[2]-b[0])*s),height:Math.round((b[3]-b[1])*s)};if(r.x+r.width>g.width||r.y+r.height>g.height)return null;
@@ -23,7 +23,14 @@ function zeile(f,ueber){if(!f)return null;const{l,w,h,grund}=f,T=Math.min(200,gr
  return nativeImage.createFromBitmap(o,{width:W,height:H}).toPNG()}
 async function text(w,png,ziffern){await w.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:ziffern?'0123456789%()-':''});return(await w.recognize(png)).data.text.trim()}
 // hoehe: Bildhoehe, zu der das Bild gehoert (fuer den Test uebergebbar)
-function ausBild(bild,hoehe){const p=arbeit.catch(()=>{}).then(()=>lesenJetzt(bild,hoehe));arbeit=p.catch(()=>{});return p}
+// Bleibt die Texterkennung stehen, wird sie nach der Frist neu gestartet. Sonst wuerde danach gar nichts mehr gelesen
+const mitFrist=(f,ms)=>{let t;return Promise.race([f(),new Promise((_,x)=>{t=setTimeout(()=>{const o=ocr;ocr=null;o?.then(w=>w.terminate()).catch(()=>{});x(new Error('Die Texterkennung hat zu lange gebraucht'))},ms)})]).finally(()=>clearTimeout(t))};
+function ausBild(bild,hoehe){const p=arbeit.catch(()=>{}).then(()=>mitFrist(()=>lesenJetzt(bild,hoehe),30000));arbeit=p.catch(()=>{});return p}
+// Schadenszahl ueber der Lebensleiste des Bosses: helle Ziffern auf beliebigem Grund. px: RGBA, schon vergroessert. Zwei gleiche Lesungen zaehlen
+function schaden(px,w,h){const p=arbeit.catch(()=>{}).then(()=>mitFrist(async()=>{const k=await start(),l=new Uint8Array(w*h);for(let i=0;i<w*h;i++)l[i]=Math.min(px[i*4],px[i*4+1],px[i*4+2]);const max=[...l].sort((a,b)=>b-a)[Math.round(w*h*.004)]||0;if(max<95)return null;const da=new Map();for(const q of [.62,.74,.5]){const T=max*q,o=Buffer.alloc((w+40)*(h+40)*4,255);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=Math.max(0,Math.min(255,Math.round(255-(l[y*w+x]-T+18)*255/36))),i=((y+20)*(w+40)+x+20)*4;o[i]=o[i+1]=o[i+2]=v}
+  await k.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:'0123456789.,'});const t=(await k.recognize(nativeImage.createFromBitmap(o,{width:w+40,height:h+40}).toPNG())).data.text.trim();
+  // Tausenderpunkte muessen passen, sonst ist etwas verlesen
+  const m=t.match(/^(\d{1,3}(?:[.,]\d{3})+|\d{1,3}|\d{4,9})$/);if(!m)continue;const n=+m[1].replace(/[.,]/g,'');if(da.has(n))return n;da.set(n,1)}return null},15000));arbeit=p.catch(()=>{});return p}
 // Das Charakterfenster laesst sich scrollen: Die Widerstandszeilen werden an ihren vier Symbolen gesucht. Ergebnis {dx,dy} oder null.
 const SYM=require('./daten/symbole.json');let symMuster=null;const V=4,SG=14;
 function normiert(v){for(let c=0;c<3;c++){let m=0;for(let i=c;i<v.length;i+=3)m+=v[i];m/=v.length/3;for(let i=c;i<v.length;i+=3)v[i]-=m}let q=0;for(const x of v)q+=x*x;q=Math.sqrt(q)||1;for(let i=0;i<v.length;i++)v[i]/=q;return v}
@@ -58,11 +65,19 @@ function plaetze(bild,PLATZ){const {K,gleich}=require('./logik/plaetze'),I=requi
  const ref=I.bild.map(b=>new Uint8Array(Buffer.from(b,'base64')));let gut=0;I.felder.forEach((f,i)=>{let m=0;for(const d of [-6,0,6])for(const e of [-6,0,6]){const v=patch(f,d*s,e*s);if(v)m=Math.max(m,gleich(v,ref[i]))}if(m>=.8)gut++});if(gut<3)return null;
  const o={};for(const [k,[a,p,b,u]] of Object.entries(PLATZ)){const v=patch([a+8,p+8,b-8,u-8]);if(v)o[k]=v}return o}
 // Ist der Passivbaum offen? Gibt den neuen Punktestand zurueck, sonst {fehlt}
-let baumW=null,baumNr=0;const baumWarten=new Map();
-function faden(d){if(zu)return Promise.resolve({fehlt:'ende'});if(!baumW){const {Worker}=require('worker_threads');baumW=new Worker(path.join(__dirname,'baumarbeiter.js'));baumW.unref();baumW.on('message',({nr,r})=>{baumWarten.get(nr)?.(r);baumWarten.delete(nr)});baumW.on('error',()=>{for(const f of baumWarten.values())f({fehlt:'fehler'});baumWarten.clear();baumW=null})}
- const nr=++baumNr;return Promise.race([new Promise(f=>{baumWarten.set(nr,f);baumW.postMessage({nr,...d})}),new Promise(f=>setTimeout(()=>f({fehlt:'zeit'}),45000))])}
+// Baum und Truhe haben je einen eigenen Faden. Braucht einer zu lange, wird er beendet: Der naechste Tastendruck bekommt einen frischen, statt sich hinten anzustellen
+const FAEDEN={};let fadenNr=0;const FRIST={baum:45000,truhe:20000};
+function fadenWeg(art,grund){const f=FAEDEN[art];if(!f)return;delete FAEDEN[art];for(const x of f.warten.values())x({fehlt:grund});f.warten.clear();return f.w.terminate().catch(()=>{})}
+function faden(d){if(zu)return Promise.resolve({fehlt:'ende'});let f=FAEDEN[d.art];if(!f){const {Worker}=require('worker_threads'),w=new Worker(path.join(__dirname,'baumarbeiter.js'));f=FAEDEN[d.art]={w,warten:new Map()};w.unref();const ich=f;w.on('message',({nr,r})=>{ich.warten.get(nr)?.(r);ich.warten.delete(nr)});w.on('error',()=>{if(FAEDEN[d.art]===ich)fadenWeg(d.art,'fehler')})}
+ const nr=++fadenNr;return new Promise(ok=>{const t=setTimeout(()=>fadenWeg(d.art,'zeit'),FRIST[d.art]||45000);f.warten.set(nr,r=>{clearTimeout(t);ok(r)});f.w.postMessage({nr,...d})})}
 const baum=(bild,alt,start,mehr)=>{const g=bild.getSize();return faden({art:'baum',px:new Uint8Array(bild.toBitmap()),w:g.width,h:g.height,alt,start,mehr})};
 // Offenes Truhenfach, links oben. Andere Aufloesungen werden auf 1440 Pixel Hoehe gebracht
 function truhe(bild,hoehe=bild.getSize().height,gelernt,bilder){const {BREIT,HOCH}=require('./logik/truhelesen'),s=hoehe/1440,g=bild.getSize(),w=Math.round(BREIT*s),h=Math.round(HOCH*s);if(w>g.width||h>g.height)return Promise.resolve({fehlt:'klein'});let t=bild.crop({x:0,y:0,width:w,height:h});if(s!==1)t=t.resize({width:BREIT,height:HOCH,quality:'best'});const z=t.getSize();return faden({art:'truhe',px:new Uint8Array(t.toBitmap()),w:z.width,h:z.height,gelernt,bilder,genau:s===1})}
-async function ende(){zu=true;const b=baumW;baumW=null;for(const f of baumWarten.values())f({fehlt:'ende'});baumWarten.clear();if(b)await hoechstens(b.terminate(),2000);await hoechstens(arbeit,2000);const o=ocr;ocr=null;if(o)await hoechstens(o.then(w=>w.terminate()),2000)}
-module.exports={baum,truhe,plaetze,leiste,ende,aufnahme,ausBild,start};
+// Steht links ueberhaupt eine Truhe? Geht in wenigen Millisekunden und spart die Suche nach Baum und Charakterfenster
+function truheOffen(bild,hoehe=bild.getSize().height){const L=require('./logik/truhelesen'),s=hoehe/1440,g=bild.getSize(),w=Math.round(L.BREIT*s),h=Math.round(125*s);if(w>g.width||h>g.height)return false;let t=bild.crop({x:0,y:0,width:w,height:h});if(s!==1)t=t.resize({width:L.BREIT,height:125,quality:'best'});const z=t.getSize();return L.truheOffen(t.toBitmap(),z.width,z.height)>.7}
+// Welches Fach gerade vorne ist: die Reiter oben und die Unterreiter als kleines Graubild
+const REITER=[[60,126,800,166],[240,172,650,246]];
+function truheReiter(bild,hoehe=bild.getSize().height){const s=hoehe/1440,o=[];for(const [x,y,b,h] of REITER){const r={x:Math.round(x*s),y:Math.round(y*s),width:Math.round((b-x)*s),height:Math.round((h-y)*s)},g=bild.getSize();if(r.x+r.width>g.width||r.y+r.height>g.height)return null;const t=bild.crop(r).resize({width:Math.round((b-x)/10),height:Math.round((h-y)/10),quality:'best'}).toBitmap();for(let i=0;i<t.length;i+=4)o.push((t[i]+t[i+1]+t[i+2])/3)}return o}
+const reiterAnders=(a,b)=>!a||!b||a.length!==b.length||a.filter((v,i)=>Math.abs(v-b[i])>16).length>a.length*.03;
+async function ende(){zu=true;await Promise.all(Object.keys(FAEDEN).map(a=>hoechstens(fadenWeg(a,'ende')||Promise.resolve(),2000)));await hoechstens(arbeit,2000);const o=ocr;ocr=null;if(o)await hoechstens(o.then(w=>w.terminate()),2000)}
+module.exports={truheOffen,truheReiter,reiterAnders,schaden,baum,truhe,plaetze,leiste,ende,aufnahme,ausBild,start};

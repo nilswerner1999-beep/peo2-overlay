@@ -69,12 +69,17 @@ function haendeFrei(it,char){const w=char.ausruestung.waffe;if(it.slot!=='nebenh
  if(it.art==='Quiver')return w.art==='Bow'?null:'Köcher gehen nur mit einem Bogen';
  if(w.art==='Bow')return'Mit einem Bogen geht nur ein Köcher';
  if(w.zweihand&&!(NAHZWEI.includes(w.art)&&riesenblut(char)))return`Geht nicht: Deine Waffe (${w.name}) braucht beide Hände`;return null}
+const KREATUR=['kreaturStufe','kreaturSchaden','kreaturTempo','praesenz','wille','reservierung'];
 function fuerMich(it,char){
  if(!it.slot)return null;const leer=(titel,x={})=>({status:'grau',titel,besser:[],schlechter:[],warn:[],passtNicht:true,...x});
  if(it.unidentifiziert)return leer('Erst identifizieren',{passtNicht:false});
  const h=haendeFrei(it,char);if(h)return leer(h);
  const w=char.ausruestung.waffe;if(it.slot==='waffe'&&!w&&char.vorlage==='Bogen'&&it.art!=='Bow')return leer('Andere Waffenart: du spielst mit dem Bogen');
- if(it.slot==='waffe'&&w&&w.art!==it.art&&!(NAHZWEI.includes(it.art)&&NAHZWEI.includes(w.art))){const d=Math.round(it.kopf.dps||0),e=Math.round(w.kopf?.dps||0);return leer(`Andere Waffenart: du spielst ${w.klasse}`,{warn:d>e&&d?[`Schaden pro Sekunde ${d} statt ${e}, aber Fertigkeiten und Baum passen nicht dazu`]:[]})}
+ // Beim Kreaturen-Build kaempfen die Kreaturen. Eine Waffe zaehlt nur, wenn sie ihnen oder dir als Beschwoerer etwas bringt.
+ // Ein Zepter gibt schon als Grundwert Wille, der zaehlt beim Vergleich mit anderen Waffen mit
+ if(it.slot==='waffe'&&char.vorlage==='Kreaturen'&&!require('./fest').namen(char).has(it.name)){const gw=i=>+((i?.roh||'').match(/^(?:Wille|Spirit): (\d+)/m)||[])[1]||0,mit=i=>gw(i)?{...i,werte:{...i.werte,wille:(i.werte.wille||0)+gw(i)}}:i;it=mit(it);if(w)char={...char,ausruestung:{...char.ausruestung,waffe:mit(w)}};
+  if(!KREATUR.some(k=>it.werte[k]))return leer('Hilft deinen Kreaturen nicht',{warn:[`${it.kopf?.dps?`Der Waffenschaden von ${Math.round(it.kopf.dps)} zählt für dich nicht. `:''}Such Stufe der Kreaturen-Fertigkeiten, Schaden in deiner Präsenz und Wille.`]})}
+ if(it.slot==='waffe'&&w&&char.vorlage!=='Kreaturen'&&w.art!==it.art&&!(NAHZWEI.includes(it.art)&&NAHZWEI.includes(w.art))){const d=Math.round(it.kopf.dps||0),e=Math.round(w.kopf?.dps||0);return leer(`Andere Waffenart: du spielst ${w.klasse}`,{warn:d>e&&d&&(char.gewichte?.dps||0)>0?[`Schaden pro Sekunde ${d} statt ${e}, aber Fertigkeiten und Baum passen nicht dazu`]:[]})}
  if(it.slot==='waffe'&&w&&w.art!==it.art){const no=SK.brauchen(char,it.art);if(no)return leer(`Andere Waffenart: ${no.n} braucht ${w.klasse}`)}
  let slots=it.slot==='ring'?['ring1','ring2']:[it.slot];
  // Was der Build verlangt, bleibt an. Verglichen wird mit dem anderen Ring, oder bei einem zweiten Stueck mit sich selbst

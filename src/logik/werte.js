@@ -36,7 +36,7 @@ const W={
  raub:['Lebensraub',8,['Leech #% of Physical Attack Damage as Life'],'%'],
  kreaturStufe:['Stufe Kreaturen-Fertigkeiten',3,['# to Level of all Minion Skills']],
  kreaturSchaden:['Schaden deiner Kreaturen',30,['Minions deal #% increased Damage',"Minions deal #% increased Damage if you've Hit Recently"],'%'],
- kreaturTempo:['Tempo deiner Kreaturen',8,['Minions have #% increased Attack and Cast Speed','Allies in your Presence have #% increased Attack Speed'],'%'],
+ kreaturTempo:['Tempo deiner Kreaturen',8,['Minions have #% increased Attack and Cast Speed','Allies in your Presence have #% increased Attack Speed','Allies in your Presence have #% increased Cast Speed'],'%'],
  praesenz:['Schaden von Verbündeten in der Nähe',70,['Allies in your Presence deal #% increased Damage'],'%'],
  reservierung:['Reservierungseffizienz',12,['#% increased Reservation Efficiency of Minion Skills','#% increased Reservation Efficiency of Skills which create Undead Minions','#% increased Spirit Reservation Efficiency of Skills'],'%'],
  // aus dem Item-Kopf, nicht aus Mods:
@@ -55,7 +55,7 @@ const VORLAGEN={
  'Bogen':{dps:12,flachEle:4,flachPhys:2.5,projektilStufe:4,bogenSchaden:2,angrifftempo:3.5,eleAngriff:1,tempo:10,leben:5,lebenProz:3,feuer:3,kaelte:3,blitz:3,chaos:1,ausweichen:2,schild:1,ruestung:.3,wille:2.5,staerke:1,geschick:1,intelligenz:1,regen:.8,mana:.7,manaregen:.7,genauigkeit:1,seltenheit:.7,betaeubung:.5,lebenTreffer:.4,manaKill:.3,krit:.1,kritSchaden:.1},
  'Leben + Resistenz':{dps:8,leben:5,lebenProz:4,feuer:4,kaelte:4,blitz:4,chaos:2.5,tempo:4,ruestung:2,ausweichen:2,regen:1.5,staerke:.7,geschick:.7,intelligenz:.7,mana:1,wille:1.5,betaeubung:.7,raub:1.5,manaregen:.5,manaraub:1,manaKill:.3},
  'Energieschild':{schild:5,intelligenz:1.5,feuer:3,kaelte:3,blitz:3,chaos:3,tempo:4,mana:2,wille:2.5,zauberStufe:4,zauberSchaden:2.5,zauberTempo:2.5,manaregen:1},
- 'Kreaturen':{kreaturStufe:12,wille:7,reservierung:7,praesenz:5,kreaturSchaden:4,kreaturTempo:4,schild:5,leben:3.5,lebenProz:2,intelligenz:1,staerke:.6,geschick:.5,feuer:3,kaelte:3,blitz:3,chaos:2.5,tempo:4,mana:1.5,manaregen:1,seltenheit:.5},
+ 'Kreaturen':{kreaturStufe:12,wille:7,reservierung:7,praesenz:7,kreaturSchaden:7,kreaturTempo:6,schild:5,leben:3.5,lebenProz:2,intelligenz:1,staerke:.6,geschick:.5,feuer:3,kaelte:3,blitz:3,chaos:2.5,tempo:4,mana:1.5,manaregen:1,seltenheit:.5},
  'Zauber':{zauberStufe:5,zauberSchaden:4,zauberTempo:3,leben:3,schild:3,mana:2,manaregen:1.5,feuer:3,kaelte:3,blitz:3,chaos:1.5,tempo:4,wille:2.5,krit:1.5,kritSchaden:1.5,intelligenz:1},
  'Angriff':{dps:12,flachPhys:3,flachEle:3,angrifftempo:3,krit:2.5,kritSchaden:2.5,leben:3.5,feuer:3,kaelte:3,blitz:3,chaos:1.5,tempo:4,ausweichen:2,ruestung:1,geschick:1,genauigkeit:1,wille:1.5,raub:2,manaregen:.5,manaraub:1,manaKill:.3},
 };

@@ -3,10 +3,13 @@
 const L=require('./truhelesen');const N=70,G=L.G; // N: Kantenlaenge, auf die Feld und Symbol gebracht werden
 // Tonkurven: wie hell eine Farbe des Originals auf der Aufnahme ankommt. Gleich, HDR zu dunkel, HDR zu hell
 const kurve=(x,y)=>Uint8Array.from({length:256},(_,v)=>{let i=0;while(i<x.length-2&&v>x[i+1])i++;const t=Math.max(0,Math.min(1,(v-x[i])/(x[i+1]-x[i])));return Math.round(y[i]*(1-t)+y[i+1]*t)});
-const KURVEN=[kurve([0,255],[0,255]),require('./symbolbild').HART,kurve([0,4,24,44,64,84,104,124,144,160,255],[8,17,55,84,119,151,181,214,244,255,255]),kurve([0,60,120,200,255],[0,75,150,235,255])];
+const KURVEN=[kurve([0,255],[0,255]),require('./symbolbild').HART,kurve([0,4,24,44,64,84,104,124,144,160,255],[8,17,55,84,119,151,181,214,244,255,255]),kurve([0,60,120,200,255],[0,75,150,235,255]),
+ // Gemessen an echten HDR-Aufnahmen des Overlays: Dunkles fast schwarz, Helles steil nach oben
+ kurve([0,5,20,35,50,65,80,95,110,125,140,155,170,200,255],[0,1,6,15,28,46,68,99,123,170,205,220,238,251,255])];
 const GRUND=[3,3,54];
 // Felder mit blauem Grund als zusammenhaengende Flaechen. Aneinander liegende werden geteilt
-function felder(px,W,H,rgb){const R=rgb?0:2,B=rgb?2:0,m=new Uint8Array(W*H);for(let i=0;i<W*H;i++){const r=px[i*4+R],g=px[i*4+1],b=px[i*4+B];m[i]=b>r+14&&b>g+14&&b>r*1.45&&r<70&&g<70&&b<150?1:0}
+function felder(px,W,H,rgb){const R=rgb?0:2,B=rgb?2:0,m=new Uint8Array(W*H);for(let i=0;i<W*H;i++){const r=px[i*4+R],g=px[i*4+1],b=px[i*4+B];// HDR-Aufnahmen kommen viel dunkler an: Dann ist der Grund nur noch etwa 0, 1, 12
+  m[i]=b>r+14&&b>g+14&&b>r*1.45&&r<70&&g<70&&b<150||b>=6&&b<=45&&b>=r*2+3&&b>=g*1.7+2?1:0}
  const nr=new Uint8Array(W*H),roh=[],q=new Int32Array(W*H);for(let p=0;p<W*H;p++){if(!m[p]||nr[p])continue;let e=0,a=0;q[e++]=p;nr[p]=1;let x0=W,x1=0,y0=H,y1=0;while(a<e){const i=q[a++],x=i%W,y=(i/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(x&&m[i-1]&&!nr[i-1]){nr[i-1]=1;q[e++]=i-1}if(x<W-1&&m[i+1]&&!nr[i+1]){nr[i+1]=1;q[e++]=i+1}if(y&&m[i-W]&&!nr[i-W]){nr[i-W]=1;q[e++]=i-W}if(y<H-1&&m[i+W]&&!nr[i+W]){nr[i+W]=1;q[e++]=i+W}}
   if(e>60)roh.push([x0,y0,x1+1,y1+1,e])}
  // Ein grosses Symbol kann den Grund in mehrere Stuecke teilen: Stuecke zusammenlegen, solange daraus hoechstens ein Feld wird
@@ -38,7 +41,8 @@ function werk(atlas){const S=atlas.ids.map((id,i)=>{const p=atlas.px.subarray(i*
   for(const dx of xs)for(const dy of ys){const c=holen(dx,dy),n=norm(c);for(const x of l){const p=punkt(n,N1(x.s,k));if(p>x.w){x.w=p;x.c=c}if(p>ow){ow=p;ort=[dx,dy]}}}
   l.sort((a,b)=>b.w-a.w);const t=l[0],nah=l.filter(x=>x.w>t.w-.08);for(const x of nah){x.e=farbe(x.c,x.s,k);x.z=x.w-x.e*.006}nah.sort((a,b)=>b.z-a.z);const a=nah[0],b=nah.find(x=>x.s.id!==a.s.id);
   // Form und Farbton zusammen: Essenzen gleicher Groesse unterscheidet nur die Farbe, Runen nur die Form
-  const klar=a.w>=.8&&(!b||a.z-b.z>=.012);return{ort,id:a.s.id,w:a.w,e:a.e,klar,zweiter:b?.s.id,ab:b?a.z-b.z:1}}
+  // Kommt weit und breit nichts anderes in Frage, reicht eine schwaechere Aehnlichkeit. Fruchtkeimen verdeckt die Stufe ein Stueck des Bildes
+  const klar=a.w>=.8&&(!b||a.z-b.z>=.012)||!b&&a.w>=(/wombgift$/.test(a.s.id)?.5:.72);return{ort,id:a.s.id,w:a.w,e:a.e,klar,zweiter:b?.s.id,ab:b?a.z-b.z:1}}
  return{tonkurve,bestimme}}
 // Zahl oben links: Ziffernbilder in Graustufen vergleichen. Das klappt auch auf weichen oder umgerechneten Aufnahmen
 const formen=l=>l.map(([z,pk])=>{const P=pk.map(p=>p.split(',').map(Number)),w=Math.max(...P.map(p=>p[0]))+1,h=Math.max(...P.map(p=>p[1]))+1,W=w+2,H=h+2,a=new Float32Array(W*H),o=new Float32Array(W*H);for(const [x,y] of P)a[(y+1)*W+x+1]=1;let m=0;for(let y=0;y<H;y++)for(let x=0;x<W;x++){let v=0,g=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const k=(i?1:2.4)*(j?1:2.4);g+=k;const X=x+i,Y=y+j;if(X>=0&&Y>=0&&X<W&&Y<H)v+=a[Y*W+X]*k}m+=o[y*W+x]=v/g}m/=W*H;let q=0;for(let i=0;i<o.length;i++){o[i]-=m;q+=o[i]*o[i]}q=Math.sqrt(q);return{z,w,h,W,H,o:o.map(v=>v/q)}});let ZI=null,RO=null;const ziffern=()=>ZI??=formen(require('../daten/truhe.json').ziffern),roemisch=()=>RO??=formen(require('../daten/truhe.json').roemisch);

@@ -15,11 +15,13 @@ const L=[
  ['schock','Grounding Charm',32,3,30,40,'du geschockt wirst','3 Sekunden kein Schock','blitz','gold','Blitzgegner hauen dich plötzlich mit einem Treffer um'],
  ['gold','Golden Charm',50,1,80,80,'ein seltener Gegner oder Boss stirbt','15 % mehr Seltenheit bei der Beute','stern','gold','Nur zum Farmen, wenn du sowieso nicht stirbst']
 ].map(([id,en,ab,dauer,braucht,max,wann,was,ik,farbe,tausch])=>({id,en,n:Object.entries(T.basen).find(([,e])=>e===en)[0],ab,dauer,braucht,max,wann,was,ik,farbe,tausch}));
+// Was einzigartige Phiolen zusaetzlich koennen (Spieldaten 1.0), kurz gesagt
+const EINZIG={"Arakaali's Gift":'füllt beim Auslösen zusätzlich Leben und Mana auf',"Beira's Anguish":'setzt beim Auslösen den Boden in Brand',"The Black Cat":'Blitztreffer gegen dich würfeln zweimal, der kleinere Schaden zählt',"Breath of the Mountains":'gibt beim Auslösen eine Energie-Ladung',"The Fall of the Axe":'gibt Ansturm, solange sie wirkt',"For Utopia":'verdoppelt deine Rüstung, solange sie wirkt',"Forsaken Bangle":'verhinderter Chaosschaden kommt als Leben und Mana zurück',"Nascent Hope":'dein Energieschild lädt beim Auslösen sofort nach',"Ngamahu's Chosen":'gibt beim Auslösen volle Wut',"Rite of Passage":'ein Tiergeist stärkt dich nach dem Auslösen',"Sanguis Heroum":'weiht beim Auslösen den Boden',"Valako's Roar":'gibt beim Auslösen eine Raserei-Ladung'};
 const VON=Object.fromEntries(L.map(x=>[x.id,x]));
 const zahl=(t,r)=>{const m=t.match(r);return m?parseFloat(m[1].replace(',','.')):0};
 // Ein Item aus der Zwischenablage. Der Grundname steckt auch bei magischen im Namen
 function lies(it){if(it.art!=='Charm'&&!/Phiole/.test(it.klasse||''))return null;const b=L.find(x=>`${it.name} ${it.basis||''}`.includes(x.n));if(!b)return null;const t=it.roh.replace(/ \(augmented\)/g,'');
- const f={id:b.id,n:b.n,dauer:zahl(t,/([\d.,]+) Sekunden?/)||b.dauer,braucht:zahl(t,/Verbraucht ([\d.,]+) von/)||b.braucht,max:zahl(t,/Verbraucht [\d.,]+ von ([\d.,]+)/)||b.max,hat:zahl(t,/Hat derzeit ([\d.,]+) Füllung/)};f.mal=Math.max(1,Math.floor(f.max/f.braucht));f.wert=f.dauer*(f.max/f.braucht);return f}
+ const f={id:b.id,n:b.n,dauer:zahl(t,/([\d.,]+) Sekunden?/)||b.dauer,braucht:zahl(t,/Verbraucht ([\d.,]+) von/)||b.braucht,max:zahl(t,/Verbraucht [\d.,]+ von ([\d.,]+)/)||b.max,hat:zahl(t,/Hat derzeit ([\d.,]+) Füllung/)};f.mal=Math.max(1,Math.floor(f.max/f.braucht));f.wert=f.dauer*(f.max/f.braucht);if(/Einzigartig|Unique/.test(it.seltenheit||'')){f.einzig=it.name;const e=EINZIG[Object.entries(T.uniques).find(([d])=>d===it.name)?.[1]]||EINZIG[it.name];f.extra=e||null}return f}
 // Plaetze: vom Guertel, dazu von Hand eingestellte (Akt 2, Baum, Rune)
 const plaetze=c=>{const g=zahl(c.ausruestung?.guertel?.roh||'',/Hat (\d)\S* Phiolen-Pl/);return Math.min(6,c.phiolenPlaetze||Math.max(1,g,(c.phiolen||[]).length))};
 function rat(c){const wid=Object.fromEntries(bedarf(c).map(x=>[x.k,Math.round(x.jetzt)])),pr=new Set(c.probleme||[]),st=c.stufe,maps=st>=60;const w={},g={};const setz=(id,p,t)=>{w[id]=p;g[id]=t};
@@ -33,6 +35,7 @@ function rat(c){const wid=Object.fromEntries(bedarf(c).map(x=>[x.k,Math.round(x.
  // Hoechstens zwei reine Widerstands-Phiolen, sonst fehlt der Schutz vor dem Festsitzen
  const top=[];let res=0;for(const x of l){if(top.length>=n||x.zuHoch||x.punkte<=0)break;const r=['feuer','kaelte','blitz','chaos'].includes(x.id);if(r&&res>=Math.max(1,Math.floor(n/2)))continue;if(r)res++;top.push(x.id)}
  // Welche getragene bringt am wenigsten? Die wird zuerst getauscht
- const raus=an.filter(x=>!top.includes(x.id)).sort((a,b)=>w[a.id]-w[b.id]).map(x=>x.id),rein=top.filter(x=>!ids.has(x));
+ // Einzigartige koennen mehr als ihre Grundart, sie gehen zuletzt
+ const raus=an.filter(x=>!top.includes(x.id)).sort((a,b)=>!!a.einzig-!!b.einzig||w[a.id]-w[b.id]).map(x=>x.id),rein=top.filter(x=>!ids.has(x));
  return{plaetze:n,wid,liste:l.map(x=>({...x,an:ids.has(x.id),top:top.includes(x.id)})),top,an,tausch:rein.map((r,i)=>({rein:r,raus:an.length+i>=n?raus.shift()||null:null})).filter(x=>x.raus||an.length<n)}}
 module.exports={L,VON,lies,rat,plaetze};

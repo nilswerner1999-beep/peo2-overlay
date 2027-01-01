@@ -21,9 +21,10 @@ for i in W:
 T={'breach':'Riss','delirium':'Delirium','expedition':'Expedition','ritual':'Ritual','abyss':'Abgrund','boss':'Aufseher','generic':'Bestrahlte','incursion':'Tempel'}
 for v in json.load(open(K+'/data/base_items.json')).values():
     f=(v.get('visual_identity')or{}).get('dds_file')or''
-    if re.search(r'PrecursorTablet|UltimatumTrialItem|/Sanctum/BalbalaCoin1|/Sanctum/SanctumKey',f) and not v['name'].startswith('Test of'):will['@'+slug(v['name'])]=f[:-4];
+    if re.search(r'PrecursorTablet|UltimatumTrialItem|/Sanctum/BalbalaCoin1|/Sanctum/SanctumKey|/BreachFruit\d',f) and not v['name'].startswith('Test of'):will['@'+slug(v['name'])]=f[:-4];
 p={i:'data/'+f+'.png' for i,f in will.items()}
-subprocess.run(['git','-C',K,'checkout','-q','HEAD','--',*sorted(set(p.values()))],check=False,stderr=subprocess.DEVNULL)
+gibt=set(subprocess.run(['git','-C',K,'ls-tree','-r','--name-only','HEAD'],capture_output=True,text=True).stdout.split('\n')) # ein fehlendes Bild laesst sonst alle ausfallen
+subprocess.run(['git','-C',K,'checkout','-q','HEAD','--',*sorted(set(p.values())&gibt)],check=True)
 N=70;ids=[];bl=[]
 for i,f in sorted(p.items()):
     q=K+'/'+f

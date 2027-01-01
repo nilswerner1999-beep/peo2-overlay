@@ -1,0 +1,42 @@
+// Beobachtet den Kampf nur ueber Bilder vom Bildschirm: rote Lebensleiste des Bosses oben und die eigene Lebenskugel unten links.
+// Kein Speicher, keine Eingabe. Alle Bilder kommen in halber Groesse bei 1440 Pixel Bildhoehe (oben) und einem Viertel (Kugel)
+(function(raus){
+// HDR-Aufnahmen kommen deutlich dunkler an, deshalb zaehlt vor allem das Verhaeltnis der Farben
+const rot=(p,i)=>p[i]>36&&p[i]>p[i+1]*1.8&&p[i]>p[i+2]*1.6;
+// Die Leiste steht mittig: links eine senkrechte Kante, rechts gleich weit von der Mitte. So wird sie mit vollem Leben gefunden
+function suche({px,w,h}){const Z=[];for(let y=4;y<h-3;y++){let xl=-1;for(let x=Math.round(w*.1);x<w*.44;x++){if(!rot(px,(y*w+x)*4)||rot(px,(y*w+x-2)*4)||rot(px,(y*w+x-3)*4))continue;let n=0;for(let i=0;i<12;i++)if(rot(px,(y*w+x+i)*4))n++;if(n>=11){xl=x;break}}
+  if(xl<0){Z.push(null);continue}let xe=-1;for(let x=Math.min(w-4,Math.round(w*.92));x>w/2;x--){if(!rot(px,(y*w+x)*4))continue;let n=0;for(let i=0;i<12;i++)if(rot(px,(y*w+x-i)*4))n++;if(n>=10){xe=x;break}}if(xe<0){Z.push(null);continue}
+  let n=0;for(let x=xl;x<=xe;x+=2)if(rot(px,(y*w+x)*4))n++;Z.push(n/((xe-xl)/2+1)>.55?[xl,xe]:null)}
+ let b=null;for(let i=0;i<Z.length;i++){if(!Z[i])continue;let j=i,mi=Z[i];while(j+1<Z.length&&(Z[j+1]?Math.abs(Z[j+1][0]-mi[0])<=1&&Math.abs(Z[j+1][1]-mi[1])<=2:Z[j+2]&&Math.abs(Z[j+2][0]-mi[0])<=1&&Math.abs(Z[j+2][1]-mi[1])<=2))j++;
+  const n=j-i+1,[xl,xe]=mi;if(n>=6&&n<=34&&Math.abs(xl-(w-1-xe))<=4&&xe-xl>=w*.16&&(!b||n>b.n))b={xl,xr:xe,y0:i+4,y1:j+4,n};i=j}
+ return b}
+function fuellung({px,w},g){const a=Math.round(g.y0+(g.y1-g.y0)*.25),b=Math.round(g.y0+(g.y1-g.y0)*.75),voll=x=>{let n=0,m=0;for(let y=a;y<=b;y++){m++;if(rot(px,(y*w+x)*4))n++}return n/m>=.5};const V=[];for(let x=g.xl;x<=g.xr;x++)V.push(voll(x)?1:0);let links=0;for(let i=0;i<4;i++)links+=V[i+1]||0;
+ let e=-1;for(let i=V.length-1;i>=0;i--){if(!V[i])continue;let n=0;for(let k=0;k<6;k++)n+=V[i-k]??1;if(n>=5){e=i;break}}
+ return{da:links>=3,f:e<0?0:e>=V.length-4?1:(e+1)/V.length}}
+// Lebenskugel: Wie hoch steht das Rot? Der untere Teil muss rot sein, sonst ist es ein Ladebildschirm oder etwas verdeckt sie
+function kugel({px,w,h}){const r=h*.44,mx=w/2,my=h/2,Z=[];for(let y=Math.round(my-r*.9);y<=my+r*.86;y++){let n=0,m=0;const b=Math.sqrt(Math.max(0,r*r-(y-my)**2))*.78;for(let x=Math.round(mx-b);x<=mx+b;x++){m++;const i=(y*w+x)*4;if(px[i]>38&&px[i]>px[i+1]*1.5&&px[i]>px[i+2]*1.35)n++}Z.push(m>3?n/m:0)}
+ const u=Z.slice(-3);if(u.filter(v=>v>.4).length<2)return null;let oben=Z.length;for(let i=Z.length-1;i>=0;i--){if(Z[i]>.4)oben=i;else if(!(Z[i-1]>.4||Z[i-2]>.4))break}return Math.min(1,(Z.length-oben)/(Z.length*.93))}
+// t in Millisekunden. Gibt Ereignisse zurueck: boss, stand, pause, wucht, tot, weg, knapp
+function neu(){let g=null,kand=null,alt=null,B=null,K={hoch:0,tief:0,min:1,n:0};
+ const med=l=>{const s=[...l].sort((a,b)=>a-b);return s[s.length>>1]};
+ const los=(t,f)=>({seit:null,f,t,weg:0,verlust:0,salve:0,salveT:0,treffer:0,v:[[t,f]],hp:[],wuchtT:-1e9,phasen:1,max:0,salveMax:0});
+ const hp=()=>{if(!B||B.hp.length<2)return null;const m=med(B.hp),nah=B.hp.filter(x=>Math.abs(x/m-1)<.25);return nah.length>=2&&nah.length>=B.hp.length*.6?med(nah):null};
+ const ende=(t,o)=>{const b=B;B=null;if(!b.seit){o.push({art:'weg'});return}const vor=b.v.find(x=>x[0]>=b.t-700)||b.v[0],tempo=(vor[1]-b.f)/Math.max(.12,(b.t-vor[0])/1000),tot=b.f<=.06||b.f<=.4&&tempo*.6>=b.f;if(!tot){o.push({art:'weg'});return}
+   B=b;const h=hp();B=null;const ms=Math.max(200,b.t-b.seit+60),ges=b.verlust+b.f;o.push({art:'tot',ms,hp:h?Math.round(h*ges):null,dps:h?Math.round(h*ges/(ms/1000)):null,wucht:b.max,phasen:b.phasen})};
+ function oben(bild,t){const o=[];if(!B){let c=suche(bild);if(!c&&alt){const r=fuellung(bild,alt);if(r.da&&r.f>.05&&r.f<1){const y=(alt.y0+alt.y1)>>1;let k=0;for(let d=2;d<5;d++)if(!rot(bild.px,(y*bild.w+alt.xl-d)*4))k++;if(k>=2)c=alt}}
+    if(!c){kand=null;return o}if(kand&&Math.abs(kand.c.xl-c.xl)<=2&&Math.abs(kand.c.y0-c.y0)<=2){if(++kand.n<(c===alt?4:3))return o;g=alt=c;const r=fuellung(bild,g);B=los(t,r.f);kand=null;o.push({art:'boss',g})}else kand={c,n:1};return o}
+  const r=fuellung(bild,g);if(!r.da&&r.f<.5){if(++B.weg>=3)ende(t,o);return o}B.weg=0;const d=B.f-r.f;
+  if(d<-.05){// Neue Phase oder der Boss heilt sich
+    B.phasen++;B.salve=0;B.f=r.f;B.v=[[t,r.f]];B.t=t;return o}
+  if(d>.0015){if(!B.seit)B.seit=B.t;B.verlust+=d;if(!B.salve)B.salveT=B.t;B.salve+=d;B.treffer=t;B.f=r.f}
+  else if(B.salve&&t-B.treffer>2100){o.push({art:'pause',p:B.salve,ms:B.treffer-B.salveT});B.salve=0}
+  B.t=t;B.v.push([t,B.f]);while(B.v.length>2&&B.v[0][0]<t-1500)B.v.shift();
+  const v=B.v.find(x=>x[0]>=t-380)||B.v[0],w=v[1]-B.f;B.max=Math.max(B.max,w);B.salveMax=Math.max(B.salveMax,B.salve);if(w>=.22&&t-B.wuchtT>6000&&B.f>.02){B.wuchtT=t;const h=hp();o.push({art:'wucht',p:w,n:h?Math.round(h*w):null})}
+  if(B.seit){const h=hp();o.push({art:'stand',f:B.f,salve:B.salve,n:h?Math.round(h*B.salve):null,ms:t-B.seit})}
+  return o}
+ // Gelesene Schadenszahl. Sie gehoert zum Lebensverlust der laufenden Salve, daraus folgt das ganze Leben des Bosses. Was nicht dazu passt, ist verlesen
+ function zahl(n,salve){if(!B||!(n>0)||salve<.02)return false;const x=n/salve,m=B.hp.length>=3?med(B.hp):null;if(m&&Math.abs(x/m-1)>.6)B.hp.push(x);else B.hp.push(x);if(B.hp.length>15)B.hp.shift();return true}
+ function leben(bild,t){const v=kugel(bild),o=[];if(v===null){K.n=0;return o}if(v>=.68){if(K.tief&&t-K.tief<6000&&K.min<=.24)o.push({art:'knapp',p:K.min});K={hoch:t,tief:0,min:1,n:0};return o}
+  if(v<=.24&&K.hoch&&(K.tief||t-K.hoch<2500)){K.n++;if(K.n>=2){K.tief=t;K.min=Math.min(K.min,v)}}return o}
+ return{oben,zahl,leben,tot(){K={hoch:0,tief:0,min:1,n:0}},get ort(){return B?g:null},get salve(){return B?.salve||0},get boss(){return!!B}}}
+raus({neu,suche,fuellung,kugel})})(x=>{if(typeof module!=='undefined'&&module.exports)module.exports=x;else window.Kampf=x});
