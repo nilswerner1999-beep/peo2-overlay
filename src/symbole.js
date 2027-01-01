@@ -1,6 +1,6 @@
 // Laedt einmal im Hintergrund die offiziellen Symbolbilder der handelbaren Dinge und merkt sich deren Farbmuster. Danach nie wieder, ausser es kommen neue dazu.
 // Freigeschaltet wird das erst, wenn die Selbstpruefung mit echten Truhenfeldern stimmt. Sonst bleibt es beim Lernen mit F4
-const fs=require('fs'),path=require('path');const LISTE=require('./daten/symbolbilder.json'),PROBEN=require('./daten/symbolproben.json'),B=require('./logik/symbolbild'),L=require('./logik/truhelesen');const BASIS='https://web.poecdn.com/gen/image/',STAND=1;
+const fs=require('fs'),path=require('path');const LISTE=require('./daten/symbolbilder.json'),PROBEN=require('./daten/symbolproben.json'),B=require('./logik/symbolbild'),L=require('./logik/truhelesen');const BASIS='https://web.poecdn.com/gen/image/',STAND=2;
 // px(datei, g): Bildpunkte BGRA in g x g oder null
 module.exports=({ordner,px,hole=(...a)=>fetch(...a),warte=ms=>new Promise(f=>setTimeout(f,ms)),liste=LISTE,proben=PROBEN})=>{const datei=path.join(ordner,'muster.json'),ids=Object.keys(liste),pfad=id=>path.join(ordner,id.replace(/[^\p{L}\d-]/gu,'_')+'.png');let s={};try{const j=JSON.parse(fs.readFileSync(datei,'utf8'));if(j.v===STAND)s=j}catch{}let laeuft=false;
  return{datei,get stand(){return{aktiv:!!s.aktiv,da:s.zahl||0,von:ids.length,erg:s.erg,grund:s.grund}},
