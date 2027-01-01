@@ -31,8 +31,11 @@ const IK={
  baum:['M10 17.500V10M10 10L4.800 6.500M10 10l5.200-3.500M10 10V5M3.500 5.500h.01M16.500 5.500h.01M10 2.800h.01'],
  regler:['M3 6h6.500M14 6h3M3 14h3M10.500 14H17M11.800 3.800a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400zM8.200 11.800a2.200 2.200 0 1 0 0 4.400 2.200 2.200 0 0 0 0-4.400z'],
  truhe:['M3 9V6.500A3 3 0 0 1 6 3.500h8a3 3 0 0 1 3 3V9zM3 9h14v7.500H3zM10 8v4'],
+ krone:['M4 24h24v4H4zM4 9l7 6 5-10 5 10 7-6-3 13H7z','f',32],
+ kopf:['M16 3c7 0 11 5 11 11 0 4-2 6-4 8v5h-4v-3h-2v3h-2v-3h-2v3H9v-5c-2-2-4-4-4-8C5 8 9 3 16 3zm-5 9a3 3 0 100 6 3 3 0 000-6zm10 0a3 3 0 100 6 3 3 0 000-6z','f',32],
+ pokal:['M9 3h14v3h6c0 7-3 10-7 11-1 3-3 4-4 5v3h5v4H9v-4h5v-3c-1-1-3-2-4-5C6 16 3 13 3 6h6z','f',32],
  trichter:['M3 3.800h14L11.700 10.500v6l-3.400-1.700v-4.300z','f']};
-const ikon=n=>{const [d,f]=IK[n]||IK.plus;return`<svg class="ik${f?' voll':''}" viewBox="0 0 20 20" aria-hidden="true"><path d="${d}"/></svg>`};
+const ikon=n=>{const [d,f,v=20]=IK[n]||IK.plus;return`<svg class="ik${f?' voll':''}" viewBox="0 0 ${v} ${v}" aria-hidden="true"><path fill-rule="evenodd" d="${d}"/></svg>`};
 const kachel=(n,f)=>`<span class="ka k-${f}">${ikon(n)}</span>`;
 // Welches Symbol und welche Farbe gehoert zu einem Wert?
 const WERT=[[/Feuer/,'flamme','feuer'],[/Kälte/,'flocke','kaelte'],[/Blitz/,'blitz','blitz'],[/Chaos/,'chaos','chaos'],[/Element/,'flamme','lila'],[/Lebensraub|Leben/,'herz','leben'],[/Mana|Füllung|Wiederherst|Fläsch/,'tropfen','mana'],[/Rüstung|Ausweich|Energieschild|Block|Betäub/,'schild','grau'],[/tempo|geschwindigkeit/i,'tempo','gruen'],[/Kritisch|Krit|Treffgen/,'ziel','orange'],[/Stärke|Geschick|Intelligenz|Attribut/,'person','indigo'],[/Seltenheit/,'stern','gold'],[/Schaden|Stufe (Nahk|Zaub|aller)|Angriff|Zauber/i,'schwert','rot']];

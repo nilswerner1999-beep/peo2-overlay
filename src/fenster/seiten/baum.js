@@ -1,3 +1,4 @@
+let baumGewachsen=false;
 Object.assign(SEITEN,{
 async baum(){const mein=Z.char.build?[]:(await R('builds')).filter(b=>b.klasse===Z.char.klasse&&(!Z.char.aszendenz||b.aszendenz===Z.char.aszendenz));const b=await R('baum'),rat=await R('rat'),at=await R('attributRat');const c=Z.char,K=b.knoten;const VM=new Set(c.baumVermutet||[]);let bel=new Set(c.belegt),plan=[...c.geplant],hell=new Set();
  H.innerHTML=`<div id="baumtab"><div id="bw"><canvas></canvas><div id="tipp"></div></div><div id="seite">
@@ -20,13 +21,15 @@ async baum(){const mein=Z.char.build?[]:(await R('builds')).filter(b=>b.klasse==
  const alle=(bel.size?rat.build?[...bel,...plan]:[...bel]:plan).map(i=>K[i]).filter(Boolean);
  const passt=()=>{const p=alle.length?alle:[K[b.start]];const a=Math.min(...p.map(n=>n.x)),e=Math.max(...p.map(n=>n.x)),o=Math.min(...p.map(n=>n.y)),u=Math.max(...p.map(n=>n.y));z=Math.min(.2,W/(e-a+2600),Hh/(u-o+2600));ox=W/2-(a+e)/2*z;oy=Hh/2-(o+u)/2*z};
  const px=n=>[n.x*z+ox,n.y*z+oy];const RAD={K:75,N:58,J:55,S:90,A:36,k:32};
- const mal=()=>{x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,Hh);const P=new Set(plan),Z2=new Set((rat.build?.zuviel||[]).map(r=>r.id)),ist=i=>bel.has(i)||i===b.start,pl=i=>P.has(i)||ist(i);
+ // Beim ersten Oeffnen waechst der Baum vom Start aus
+ let tiefe=null,bis=0;
+ const mal=()=>{x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,Hh);const P=new Set(plan),Z2=new Set((rat.build?.zuviel||[]).map(r=>r.id)),ist=i=>bel.has(i)&&!(tiefe&&(tiefe[i]??0)>bis)||i===b.start,pl=i=>P.has(i)||ist(i);
   for(const art of [0,1,2,3,4]){x.beginPath();for(const i in K){const n=K[i];const[a,o]=px(n);for(const j of n.a){if(j<i||!K[j])continue;const s=Z2.has(i)&&ist(j)||Z2.has(j)&&ist(i)?4:ist(i)&&ist(j)?3:pl(i)&&pl(j)?2:(hell.has(i)||pl(i))&&(hell.has(j)||pl(j))&&(hell.has(i)||hell.has(j))?1:0;if(s!==art)continue;const[c2,d]=px(K[j]);if(Math.max(a,c2)<0||Math.min(a,c2)>W||Math.max(o,d)<0||Math.min(o,d)>Hh)continue;x.moveTo(a,o);x.lineTo(c2,d)}}x.strokeStyle=['#3a3a42','#32d65c','#5eb0ff','#ffc34a','#ff5247'][art];x.lineWidth=art?2.5:1;x.stroke()}
   for(const i in K){const n=K[i],[a,o]=px(n);if(a<-20||a>W+20||o<-20||o>Hh+20)continue;const r=Math.max(1.3,RAD[n.t]*z);x.beginPath();x.arc(a,o,r,0,7);x.fillStyle=Z2.has(i)?'#ff5247':VM.has(i)?'#9c8350':ist(i)?'#ffd98a':P.has(i)?'#5eb0ff':hell.has(i)?'#32d65c':n.t==='N'||n.t==='K'?'#83838e':'#53535c';x.fill();if(such&&such(n)){x.beginPath();x.arc(a,o,r+5,0,7);x.strokeStyle='#ff4f79';x.lineWidth=2;x.stroke()}}
   // Der naechste Punkt bekommt einen Ring
   if(rat.build?.runde)for(const [l,f] of [[rat.build.runde.raus,'#ff453a'],[rat.build.runde.rein,'#5ab0ff']])l.forEach((r,n)=>{const[a,o]=px(K[r.id]);x.beginPath();x.arc(a,o,8,0,7);x.strokeStyle=f;x.lineWidth=2;x.stroke();x.font='700 13px sans-serif';x.lineWidth=3;x.strokeStyle='#131416';x.strokeText(n+1,a+10,o-6);x.fillStyle=f;x.fillText(n+1,a+10,o-6)})
   else if(rat.build&&K[plan[0]]){const[a,o]=px(K[plan[0]]);x.beginPath();x.arc(a,o,9,0,7);x.strokeStyle='#fff';x.lineWidth=2;x.stroke()}};
- let such=null;const gr=()=>{const r=cv.getBoundingClientRect();W=r.width;Hh=r.height;cv.width=W*dpr;cv.height=Hh*dpr};gr();passt();mal();
+ let such=null;const gr=()=>{const r=cv.getBoundingClientRect();W=r.width;Hh=r.height;cv.width=W*dpr;cv.height=Hh*dpr};gr();passt();if(!baumGewachsen&&bel.size>3&&!/ruhig|spar/.test(document.body.className)){baumGewachsen=true;tiefe={[b.start]:0};const q=[String(b.start)];let mx=0;for(let i=0;i<q.length;i++)for(const j of K[q[i]]?.a||[])if(tiefe[j]===undefined&&K[j]&&bel.has(String(j))){mx=tiefe[j]=tiefe[q[i]]+1;q.push(String(j))}const t0=performance.now();(function w(t){if(!cv.isConnected)return;const p=Math.min(1,Math.max(0,t-t0)/1300);bis=p*p*(3-2*p)*mx;if(p===1)tiefe=null;mal();if(p<1)requestAnimationFrame(w)})(t0)}else mal();
  const ro=new ResizeObserver(()=>{if(!cv.isConnected)return ro.disconnect();gr();mal()});ro.observe(cv);
  const unter=e=>{const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let be=null,bd=1e9;for(const i in K){if(i===b.start)continue;const[a,o]=px(K[i]);const d=Math.hypot(a-mx,o-my);if(d<Math.max(9,RAD[K[i].t]*z+3)&&d<bd){bd=d;be=i}}return[be,mx,my]};
  cv.onmousedown=e=>{maus={x:e.clientX,y:e.clientY,ox,oy,zog:0}};

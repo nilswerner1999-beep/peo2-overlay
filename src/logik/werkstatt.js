@@ -91,7 +91,7 @@ function werteAus(liste,tags,ilvl){const g={};for(const [s,t,l,gr,w] of liste){c
  return{P:o.filter(x=>x.s==='P'),S:o.filter(x=>x.s==='S')}}
 function sonder(it,{ex,da={},f4='F4',stufeChar=99}){const m=ids=>ids.map(id=>({id,n:name(id),ex:ex(id),hast:da[id]||0})),o=[],add=(t,ids,z,art='jetzt')=>o.push({t,mats:m(ids),z,art});const r=C.art(it),n=it.prae+it.suf,kopf={name:it.name,basis:it.basis,ilvl:it.ilvl};
  if(it.verderbt)return{...kopf,fehler:'Verderbt: Daran lässt sich nichts mehr ändern.'};
- if(it.art==='Map'){const t=+((it.name+' '+(it.basis||'')).match(/Stufe (\d+)/)||[])[1]||0,gef=it.mods.filter(x=>/durchdringt|schadens als extra|maximalen? Widerst|weniger wiederh|sind verflucht|stehlen/i.test(x.text)).map(x=>x.text);
+ if(it.art==='Map'){const t=+((it.name+' '+(it.basis||'')).match(/(?:Stufe|Level) (\d+)/)||[])[1]||0,gef=it.mods.filter(x=>/durchdringt|schadens als extra|maximalen? Widerst|weniger wiederh|sind verflucht|stehlen/i.test(x.text)).map(x=>x.text);
   if(r==='normal')t&&t<6?add('Magisch machen',['transmute','aug'],'Bei kleinen Wegsteinen reichen zwei Werte. Mehr lohnt sich nicht.'):add('Selten machen',['alch'],'Gibt auf einen Schlag vier Werte. Jeder Wert macht die Karte schwerer und die Beute besser.');
   if(r==='magic')add('Selten machen',['regal'],'Behält die zwei Werte und gibt einen dritten.');
   if(r!=='normal'||t>=6){const fehlt=Math.max(0,(r==='normal'?1:5-n));if(t>=14&&fehlt>0)add('Auf fünf Werte bringen',['exalted'],`${r==='normal'?'Danach eine':`Noch ${fehlt}`} Erhabene Sphäre${fehlt>1?'n':''}. Bei fünf aufhören: Mit sechs gibt es keine Wiederbelebung mehr.`);else if(t&&t<14&&n<5)add('Keine Erhabenen hineinstecken',[],'Das lohnt sich erst ab Stufe 14.','freiwillig')}

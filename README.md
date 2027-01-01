@@ -45,3 +45,6 @@ Zusätzlich liest es auf Wunsch die Textdatei „Client.txt“, die das Spiel se
 Nach einem Patch (englische Namen: `python3 werkzeug/englisch-bauen.py <Klon von repoe-fork/poe2>`, fehlende Übersetzungen zeigt `node werkzeug/texte-sammeln.js <Ordner mit acorn>`): Quell-Repos klonen, dann `node werkzeug/daten-bauen.js <baum> <ee2>` und `node werkzeug/mods-bauen.js <pob> <ee2>`.
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+- Craft-Begleiter: nach dem [Einsteiger-Guide von Livibee](https://www.youtube.com/watch?v=Tjq_v4Ce02k)
+- Build-Check: nach [7 Simple Mistakes von P4wnyhof](https://www.youtube.com/watch?v=tEBqqRaJn-Q)
+- Schrift der Überschriften: Marcellus von Astigmatic, SIL Open Font License 1.1
