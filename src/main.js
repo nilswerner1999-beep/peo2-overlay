@@ -78,10 +78,9 @@ function hypeProbe(){const e=HYP.PROBE[probeNr++%HYP.PROBE.length];return hypeZe
 function kampfEreignis(l){for(const e of l){if(e.art==='stand'||e.art==='pause'){const r=e.art==='stand'?HYP.ton(e.salve):null;if(!r&&!standAn)continue;if(win.vorne()!==spielHwnd)continue;if(r){if(!standAn)hypeOrt();standAn=true;hype.webContents.send('stand',{ton:r,p:Math.round(e.salve*100),n:e.n?HYP.gz(e.n):null})}else{standAn=false;hype.webContents.send('stand',null)}}
    else{if(standAn&&['tot','weg'].includes(e.art)){standAn=false;hype.webContents.send('stand',null)}if(['tot','wucht','knapp'].includes(e.art)){if(e.art==='knapp'&&Date.now()-todZeit<8000)continue;hypeZeig(e);if(e.art==='knapp'){const g=dienst.knapp();if(g)hypeZeig(g)}}}}}
 // Meilensteine aus dem Lebenslauf: Vergleich vor und nach einem Ereignis
-let tagGemeldet=null,pauseBis=0;
+let tagGemeldet=null;
 function meilenstein(vor,e){const n=stat?.kurz(e.zeit);if(!vor||!n)return[];const o=[];if(e.art==='gebiet'){if(n.karten>vor.karten)o.push({art:'karten',vor:vor.karten,n:n.karten});if(vor.tier&&n.tier>vor.tier)o.push({art:'tier',tier:n.tier,name:require('./logik/sitzung').ort(e.id).name});
-  if(n.sonst>=5&&n.heute>n.sonst&&tagGemeldet!==n.tag){tagGemeldet=n.tag;if(vor.tag!==n.tag||vor.heute<=n.sonst)o.push({art:'tag',n:n.heute,alt:n.sonst,ms:n.heuteMs,tode:n.heuteTode})}
-  const h=Math.floor((n.sitz?.ms||0)/36e5);if(h<(pauseBis||0))pauseBis=0;if(ruheOrt&&h>=2&&h>pauseBis){pauseBis=h;o.push({art:'pause',h,karten:n.sitz.karten,tode:n.heuteTode})}}return o}
+  if(n.sonst>=5&&n.heute>n.sonst&&tagGemeldet!==n.tag){tagGemeldet=n.tag;if(vor.tag!==n.tag||vor.heute<=n.sonst)o.push({art:'tag',n:n.heute,alt:n.sonst,ms:n.heuteMs,tode:n.heuteTode})}}return o}
 // Das Auge sieht nur zu, wenn das Spiel vorne ist und du nicht in Stadt oder Versteck stehst
 let todZeit=0;async function augeWaechter(istSpiel){if(!auge||TEST&&!auge._test)return;const soll=istSpiel&&!ruheOrt&&dienst._s().hype!=='aus'&&dienst.hypeAn('kampf')&&augeFehl<3;if(soll){augeWeg=0;if(augeAn)return;augeAn=true;try{const d=screen.getDisplayNearestPoint(screen.getCursorScreenPoint()),q=await require('electron').desktopCapturer.getSources({types:['screen'],thumbnailSize:{width:0,height:0}}),x=q.find(y=>y.display_id===String(d.id))||q[0];if(!x)throw new Error('kein Bildschirm');auge.webContents.send('los',{id:x.id,w:Math.round(d.size.width*d.scaleFactor),h:Math.round(d.size.height*d.scaleFactor)})}catch{augeAn=false;augeFehl++}}
  else if(augeAn&&++augeWeg>6){augeAn=false;auge.webContents.send('halt')}}

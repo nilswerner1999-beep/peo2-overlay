@@ -4,8 +4,8 @@ const gz=n=>n>=1e6?`${(n/1e6).toLocaleString('de-DE',{maximumFractionDigits:n>=1
 const std=ms=>{const m=Math.round(ms/6e4);return m>=60?`${Math.floor(m/60)} Std. ${m%60} Min.`:`${m} Min.`};
 const SERIE=[10,25,50,75,100,150,200,300,500],KILLS=[1e3,5e3,1e4,25e3,5e4,1e5,25e4,5e5,1e6,25e5,5e6,1e7],KARTEN=[10,25,50,100,250,500,750,1000,1500,2000,3000,5000];
 // Diese Gruppen lassen sich einzeln abschalten
-const GRUPPE={tot:'kampf',wucht:'kampf',knapp:'kampf',gefahr:'kampf',karte:'karten',bestzeit:'karten',tier:'karten',stufe:'aufstieg',jackpot:'funde',besser:'funde',serie:'ziele',kills:'ziele',karten:'ziele',tag:'ziele',pause:'pausen'};
-const GRUPPEN=[['kampf','Kampf'],['karten','Karten'],['aufstieg','Aufstieg'],['funde','Funde'],['ziele','Meilensteine'],['pausen','Pausen']];
+const GRUPPE={tot:'kampf',wucht:'kampf',knapp:'kampf',gefahr:'kampf',karte:'karten',bestzeit:'karten',tier:'karten',stufe:'aufstieg',jackpot:'funde',besser:'funde',serie:'ziele',kills:'ziele',karten:'ziele',tag:'ziele'};
+const GRUPPEN=[['kampf','Kampf'],['karten','Karten'],['aufstieg','Aufstieg'],['funde','Funde'],['ziele','Meilensteine']];
 // Farbe des Anzeigers nach Anteil am Bossleben
 const ton=p=>p>=.5?'rot':p>=.25?'orange':p>=.1?'gold':p>=.03?'blau':null;
 const mittel=l=>l.length?l.reduce((a,b)=>a+b,0)/l.length:null;
@@ -26,9 +26,8 @@ function hype(e,r={}){
  if(e.art==='serie'){if(!SERIE.includes(e.n))return null;return{stufe:e.n>=50?4:3,farbe:'lila',bild:'schild',titel:'Ohne einen Tod',unter:'Serie läuft weiter',gross:`${e.n} Karten`,rekord:e.best?'Längste Serie':null}}
  if(e.art==='kills'||e.art==='karten'){const k=e.art==='kills',L=k?KILLS:KARTEN,m=L.filter(x=>x>(e.vor||0)&&x<=e.n).at(-1),naechst=L.find(x=>x>e.n);return m&&(e.vor||!k)?{stufe:m>=(k?1e5:500)?4:3,farbe:k?'rot':'blau',bild:k?'schwert':'karte',titel:k?`${gz(m)} Kills`:`${gz(m)} Karten`,unter:k?'mit diesem Charakter':'gespielt mit diesem Charakter',tipp:naechst?`Nächstes Ziel: ${gz(naechst)}`:null}:null}
  if(e.art==='tag')return{stufe:3,farbe:'gold',bild:'stern',titel:'Bester Tag bisher',unter:`Vorher waren es ${gz(e.alt)} Karten`,gross:`${gz(e.n)} Karten`,werte:[['im Kampf',std(e.ms)],['Tode',gz(e.tode||0)]]};
- if(e.art==='pause')return{stufe:1,farbe:'tuerkis',bild:'uhr',titel:`${e.h} Stunden am Stück`,unter:'Kurz aufstehen und was trinken?',werte:[['Karten',gz(e.karten||0)],['Tode',gz(e.tode||0)]]};
  if(e.art==='jackpot')return{stufe:e.wert>=(e.div||300)?4:3,farbe:'gold',bild:'muenze',titel:'Wertvoller Fund',gross:e.text,unter:e.name};
  if(e.art==='besser')return{stufe:e.p>=50?3:2,farbe:'gruen',bild:'haken',titel:'Großes Upgrade',gross:`+${e.p} %`,unter:e.name};
  return null}
-const PROBE=[{art:'tot',ms:8400,hp:5301044,dps:631077,wucht:.34,ort:'Steppe'},{art:'karte',name:'Steppe',nr:8,ms:192e3,schnitt:241e3,stunde:11.4,tode:0,serie:12},{art:'wucht',p:.42,n:1240000},{art:'stufe',stufe:80,ms:47*6e4,karten:9,frei:1,punkt:'Schnelle Reflexe'},{art:'knapp',p:.06},{art:'jackpot',text:'2 Göttliche',name:'Sphäre der Wahl',wert:600,div:300},{art:'serie',n:25,best:true},{art:'bestzeit',zeit:'3:12 min',ort:'Steppe',ms:24000},{art:'besser',p:38,name:'Waffe'},{art:'tag',n:31,alt:27,ms:3.2*36e5,tode:2},{art:'kills',vor:99000,n:100400},{art:'tier',tier:15,name:'Steppe'},{art:'pause',h:2,karten:18,tode:1}];
+const PROBE=[{art:'tot',ms:8400,hp:5301044,dps:631077,wucht:.34,ort:'Steppe'},{art:'karte',name:'Steppe',nr:8,ms:192e3,schnitt:241e3,stunde:11.4,tode:0,serie:12},{art:'wucht',p:.42,n:1240000},{art:'stufe',stufe:80,ms:47*6e4,karten:9,frei:1,punkt:'Schnelle Reflexe'},{art:'knapp',p:.06},{art:'jackpot',text:'2 Göttliche',name:'Sphäre der Wahl',wert:600,div:300},{art:'serie',n:25,best:true},{art:'bestzeit',zeit:'3:12 min',ort:'Steppe',ms:24000},{art:'besser',p:38,name:'Waffe'},{art:'tag',n:31,alt:27,ms:3.2*36e5,tode:2},{art:'kills',vor:99000,n:100400},{art:'tier',tier:15,name:'Steppe'}];
 module.exports={hype,ton,gz,sek,std,PROBE,SERIE,GRUPPE,GRUPPEN};
