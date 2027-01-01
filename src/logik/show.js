@@ -54,6 +54,6 @@ const klingt=(s,c)=>c.ton!==false&&c.t!=='stumm'&&(voll(s).tonWann==='alle'||GRO
 // Sekunden auf dem Bildschirm: 2 bis 5, je nach Groesse und Textmenge
 const dauer=(g,zeichen=0)=>Math.round(Math.min(5000,Math.max({klein:2400,karte:3600,banner:3400,voll:4600}[g]||3000,Math.min(5000,1100+zeichen*38))));
 // Was ist wichtiger, wenn mehreres zusammenkommt?
-const RANG=['hinweis','halbzeit','karte','gruppe','combo','hit','zeit','fund','knapp','gefahr','tod','comeback','serie','besser','craft','boss','auftritt','tier','erstes','kills','explosion','tag','erfolg','ende','stufe','jackpot','rekord'];
+const RANG=['hinweis','halbzeit','karte','gruppe','combo','hit','zeit','fund','knapp','gefahr','tod','comeback','serie','besser','craft','auftritt','tier','erstes','kills','explosion','tag','erfolg','boss','ende','stufe','jackpot','rekord'];
 const rang=h=>RANG.indexOf(h.id)+(GROSS.has(h.c?.g)?30:0);
 raus({EV,IDS,AN,TO,GR,EF,ST,TH,VOR,GROSS,voll,stil,fuer,nachts,laut,klingt,dauer,rang})})(x=>{if(typeof module!=='undefined'&&module.exports)module.exports=x;else window.Show=x});
