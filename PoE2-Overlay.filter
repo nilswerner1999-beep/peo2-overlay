@@ -1,0 +1,2892 @@
+# PoE2-Overlay Itemfilter, Lohnend
+# Preise vom 2.1.2027, 18:58:24. Neu erzeugen: Panel, Beute, Filter.
+# Basis-Raenge und gesuchte Werte nach NeverSink's Filter (MIT).
+# This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+
+Show # Waehrung: Stapel ab 2 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 2
+	BaseType == "Chaos Orb" "Perfect Orb of Transmutation" "Perfect Regal Orb" "Yaomac's Orb of Sacrifice"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 212 41 32 255
+	PlayAlertSound 1 300
+	PlayEffect Red
+	MinimapIcon 0 Red Circle
+
+Show # Gemmen: Stapel ab 2 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 2
+	BaseType == "Eonyr's Thunder"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 203 212 230 255
+	PlayAlertSound 2 280
+	PlayEffect White
+	MinimapIcon 0 White Cross
+
+Show # Schluessel und Fragmente: Stapel ab 2 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 2
+	BaseType == "Call of the Shadows" "Simulacrum Splinter" "Twilight Reliquary Key"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 158 77 225 255
+	PlayAlertSound 2 260
+	PlayEffect Purple
+	MinimapIcon 0 Purple Hexagon
+
+Show # Risse: Stapel ab 2 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 2
+	BaseType == "Esh's Catalyst" "Necrotic Catalyst" "Neural Catalyst" "Refined Adaptive Catalyst" "Refined Flesh Catalyst" "Refined Neural Catalyst" "Refined Uul-Netol's Catalyst" "Tul's Catalyst"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 40 215 225 255
+	SetBackgroundColor 36 194 203 255
+	PlayAlertSound 2 260
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Raindrop
+
+Show # Runen und Seelenkerne: Stapel ab 2 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 2
+	BaseType == "Adaptive Alloy" "Blazing Flux" "Bloodvial of Rithva" "Body Rune" "Chilling Flux" "Countess Seske's Rune of Archery" "Courtesan Mannan's Rune of Cruelty" "Crackling Flux" "Estazunti's Soul Core of Convalescence" "Expedition Logbook" "Fenumus' Rune of Agony" "Hawk Idol" "Idol of Egrin" "Idol of Oak" "Idol of Thruldana" "Idol of the Martyr" "Jiquani's Soul Core of Snares" "Lesser Body Rune" "Lesser Iron Rune" "Lesser Robust Rune" "Mystic Alloy" "Olroth's Crest of the Sun" "Prismatic Alloy" "Rune of Liberation" "Rune of Reach" "Rune of the Hunt" "Runic Alloy" "Sanguar Resin" "Saqawal's Rune of the Sky" "Topotante's Soul Core of Dampening" "Uromoti's Soul Core of Attenuation"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 2 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 2
+	BaseType == "Ancient Concentrated Liquid Fear" "Essence of Delirium" "Essence of the Abyss" "Essence of the Body" "Greater Essence of Haste" "Lesser Essence of Abrasion" "Liquid Disgust" "Omen of Answered Prayers" "Omen of Bartering" "Omen of Dextral Exaltation" "Omen of Sinistral Exaltation"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 230 72 162 255
+	PlayAlertSound 2 280
+	PlayEffect Pink
+	MinimapIcon 0 Pink Pentagon
+
+Show # Gemmen: Stapel ab 3 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 3
+	BaseType == "Ahn's Citadel" "Kalisa's Crescendo" "Morgana's Tempest" "Paquate's Pact" "Uruk's Smelting"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 203 212 230 255
+	PlayAlertSound 2 280
+	PlayEffect White
+	MinimapIcon 0 White Cross
+
+Show # Risse: Stapel ab 3 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 3
+	BaseType == "Adaptive Catalyst" "Chayula's Catalyst" "Skittering Catalyst"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 40 215 225 255
+	SetBackgroundColor 36 194 203 255
+	PlayAlertSound 2 260
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Raindrop
+
+Show # Runen und Seelenkerne: Stapel ab 3 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 3
+	BaseType == "Bear Idol" "Citaqualotl's Soul Core of Foulness" "Expansive Alloy" "Farrul's Rune of the Hunt" "Hayoxi's Soul Core of Heatproofing" "Owl Idol" "Ox Idol" "Rune of the Blossom" "Saqawal's Rune of Erosion" "Saqawal's Rune of Memory" "Storm Rune" "Swift Alloy" "Warding Rune of Heart" "Zalatl's Soul Core of Insulation"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 3 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 3
+	BaseType == "Ancient Liquid Despair" "Gnawed Collarbone" "Liquid Paranoia" "Omen of Putrefaction" "Omen of the Ancients" "Omen of the Blackblooded" "Perfect Essence of Command" "Perfect Essence of Enhancement" "Perfect Essence of Grounding" "Perfect Essence of Opulence"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 230 72 162 255
+	PlayAlertSound 2 280
+	PlayEffect Pink
+	MinimapIcon 0 Pink Pentagon
+
+Show # Gemmen: Stapel ab 4 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 4
+	BaseType == "Ailith's Chimes" "Olroth's Hubris" "Sevira's Malice"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 203 212 230 255
+	PlayAlertSound 2 280
+	PlayEffect White
+	MinimapIcon 0 White Cross
+
+Show # Risse: Stapel ab 4 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 4
+	BaseType == "Carapace Catalyst" "Uul-Netol's Catalyst"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 40 215 225 255
+	SetBackgroundColor 36 194 203 255
+	PlayAlertSound 2 260
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Raindrop
+
+Show # Runen und Seelenkerne: Stapel ab 4 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 4
+	BaseType == "Cyclonic Alloy" "Fenumus' Rune of Draining" "Fenumus' Rune of Spinning" "Jiquani's Soul Core of Targeting" "Panther Idol" "The Greatwolf's Rune of Claws" "Vermilion Gold"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 4 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 4
+	BaseType == "Gnawed Jawbone" "Lesser Essence of Haste" "Omen of Resurgence" "Perfect Essence of Abrasion" "Perfect Essence of the Mind" "Potent Liquid Melancholy"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 230 72 162 255
+	PlayAlertSound 2 280
+	PlayEffect Pink
+	MinimapIcon 0 Pink Pentagon
+
+Show # Waehrung: Stapel ab 5 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 5
+	BaseType == "Gemcutter's Prism" "Greater Exalted Orb" "Vaal Orb"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 212 41 32 255
+	PlayAlertSound 1 300
+	PlayEffect Red
+	MinimapIcon 0 Red Circle
+
+Show # Runen und Seelenkerne: Stapel ab 5 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 5
+	BaseType == "Ancient Rune of Witchcraft" "Glacial Rune" "Greater Robust Rune" "Lesser Glacial Rune" "Sanguar Thread" "Warding Rune of Reinforcement"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 5 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 5
+	BaseType == "Greater Essence of Ruin" "Omen of Greater Exaltation" "Perfect Essence of Electricity" "Perfect Essence of Flames" "Perfect Essence of Ice"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 230 72 162 255
+	PlayAlertSound 2 280
+	PlayEffect Pink
+	MinimapIcon 0 Pink Pentagon
+
+Show # Waehrung: Stapel ab 6 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 6
+	BaseType == "Chance Shard" "Yugul's Orb of Sacrifice"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 212 41 32 255
+	PlayAlertSound 1 300
+	PlayEffect Red
+	MinimapIcon 0 Red Circle
+
+Show # Gemmen: Stapel ab 6 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 6
+	BaseType == "Daresso's Passion"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 203 212 230 255
+	PlayAlertSound 2 280
+	PlayEffect White
+	MinimapIcon 0 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 6 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 6
+	BaseType == "Ancient Rune of Retaliation" "Idol of Alira" "Revered Starlit Ore" "Thane Grannell's Rune of Mastery" "Thaumaturgic Flux (Level 20)"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 6 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 6
+	BaseType == "Essence of Haste" "Lesser Essence of Opulence" "Liquid Envy" "Perfect Essence of the Infinite" "Preserved Rib"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 230 72 162 255
+	PlayAlertSound 2 280
+	PlayEffect Pink
+	MinimapIcon 0 Pink Pentagon
+
+Show # Gemmen: Stapel ab 7 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 7
+	BaseType == "Styrn's Mountain"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 203 212 230 255
+	PlayAlertSound 2 280
+	PlayEffect White
+	MinimapIcon 0 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 7 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 7
+	BaseType == "Robust Rune" "Rune of Accumulation" "Thaumaturgic Flux (Level 15)" "Thrud's Might" "Venerable Starlit Ore"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 7 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 7
+	BaseType == "Preserved Jawbone"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 230 72 162 255
+	PlayAlertSound 2 280
+	PlayEffect Pink
+	MinimapIcon 0 Pink Pentagon
+
+Show # Waehrung: Stapel ab 8 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 8
+	BaseType == "Glassblower's Bauble" "Greater Regal Orb"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 212 41 32 255
+	PlayAlertSound 1 300
+	PlayEffect Red
+	MinimapIcon 0 Red Circle
+
+Show # Gemmen: Stapel ab 8 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 8
+	BaseType == "Olroth's Conviction"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 203 212 230 255
+	PlayAlertSound 2 280
+	PlayEffect White
+	MinimapIcon 0 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 8 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 8
+	BaseType == "Boar Idol" "Greater Body Rune" "Greater Iron Rune" "Idol of Grold" "Idol of Kraityn" "Warding Rune of Nourishment"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 8 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 8
+	BaseType == "Essence of Command"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 230 72 162 255
+	PlayAlertSound 2 280
+	PlayEffect Pink
+	MinimapIcon 0 Pink Pentagon
+
+Show # Gemmen: Stapel ab 9 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 9
+	BaseType == "Darktongue's Reproach" "Tul's Avalanche"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 203 212 230 255
+	PlayAlertSound 2 280
+	PlayEffect White
+	MinimapIcon 0 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 9 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 9
+	BaseType == "Emergent Instinct" "Jiquani's Soul Core of Automation" "Tacati's Soul Core of Affliction" "Uhtred's Crest of the Chalice"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 9 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 9
+	BaseType == "Ancient Liquid Paranoia" "Lesser Essence of Alacrity"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 230 72 162 255
+	PlayAlertSound 2 280
+	PlayEffect Pink
+	MinimapIcon 0 Pink Pentagon
+
+Show # Waehrung: Stapel ab 10 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 10
+	BaseType == "Arcanist's Etcher" "Armourer's Scrap"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 212 41 32 255
+	PlayAlertSound 1 300
+	PlayEffect Red
+	MinimapIcon 0 Red Circle
+
+Show # Runen und Seelenkerne: Stapel ab 10 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 10
+	BaseType == "Idol of Eramir" "Lesser Adept Rune" "Rune of Culmination" "Rune of Vitality"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 10 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 10
+	BaseType == "Diluted Liquid Greed" "Essence of Seeking"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 230 72 162 255
+	PlayAlertSound 2 280
+	PlayEffect Pink
+	MinimapIcon 0 Pink Pentagon
+
+Show # Gemmen: Stapel ab 11 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 11
+	BaseType == "Solerai's Spite"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 203 212 230 255
+	PlayAlertSound 2 280
+	PlayEffect White
+	MinimapIcon 0 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 11 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 11
+	BaseType == "Breath of Aldur" "Greater Ward Rune" "Idol of Yeena" "Lesser Ward Rune" "Warding Rune of Disintegration"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 11 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 11
+	BaseType == "Essence of Ruin"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 230 72 162 255
+	PlayAlertSound 2 280
+	PlayEffect Pink
+	MinimapIcon 0 Pink Pentagon
+
+Show # Runen und Seelenkerne: Stapel ab 12 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 12
+	BaseType == "Cholotl's Soul Core of War" "Lesser Resolve Rune" "Rune of the Prism" "Warding Rune of Armature"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 12 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 12
+	BaseType == "Essence of Flames"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 230 72 162 255
+	PlayAlertSound 2 280
+	PlayEffect Pink
+	MinimapIcon 0 Pink Pentagon
+
+Show # Gemmen: Stapel ab 13 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 13
+	BaseType == "Atziri's Impatience"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 203 212 230 255
+	PlayAlertSound 2 280
+	PlayEffect White
+	MinimapIcon 0 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 13 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 13
+	BaseType == "Adept Rune"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 13 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 13
+	BaseType == "Essence of Ice" "Greater Essence of Abrasion"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 230 72 162 255
+	PlayAlertSound 2 280
+	PlayEffect Pink
+	MinimapIcon 0 Pink Pentagon
+
+Show # Waehrung: Stapel ab 14 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 14
+	BaseType == "Blacksmith's Whetstone" "Greater Jeweller's Orb"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 212 41 32 255
+	PlayAlertSound 1 300
+	PlayEffect Red
+	MinimapIcon 0 Red Circle
+
+Show # Gemmen: Stapel ab 14 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 14
+	BaseType == "Tangmazu's Thurible"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 203 212 230 255
+	PlayAlertSound 2 280
+	PlayEffect White
+	MinimapIcon 0 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 14 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 14
+	BaseType == "Ancient Rune of Shattering" "Ancient Rune of the Horde" "Passion of Aldur" "Thaumaturgic Flux (Level 13)" "Warding Rune of Bodyguards"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 14 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 14
+	BaseType == "Lesser Essence of Electricity"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 230 72 162 255
+	PlayAlertSound 2 280
+	PlayEffect Pink
+	MinimapIcon 0 Pink Pentagon
+
+Show # Runen und Seelenkerne: Stapel ab 15 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 15
+	BaseType == "Exceptional Verisium" "Resolve Rune" "Scarlet Hide"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 15 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 15
+	BaseType == "Essence of the Infinite" "Greater Essence of Command" "Lesser Essence of the Infinite"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 230 72 162 255
+	PlayAlertSound 2 280
+	PlayEffect Pink
+	MinimapIcon 0 Pink Pentagon
+
+Show # Waehrung: Stapel ab 16 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 16
+	BaseType == "Orb of Alchemy"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 212 41 32 255
+	PlayAlertSound 1 300
+	PlayEffect Red
+	MinimapIcon 0 Red Circle
+
+Show # Gemmen: Stapel ab 16 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 16
+	BaseType == "Ngamahu's Fire" "Tasalio's Rhythm"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 203 212 230 255
+	PlayAlertSound 2 280
+	PlayEffect White
+	MinimapIcon 0 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 16 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 16
+	BaseType == "Idol of the Pharisee" "Ward Rune"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Gemmen: Stapel ab 17 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 17
+	BaseType == "Einhar's Beastrite"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 203 212 230 255
+	PlayAlertSound 2 280
+	PlayEffect White
+	MinimapIcon 0 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 17 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 17
+	BaseType == "Crimson Iron"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 17 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 17
+	BaseType == "Essence of Electricity"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 230 72 162 255
+	PlayAlertSound 2 280
+	PlayEffect Pink
+	MinimapIcon 0 Pink Pentagon
+
+Show # Gemmen: Stapel ab 18 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 18
+	BaseType == "Oisín's Oath" "Viridi's Lead"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 203 212 230 255
+	PlayAlertSound 2 280
+	PlayEffect White
+	MinimapIcon 0 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 19 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 19
+	BaseType == "Desert Rune" "Veridical Starlit Ore"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 19 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 19
+	BaseType == "Essence of Enhancement" "Essence of Thawing"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 230 72 162 255
+	PlayAlertSound 2 280
+	PlayEffect Pink
+	MinimapIcon 0 Pink Pentagon
+
+Show # Waehrung: Stapel ab 20 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 20
+	BaseType == "Exalted Orb"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 212 41 32 255
+	PlayAlertSound 1 300
+	PlayEffect Red
+	MinimapIcon 0 Red Circle
+
+Show # Runen und Seelenkerne: Stapel ab 20 Stueck, zusammen ab 20 Erhabene
+	StackSize >= 20
+	BaseType == "Lesser Inspiration Rune" "Xipocado's Soul Core of Dominion"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Waehrung: Stapel ab 2 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 2
+	BaseType == "Chance Shard" "Gemcutter's Prism" "Glassblower's Bauble" "Greater Exalted Orb" "Greater Regal Orb" "Vaal Orb" "Yugul's Orb of Sacrifice"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 122 23 18 235
+	PlayEffect Red Temp
+	MinimapIcon 1 Red Circle
+
+Show # Gemmen: Stapel ab 2 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 2
+	BaseType == "Daresso's Passion" "Olroth's Conviction" "Styrn's Mountain"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 2 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 2
+	BaseType == "Ancient Rune of Retaliation" "Ancient Rune of Witchcraft" "Boar Idol" "Glacial Rune" "Greater Body Rune" "Greater Iron Rune" "Greater Robust Rune" "Idol of Alira" "Idol of Grold" "Idol of Kraityn" "Lesser Glacial Rune" "Revered Starlit Ore" "Robust Rune" "Rune of Accumulation" "Sanguar Thread" "Thane Grannell's Rune of Mastery" "Thaumaturgic Flux (Level 15)" "Thaumaturgic Flux (Level 20)" "Thrud's Might" "Venerable Starlit Ore" "Warding Rune of Nourishment" "Warding Rune of Reinforcement"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 2 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 2
+	BaseType == "Essence of Command" "Essence of Haste" "Greater Essence of Ruin" "Lesser Essence of Opulence" "Liquid Envy" "Omen of Greater Exaltation" "Perfect Essence of Electricity" "Perfect Essence of Flames" "Perfect Essence of Ice" "Perfect Essence of the Infinite" "Preserved Jawbone" "Preserved Rib"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 133 42 94 235
+	PlayEffect Pink Temp
+	MinimapIcon 1 Pink Pentagon
+
+Show # Waehrung: Stapel ab 3 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 3
+	BaseType == "Arcanist's Etcher" "Armourer's Scrap"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 122 23 18 235
+	PlayEffect Red Temp
+	MinimapIcon 1 Red Circle
+
+Show # Gemmen: Stapel ab 3 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 3
+	BaseType == "Darktongue's Reproach" "Solerai's Spite" "Tul's Avalanche"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 3 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 3
+	BaseType == "Breath of Aldur" "Cholotl's Soul Core of War" "Emergent Instinct" "Greater Ward Rune" "Idol of Eramir" "Idol of Yeena" "Jiquani's Soul Core of Automation" "Lesser Adept Rune" "Lesser Resolve Rune" "Lesser Ward Rune" "Rune of Culmination" "Rune of Vitality" "Rune of the Prism" "Tacati's Soul Core of Affliction" "Uhtred's Crest of the Chalice" "Warding Rune of Armature" "Warding Rune of Disintegration"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 3 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 3
+	BaseType == "Ancient Liquid Paranoia" "Diluted Liquid Greed" "Essence of Flames" "Essence of Ruin" "Essence of Seeking" "Lesser Essence of Alacrity"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 133 42 94 235
+	PlayEffect Pink Temp
+	MinimapIcon 1 Pink Pentagon
+
+Show # Waehrung: Stapel ab 4 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 4
+	BaseType == "Blacksmith's Whetstone" "Greater Jeweller's Orb" "Orb of Alchemy"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 122 23 18 235
+	PlayEffect Red Temp
+	MinimapIcon 1 Red Circle
+
+Show # Gemmen: Stapel ab 4 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 4
+	BaseType == "Atziri's Impatience" "Ngamahu's Fire" "Tangmazu's Thurible" "Tasalio's Rhythm"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 4 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 4
+	BaseType == "Adept Rune" "Ancient Rune of Shattering" "Ancient Rune of the Horde" "Exceptional Verisium" "Idol of the Pharisee" "Passion of Aldur" "Resolve Rune" "Scarlet Hide" "Thaumaturgic Flux (Level 13)" "Ward Rune" "Warding Rune of Bodyguards"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 4 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 4
+	BaseType == "Essence of Ice" "Essence of the Infinite" "Greater Essence of Abrasion" "Greater Essence of Command" "Lesser Essence of Electricity" "Lesser Essence of the Infinite"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 133 42 94 235
+	PlayEffect Pink Temp
+	MinimapIcon 1 Pink Pentagon
+
+Show # Waehrung: Stapel ab 5 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 5
+	BaseType == "Exalted Orb"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 122 23 18 235
+	PlayEffect Red Temp
+	MinimapIcon 1 Red Circle
+
+Show # Gemmen: Stapel ab 5 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 5
+	BaseType == "Einhar's Beastrite" "Oisín's Oath" "Viridi's Lead"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 5 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 5
+	BaseType == "Crimson Iron" "Desert Rune" "Lesser Inspiration Rune" "Veridical Starlit Ore" "Xipocado's Soul Core of Dominion"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 5 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 5
+	BaseType == "Essence of Electricity" "Essence of Enhancement" "Essence of Thawing"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 133 42 94 235
+	PlayEffect Pink Temp
+	MinimapIcon 1 Pink Pentagon
+
+Show # Waehrung: Stapel ab 6 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 6
+	BaseType == "Artificer's Orb" "Regal Orb"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 122 23 18 235
+	PlayEffect Red Temp
+	MinimapIcon 1 Red Circle
+
+Show # Risse: Stapel ab 6 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 6
+	BaseType == "Breach Splinter"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 40 215 225 255
+	SetBackgroundColor 21 112 117 235
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Raindrop
+
+Show # Runen und Seelenkerne: Stapel ab 6 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 6
+	BaseType == "Ancient Rune of Dueling" "Ancient Rune of the Titan" "Ire of Aldur" "Thane Girt's Rune of Wildness" "Warding Rune of Equinox" "Warding Rune of Glancing" "Warding Rune of Salvaging"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 6 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 6
+	BaseType == "Greater Essence of Thawing" "Perfect Essence of Ruin" "Perfect Essence of Seeking"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 133 42 94 235
+	PlayEffect Pink Temp
+	MinimapIcon 1 Pink Pentagon
+
+Show # Gemmen: Stapel ab 7 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 7
+	BaseType == "Romira's Requital" "Vilenta's Propulsion"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 7 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 7
+	BaseType == "Ancient Rune of Detonation" "Ancient Rune of Extraction" "Ancient Rune of Splinters" "Greater Charging Rune" "Warding Rune of Hollowing"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 7 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 7
+	BaseType == "Essence of Grounding" "Omen of the Liege" "Perfect Essence of Alacrity"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 133 42 94 235
+	PlayEffect Pink Temp
+	MinimapIcon 1 Pink Pentagon
+
+Show # Runen und Seelenkerne: Stapel ab 8 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 8
+	BaseType == "Ancient Rune of Discovery" "Ancient Rune of Mechanism" "Craiceann's Rune of Recovery"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 8 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 8
+	BaseType == "Essence of Insulation" "Essence of Sorcery" "Lesser Essence of the Body"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 133 42 94 235
+	PlayEffect Pink Temp
+	MinimapIcon 1 Pink Pentagon
+
+Show # Gemmen: Stapel ab 9 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 9
+	BaseType == "Kurgal's Leash"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 9 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 9
+	BaseType == "Greater Desert Rune" "Greater Storm Rune" "Idol of Silk" "Lesser Storm Rune" "Rune of Consistency" "Stoat Idol" "Thane Myrk's Rune of Summer"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 9 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 9
+	BaseType == "Ancient Liquid Disgust"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 133 42 94 235
+	PlayEffect Pink Temp
+	MinimapIcon 1 Pink Pentagon
+
+Show # Gemmen: Stapel ab 10 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 10
+	BaseType == "Ratha's Assault"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 10 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 10
+	BaseType == "Snake Idol" "Thane Leld's Rune of Spring"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 10 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 10
+	BaseType == "Diluted Liquid Guilt" "Lesser Essence of Seeking"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 133 42 94 235
+	PlayEffect Pink Temp
+	MinimapIcon 1 Pink Pentagon
+
+Show # Gemmen: Stapel ab 11 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 11
+	BaseType == "Sin's Lament"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 11 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 11
+	BaseType == "Greater Glacial Rune" "Warding Rune of Annihilation"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 11 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 11
+	BaseType == "Lesser Essence of Command" "Perfect Essence of Sorcery"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 133 42 94 235
+	PlayEffect Pink Temp
+	MinimapIcon 1 Pink Pentagon
+
+Show # Runen und Seelenkerne: Stapel ab 12 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 12
+	BaseType == "Lady Hestra's Rune of Winter" "Lesser Desert Rune" "Lesser Rebirth Rune" "Rebirth Rune" "Stag Idol" "Thaumaturgic Flux (Level 19)"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 12 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 12
+	BaseType == "Ancient Diluted Liquid Greed" "Greater Essence of Seeking"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 133 42 94 235
+	PlayEffect Pink Temp
+	MinimapIcon 1 Pink Pentagon
+
+Show # Gemmen: Stapel ab 13 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 13
+	BaseType == "Bhatair's Vengeance"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 13 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 13
+	BaseType == "Cat Idol"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 13 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 13
+	BaseType == "Essence of Battle" "Lesser Essence of Enhancement" "Lesser Essence of Grounding"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 133 42 94 235
+	PlayEffect Pink Temp
+	MinimapIcon 1 Pink Pentagon
+
+Show # Waehrung: Stapel ab 14 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 14
+	BaseType == "Greater Orb of Augmentation"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 122 23 18 235
+	PlayEffect Red Temp
+	MinimapIcon 1 Red Circle
+
+Show # Runen und Seelenkerne: Stapel ab 14 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 14
+	BaseType == "Farrul's Rune of Grace"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 14 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 14
+	BaseType == "Ancient Liquid Envy"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 133 42 94 235
+	PlayEffect Pink Temp
+	MinimapIcon 1 Pink Pentagon
+
+Show # Gemmen: Stapel ab 15 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 15
+	BaseType == "Kulemak's Dominion" "Varashta's Blessing"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 15 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 15
+	BaseType == "Ancient Rune of Animosity" "Ancient Rune of Blades" "Warding Rune of Desperation" "Warding Rune of Stability"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 15 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 15
+	BaseType == "Essence of Alacrity" "Lesser Essence of Battle" "Lesser Essence of Ruin" "Lesser Essence of Sorcery" "Lesser Essence of Thawing"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 133 42 94 235
+	PlayEffect Pink Temp
+	MinimapIcon 1 Pink Pentagon
+
+Show # Gemmen: Stapel ab 16 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 16
+	BaseType == "Innocence's Ambition" "Tacati's Ire"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 16 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 16
+	BaseType == "Ancient Rune of Decay" "Thaumaturgic Flux (Level 16)" "Thaumaturgic Flux (Level 18)"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Zutaten zum Craften: Stapel ab 16 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 16
+	BaseType == "Essence of the Mind" "Greater Essence of Insulation"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 133 42 94 235
+	PlayEffect Pink Temp
+	MinimapIcon 1 Pink Pentagon
+
+Show # Gemmen: Stapel ab 17 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 17
+	BaseType == "Arjun's Medal" "Cirel's Cultivation"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 17 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 17
+	BaseType == "Rune of Confrontation" "Rune of Vital Flame" "Thaumaturgic Flux (Level 17)" "Warding Rune of Courage" "Warding Rune of Obsession" "Warding Rune of Protection"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Waehrung: Stapel ab 18 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 18
+	BaseType == "Regal Shard"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 122 23 18 235
+	PlayEffect Red Temp
+	MinimapIcon 1 Red Circle
+
+Show # Gemmen: Stapel ab 18 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 18
+	BaseType == "Helbrym's Hide" "Tawhoa's Tending" "Vruun's Inevitability"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Runen und Seelenkerne: Stapel ab 18 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 18
+	BaseType == "Mind Rune"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Waehrung: Stapel ab 19 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 19
+	BaseType == "Greater Orb of Transmutation"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 122 23 18 235
+	PlayEffect Red Temp
+	MinimapIcon 1 Red Circle
+
+Show # Runen und Seelenkerne: Stapel ab 19 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 19
+	BaseType == "Warding Rune of Symbiosis" "Wolf Idol"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Waehrung: Stapel ab 20 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 20
+	BaseType == "Orb of Augmentation" "Orb of Transmutation"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 122 23 18 235
+	PlayEffect Red Temp
+	MinimapIcon 1 Red Circle
+
+Show # Gemmen: Stapel ab 20 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 20
+	BaseType == "Arakaali's Lust"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Zutaten zum Craften: Stapel ab 20 Stueck, zusammen ab 5 Erhabene
+	StackSize >= 20
+	BaseType == "Ancient Diluted Liquid Guilt" "Lesser Essence of Flames" "Lesser Essence of Insulation"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 133 42 94 235
+	PlayEffect Pink Temp
+	MinimapIcon 1 Pink Pentagon
+
+Show # VIEL GELD: ab einer Viertel Goettlichen
+	BaseType == "Aldur's Legacy" "Altered Collarbone" "Amanamu's Gaze" "Amanamu's Tithe" "An Audience with the King" "Ancient Collarbone" "Ancient Crisis Fragment" "Ancient Jawbone" "Ancient Potent Liquid Contempt" "Ancient Rib" "Arbiter's Ignition" "Architect's Orb" "Astrid's Creativity" "Atalui's Bloodletting" "Atziri's Communion" "Atziri's Soul Core of Alacrity" "Atziri's Soul Core of Devotion" "Atziri's Soul Core of Vitality" "Auric Gold" "Bat Idol" "Bloodbound Essence" "Bloodvial of Eldra" "Bloodvial of Komaki" "Breachlord Sac" "Breachlord's Amalgam" "Breachlord's Rift" "Breachstone" "Cadigan's Epiphany" "Carved Cunning" "Carved Majesty" "Carved Tenacity" "Celestial Alloy" "Concentrated Liquid Fear" "Concentrated Liquid Isolation" "Concentrated Liquid Suffering" "Core Destabiliser" "Cowardly Fate" "Cryptic Key" "Crystallised Corruption" "Deadly Fate" "Dialla's Desire" "Divine Orb" "Emergent Possibility" "Emergent Protection" "Emergent Vigour" "Esh's Prowess" "Esh's Radiance" "Essence of Horror" "Essence of Hysteria" "Essence of the Sanguar" "Eternal Gold" "Faded Crisis Fragment" "Fracturing Orb" "Garukhan's Resolve" "Greater Rune of Alacrity" "Greater Rune of Leadership" "Greatwolf's Bane" "Guatelitzi's Thesis" "Head of the King" "Her Declaration"
+	SetFontSize 45
+	SetTextColor 225 0 0 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 255 255 255 255
+	PlayAlertSound 6 300
+	PlayEffect Red
+	MinimapIcon 0 Red Star
+
+Show # VIEL GELD: ab einer Viertel Goettlichen
+	BaseType == "Hinekora's Lock" "Hyrri's Draw" "Idol of Greust" "Idol of Ralakesh" "Idol of Sirrius" "Incurable Hide" "Jiquani's Soul Core of Malediction" "Jiquani's Soul Core of Quaking" "Jiquani's Soul Core of Severing" "Jiquani's Soul Core of Thundering" "Jiquani's Thesis" "Kamasa's Orb of Sacrifice" "Katla's Gloom" "Khatal's Rejuvenation" "Kolr's Hunt" "Kulemak's Invitation" "Kurgal's Gaze" "Lundara's Gale" "Masterwork Rune" "Medved's Felling" "Medved's Saga" "Mirror of Kalandra" "Mórrigan's Insight" "Olroth's Reliquary Key" "Olroth's Saga" "Omen of Abyssal Echoes" "Omen of Chance" "Omen of Dextral Annulment" "Omen of Dextral Crystallisation" "Omen of Dextral Erasure" "Omen of Dextral Necromancy" "Omen of Light" "Omen of Sanctification" "Omen of Secret Compartments" "Omen of Sinistral Annulment" "Omen of Sinistral Erasure" "Omen of Sinistral Necromancy" "Omen of Whittling" "Omen of the Hunt" "Opiloti's Soul Core of Assault" "Orb of Annulment" "Orb of Extraction" "Origin Cradle" "Origin Spark" "Perfect Adept Rune" "Perfect Body Rune" "Perfect Chaos Orb" "Perfect Charging Rune" "Perfect Desert Rune" "Perfect Exalted Orb" "Perfect Flux" "Perfect Glacial Rune" "Perfect Inspiration Rune" "Perfect Iron Rune" "Perfect Jeweller's Orb" "Perfect Mind Rune" "Perfect Rebirth Rune" "Perfect Resolve Rune" "Perfect Robust Rune" "Perfect Stone Rune"
+	SetFontSize 45
+	SetTextColor 225 0 0 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 255 255 255 255
+	PlayAlertSound 6 300
+	PlayEffect Red
+	MinimapIcon 0 Red Star
+
+Show # VIEL GELD: ab einer Viertel Goettlichen
+	BaseType == "Perfect Storm Rune" "Perfect Ward Rune" "Potent Liquid Ferocity" "Preserved Cranium" "Primate Idol" "Prototype Seventeen" "Quipolatl's Soul Core of Flow" "Quipolatl's Thesis" "Rakiata's Flow" "Raven's Reflection" "Raven-Touched Shard" "Raw Bloodstone" "Reaver Catalyst" "Refined Necrotic Catalyst" "Refined Reaver Catalyst" "Rigwald's Ferocity" "Ritualistic Reliquary Key" "Sanguine Iron" "Seraph's Heart" "Serle's Triumph" "Sevira's Devotion" "Sevira's First Signet" "Sevira's Second Signet" "Sevira's Third Signet" "Silas' Hunger" "Simulacrum" "Sione's Temper" "Soul Core of Azcapa" "Soul Core of Citaqualotl" "Soul Core of Jiquani" "Soul Core of Quipolatl" "Soul Core of Tacati" "Sovereign Iron" "Tangmazu's Reliquary Key" "Tecrod's Gaze" "The Arbiter's Reliquary Key" "The Trialmaster's Reliquary Key" "Tul's Stillness" "Tzamoto's Soul Core of Ferocity" "Uhtred's Augury" "Uhtred's Exodus" "Uhtred's Omen" "Uhtred's Rite" "Uhtred's Saga" "Uhtred's Sidereus" "Ulaman's Gaze" "Undying Hide" "Uul-Netol's Embrace" "Vaal Blacksmith's Infuser" "Vaal Catalysing Infuser" "Vaal Cultivation Orb" "Victorious Fate" "Vorana's Siege" "Weathered Crisis Fragment" "Xesht's Reliquary Key" "Xopec's Soul Core of Power" "Xoph's Pyre" "Zerphi's Infamy"
+	SetFontSize 45
+	SetTextColor 225 0 0 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 255 255 255 255
+	PlayAlertSound 6 300
+	PlayEffect Red
+	MinimapIcon 0 Red Star
+
+Show # Waehrung: ab 20 Erhabene
+	BaseType == "Ancient Infuser" "Greater Chaos Orb" "Kopec's Orb of Sacrifice" "Orb of Chance" "Perfect Orb of Augmentation" "Vaal Armourer's Infuser"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 212 41 32 255
+	PlayAlertSound 1 300
+	PlayEffect Red
+	MinimapIcon 0 Red Circle
+
+Show # Gemmen: ab 20 Erhabene
+	BaseType == "Arbiter's Reach" "Atziri's Allure" "Doedre's Undoing" "Dominus' Grasp" "Hayoxi's Fulmination" "Ixchel's Torment" "Kaom's Madness" "Meginord's Pride" "Styrn's Ferocity" "Tecrod's Revenge" "Trickster's Shard" "Uhtred's Constellation" "Xibaqua's Rending" "Zarokh's Refrain" "Zarokh's Revolt"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 203 212 230 255
+	PlayAlertSound 2 280
+	PlayEffect White
+	MinimapIcon 0 White Cross
+
+Show # Schluessel und Fragmente: ab 20 Erhabene
+	BaseType == "Shattered Triskelion" "The Triskelion Reforged"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 158 77 225 255
+	PlayAlertSound 2 260
+	PlayEffect Purple
+	MinimapIcon 0 Purple Hexagon
+
+Show # Risse: ab 20 Erhabene
+	BaseType == "Flesh Catalyst" "Refined Carapace Catalyst" "Refined Chayula's Catalyst" "Refined Esh's Catalyst" "Refined Sibilant Catalyst" "Refined Skittering Catalyst" "Refined Tul's Catalyst" "Refined Xoph's Catalyst" "Sibilant Catalyst" "Xoph's Catalyst"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 40 215 225 255
+	SetBackgroundColor 36 194 203 255
+	PlayAlertSound 2 260
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Raindrop
+
+Show # Runen und Seelenkerne: ab 20 Erhabene
+	BaseType == "Atmohua's Soul Core of Retreat" "Atziri's Soul Core of Inoculation" "Betrayal of Aldur" "Bloodvial of Sevira" "Carved Mischief" "Charging Rune" "Citaqualotl's Thesis" "Craiceann's Rune of Warding" "Farrul's Rune of the Chase" "Fox Idol" "Greater Rune of Nobility" "Greater Rune of Tithing" "Guatelitzi's Soul Core of Endurance" "Hedgewitch Assandra's Rune of Wisdom" "Idol of Eeshta" "Idol of Maxarius" "Idol of the Sycophant" "Iron Rune" "Jiquani's Soul Core of Abundance" "Jiquani's Soul Core of Munitions" "Jiquani's Soul Core of Radiance" "Jiquani's Soul Core of Rallying" "Jiquani's Soul Core of Rippling" "Jiquani's Soul Core of Squalls" "Liquid Verisium" "Medved's Tending" "Protective Alloy" "Rabbit Idol" "Rune of Foundations" "Rune of Renown" "Sanguar Oil" "Soul Core of Atmohua" "Soul Core of Cholotl" "Soul Core of Opiloti" "Soul Core of Puhuarte" "Soul Core of Ticaba" "Soul Core of Topotante" "Soul Core of Tzamoto" "Soul Core of Vizoma" "Soul Core of Xopec" "Soul Core of Zalatl" "Soul Core of Zantipi" "Sovereign Alloy" "The Greatwolf's Rune of Willpower" "The Runebinder's Alloy" "The Runefather's Alloy" "Transcendent Alloy" "Void Flux" "Vorana's Carnage" "Warding Starlit Ore"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 230 126 23 255
+	PlayAlertSound 2 280
+	PlayEffect Orange
+	MinimapIcon 0 Orange Kite
+
+Show # Zutaten zum Craften: ab 20 Erhabene
+	BaseType == "Ancient Concentrated Liquid Isolation" "Ancient Concentrated Liquid Suffering" "Ancient Potent Liquid Ferocity" "Ancient Potent Liquid Melancholy" "Essence of Abrasion" "Essence of Insanity" "Essence of Opulence" "Essence of the Breach" "Gnawed Rib" "Greater Essence of Opulence" "Liquid Despair" "Omen of Amelioration" "Omen of Catalysing Exaltation" "Omen of Reinforcements" "Omen of Sinistral Crystallisation" "Omen of the Blessed" "Perfect Essence of Battle" "Perfect Essence of Haste" "Potent Liquid Contempt" "Preserved Collarbone" "Vorana's Saga"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 230 72 162 255
+	PlayAlertSound 2 280
+	PlayEffect Pink
+	MinimapIcon 0 Pink Pentagon
+
+Show # Waehrung: ab 5 Erhabene
+	BaseType == "Chaos Orb" "Perfect Orb of Transmutation" "Perfect Regal Orb" "Yaomac's Orb of Sacrifice"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 122 23 18 235
+	PlayEffect Red Temp
+	MinimapIcon 1 Red Circle
+
+Show # Gemmen: ab 5 Erhabene
+	BaseType == "Ahn's Citadel" "Ailith's Chimes" "Eonyr's Thunder" "Kalisa's Crescendo" "Morgana's Tempest" "Olroth's Hubris" "Paquate's Pact" "Sevira's Malice" "Uruk's Smelting"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Schluessel und Fragmente: ab 5 Erhabene
+	BaseType == "Call of the Shadows" "Simulacrum Splinter" "Twilight Reliquary Key"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 91 44 130 235
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Hexagon
+
+Show # Risse: ab 5 Erhabene
+	BaseType == "Adaptive Catalyst" "Carapace Catalyst" "Chayula's Catalyst" "Esh's Catalyst" "Necrotic Catalyst" "Neural Catalyst" "Refined Adaptive Catalyst" "Refined Flesh Catalyst" "Refined Neural Catalyst" "Refined Uul-Netol's Catalyst" "Skittering Catalyst" "Tul's Catalyst" "Uul-Netol's Catalyst"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 40 215 225 255
+	SetBackgroundColor 21 112 117 235
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Raindrop
+
+Show # Runen und Seelenkerne: ab 5 Erhabene
+	BaseType == "Adaptive Alloy" "Bear Idol" "Blazing Flux" "Bloodvial of Rithva" "Body Rune" "Chilling Flux" "Citaqualotl's Soul Core of Foulness" "Countess Seske's Rune of Archery" "Courtesan Mannan's Rune of Cruelty" "Crackling Flux" "Cyclonic Alloy" "Estazunti's Soul Core of Convalescence" "Expansive Alloy" "Expedition Logbook" "Farrul's Rune of the Hunt" "Fenumus' Rune of Agony" "Fenumus' Rune of Draining" "Fenumus' Rune of Spinning" "Hawk Idol" "Hayoxi's Soul Core of Heatproofing" "Idol of Egrin" "Idol of Oak" "Idol of Thruldana" "Idol of the Martyr" "Jiquani's Soul Core of Snares" "Jiquani's Soul Core of Targeting" "Lesser Body Rune" "Lesser Iron Rune" "Lesser Robust Rune" "Mystic Alloy" "Olroth's Crest of the Sun" "Owl Idol" "Ox Idol" "Panther Idol" "Prismatic Alloy" "Rune of Liberation" "Rune of Reach" "Rune of the Blossom" "Rune of the Hunt" "Runic Alloy" "Sanguar Resin" "Saqawal's Rune of Erosion" "Saqawal's Rune of Memory" "Saqawal's Rune of the Sky" "Storm Rune" "Swift Alloy" "The Greatwolf's Rune of Claws" "Topotante's Soul Core of Dampening" "Uromoti's Soul Core of Attenuation" "Vermilion Gold" "Warding Rune of Heart" "Zalatl's Soul Core of Insulation"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 255
+	SetBackgroundColor 133 73 13 235
+	PlayEffect Orange Temp
+	MinimapIcon 1 Orange Kite
+
+Show # Zutaten zum Craften: ab 5 Erhabene
+	BaseType == "Ancient Concentrated Liquid Fear" "Ancient Liquid Despair" "Essence of Delirium" "Essence of the Abyss" "Essence of the Body" "Gnawed Collarbone" "Gnawed Jawbone" "Greater Essence of Haste" "Lesser Essence of Abrasion" "Lesser Essence of Haste" "Liquid Disgust" "Liquid Paranoia" "Omen of Answered Prayers" "Omen of Bartering" "Omen of Dextral Exaltation" "Omen of Putrefaction" "Omen of Resurgence" "Omen of Sinistral Exaltation" "Omen of the Ancients" "Omen of the Blackblooded" "Perfect Essence of Abrasion" "Perfect Essence of Command" "Perfect Essence of Enhancement" "Perfect Essence of Grounding" "Perfect Essence of Opulence" "Perfect Essence of the Mind" "Potent Liquid Melancholy"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 255
+	SetBackgroundColor 133 42 94 235
+	PlayEffect Pink Temp
+	MinimapIcon 1 Pink Pentagon
+
+Show # Waehrung: ab 0,5 Erhabene
+	BaseType == "Arcanist's Etcher" "Armourer's Scrap" "Artificer's Orb" "Blacksmith's Whetstone" "Chance Shard" "Exalted Orb" "Gemcutter's Prism" "Glassblower's Bauble" "Greater Exalted Orb" "Greater Jeweller's Orb" "Greater Regal Orb" "Orb of Alchemy" "Regal Orb" "Vaal Orb" "Yugul's Orb of Sacrifice"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 200
+	SetBackgroundColor 66 13 10 235
+
+Show # Gemmen: ab 0,5 Erhabene
+	BaseType == "Atziri's Impatience" "Daresso's Passion" "Darktongue's Reproach" "Einhar's Beastrite" "Kurgal's Leash" "Ngamahu's Fire" "Oisín's Oath" "Olroth's Conviction" "Ratha's Assault" "Romira's Requital" "Solerai's Spite" "Styrn's Mountain" "Tangmazu's Thurible" "Tasalio's Rhythm" "Tul's Avalanche" "Vilenta's Propulsion" "Viridi's Lead"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 200
+	SetBackgroundColor 30 45 82 235
+
+Show # Risse: ab 0,5 Erhabene
+	BaseType == "Breach Splinter"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 40 215 225 200
+	SetBackgroundColor 11 60 63 235
+	MinimapIcon 2 Cyan Raindrop
+
+Show # Runen und Seelenkerne: ab 0,5 Erhabene
+	BaseType == "Adept Rune" "Ancient Rune of Detonation" "Ancient Rune of Discovery" "Ancient Rune of Dueling" "Ancient Rune of Extraction" "Ancient Rune of Mechanism" "Ancient Rune of Retaliation" "Ancient Rune of Shattering" "Ancient Rune of Splinters" "Ancient Rune of Witchcraft" "Ancient Rune of the Horde" "Ancient Rune of the Titan" "Boar Idol" "Breath of Aldur" "Cholotl's Soul Core of War" "Craiceann's Rune of Recovery" "Crimson Iron" "Desert Rune" "Emergent Instinct" "Exceptional Verisium" "Glacial Rune" "Greater Body Rune" "Greater Charging Rune" "Greater Desert Rune" "Greater Iron Rune" "Greater Robust Rune" "Greater Storm Rune" "Greater Ward Rune" "Idol of Alira" "Idol of Eramir" "Idol of Grold" "Idol of Kraityn" "Idol of Silk" "Idol of Yeena" "Idol of the Pharisee" "Ire of Aldur" "Jiquani's Soul Core of Automation" "Lesser Adept Rune" "Lesser Glacial Rune" "Lesser Inspiration Rune" "Lesser Resolve Rune" "Lesser Storm Rune" "Lesser Ward Rune" "Passion of Aldur" "Resolve Rune" "Revered Starlit Ore" "Robust Rune" "Rune of Accumulation" "Rune of Consistency" "Rune of Culmination" "Rune of Vitality" "Rune of the Prism" "Sanguar Thread" "Scarlet Hide" "Snake Idol" "Stoat Idol" "Tacati's Soul Core of Affliction" "Thane Girt's Rune of Wildness" "Thane Grannell's Rune of Mastery" "Thane Leld's Rune of Spring"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 200
+	SetBackgroundColor 71 39 7 235
+
+Show # Runen und Seelenkerne: ab 0,5 Erhabene
+	BaseType == "Thane Myrk's Rune of Summer" "Thaumaturgic Flux (Level 13)" "Thaumaturgic Flux (Level 15)" "Thaumaturgic Flux (Level 20)" "Thrud's Might" "Uhtred's Crest of the Chalice" "Venerable Starlit Ore" "Veridical Starlit Ore" "Ward Rune" "Warding Rune of Armature" "Warding Rune of Bodyguards" "Warding Rune of Disintegration" "Warding Rune of Equinox" "Warding Rune of Glancing" "Warding Rune of Hollowing" "Warding Rune of Nourishment" "Warding Rune of Reinforcement" "Warding Rune of Salvaging" "Xipocado's Soul Core of Dominion"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 140 25 200
+	SetBackgroundColor 71 39 7 235
+
+Show # Zutaten zum Craften: ab 0,5 Erhabene
+	BaseType == "Ancient Liquid Disgust" "Ancient Liquid Paranoia" "Diluted Liquid Greed" "Diluted Liquid Guilt" "Essence of Command" "Essence of Electricity" "Essence of Enhancement" "Essence of Flames" "Essence of Grounding" "Essence of Haste" "Essence of Ice" "Essence of Insulation" "Essence of Ruin" "Essence of Seeking" "Essence of Sorcery" "Essence of Thawing" "Essence of the Infinite" "Greater Essence of Abrasion" "Greater Essence of Command" "Greater Essence of Ruin" "Greater Essence of Thawing" "Lesser Essence of Alacrity" "Lesser Essence of Electricity" "Lesser Essence of Opulence" "Lesser Essence of Seeking" "Lesser Essence of the Body" "Lesser Essence of the Infinite" "Liquid Envy" "Omen of Greater Exaltation" "Omen of the Liege" "Perfect Essence of Alacrity" "Perfect Essence of Electricity" "Perfect Essence of Flames" "Perfect Essence of Ice" "Perfect Essence of Ruin" "Perfect Essence of Seeking" "Perfect Essence of the Infinite" "Preserved Jawbone" "Preserved Rib"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 80 180 200
+	SetBackgroundColor 71 22 50 235
+
+Show # Waehrung: Kleinkram
+	BaseType == "Artificer's Shard" "Greater Orb of Augmentation" "Greater Orb of Transmutation" "Lesser Jeweller's Orb" "Orb of Augmentation" "Orb of Transmutation" "Regal Shard" "Scroll of Wisdom" "Transmutation Shard" "Vaal Arcanist's Infuser" "Vaal Siphoner"
+	SetFontSize 31
+	SetTextColor 215 210 205 235
+	SetBorderColor 235 45 35 110
+	SetBackgroundColor 38 7 6 190
+
+Show # Gemmen: Kleinkram
+	BaseType == "Arakaali's Lust" "Arjun's Medal" "Bhatair's Vengeance" "Cirel's Cultivation" "Guatelitzi's Ablation" "Helbrym's Hide" "Innocence's Ambition" "Kulemak's Dominion" "Sin's Lament" "Tacati's Ire" "Tawhoa's Tending" "Varashta's Blessing" "Vruun's Aftermath" "Vruun's Inevitability"
+	SetFontSize 31
+	SetTextColor 215 210 205 235
+	SetBorderColor 225 235 255 110
+	SetBackgroundColor 18 26 46 190
+
+Show # Runen und Seelenkerne: Kleinkram
+	BaseType == "Ancient Rune of Animosity" "Ancient Rune of Blades" "Ancient Rune of Control" "Ancient Rune of Decay" "Ancient Rune of Prowess" "Cat Idol" "Farrul's Rune of Grace" "Greater Adept Rune" "Greater Glacial Rune" "Greater Inspiration Rune" "Greater Mind Rune" "Greater Rebirth Rune" "Greater Resolve Rune" "Greater Stone Rune" "Inspiration Rune" "Lady Hestra's Rune of Winter" "Lesser Desert Rune" "Lesser Mind Rune" "Lesser Rebirth Rune" "Lesser Stone Rune" "Medved's Crest of the Circle" "Mind Rune" "Rebirth Rune" "Rune of Confrontation" "Rune of Vital Flame" "Stag Idol" "Stone Rune" "Thaumaturgic Flux (Level 16)" "Thaumaturgic Flux (Level 17)" "Thaumaturgic Flux (Level 18)" "Thaumaturgic Flux (Level 19)" "Verisium" "Vorana's Crest of the Scythe" "Warding Rune of Annihilation" "Warding Rune of Courage" "Warding Rune of Desperation" "Warding Rune of Obsession" "Warding Rune of Protection" "Warding Rune of Stability" "Warding Rune of Symbiosis" "Wolf Idol"
+	SetFontSize 31
+	SetTextColor 215 210 205 235
+	SetBorderColor 255 140 25 110
+	SetBackgroundColor 41 22 4 190
+
+Show # Zutaten zum Craften: Kleinkram
+	BaseType == "Ancient Diluted Liquid Greed" "Ancient Diluted Liquid Guilt" "Ancient Diluted Liquid Ire" "Ancient Liquid Envy" "Diluted Liquid Ire" "Essence of Alacrity" "Essence of Battle" "Essence of the Mind" "Greater Essence of Alacrity" "Greater Essence of Battle" "Greater Essence of Electricity" "Greater Essence of Enhancement" "Greater Essence of Flames" "Greater Essence of Grounding" "Greater Essence of Ice" "Greater Essence of Insulation" "Greater Essence of Seeking" "Greater Essence of Sorcery" "Greater Essence of the Body" "Greater Essence of the Infinite" "Greater Essence of the Mind" "Lesser Essence of Battle" "Lesser Essence of Command" "Lesser Essence of Enhancement" "Lesser Essence of Flames" "Lesser Essence of Grounding" "Lesser Essence of Ice" "Lesser Essence of Insulation" "Lesser Essence of Ruin" "Lesser Essence of Sorcery" "Lesser Essence of Thawing" "Lesser Essence of the Mind" "Omen of Gambling" "Omen of Refreshment" "Omen of the Sovereign" "Perfect Essence of Insulation" "Perfect Essence of Sorcery" "Perfect Essence of Thawing" "Perfect Essence of the Body"
+	SetFontSize 31
+	SetTextColor 215 210 205 235
+	SetBorderColor 255 80 180 110
+	SetBackgroundColor 41 13 29 190
+
+Show # Uncut Skill Gem Stufe 20: ca. 1339 Erhabene
+	GemLevel 20
+	BaseType "Uncut Skill Gem"
+	SetFontSize 45
+	SetTextColor 225 0 0 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 255 255 255 255
+	PlayAlertSound 6 300
+	PlayEffect Red
+	MinimapIcon 0 Red Star
+
+Show # Uncut Spirit Gem Stufe 20: ca. 1254 Erhabene
+	GemLevel 20
+	BaseType "Uncut Spirit Gem"
+	SetFontSize 45
+	SetTextColor 225 0 0 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 255 255 255 255
+	PlayAlertSound 6 300
+	PlayEffect Red
+	MinimapIcon 0 Red Star
+
+Show # Uncut Spirit Gem Stufe 8: ca. 326 Erhabene
+	GemLevel 8
+	BaseType "Uncut Spirit Gem"
+	SetFontSize 45
+	SetTextColor 225 0 0 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 255 255 255 255
+	PlayAlertSound 6 300
+	PlayEffect Red
+	MinimapIcon 0 Red Star
+
+Show # Uncut Spirit Gem Stufe 9: ca. 122 Erhabene
+	GemLevel 9
+	BaseType "Uncut Spirit Gem"
+	SetFontSize 45
+	SetTextColor 225 0 0 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 255 255 255 255
+	PlayAlertSound 6 300
+	PlayEffect Red
+	MinimapIcon 0 Red Star
+
+Show # Uncut Spirit Gem Stufe 15: ca. 94 Erhabene
+	GemLevel 15
+	BaseType "Uncut Spirit Gem"
+	SetFontSize 45
+	SetTextColor 225 0 0 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 255 255 255 255
+	PlayAlertSound 6 300
+	PlayEffect Red
+	MinimapIcon 0 Red Star
+
+Show # Uncut Spirit Gem Stufe 16: ca. 88 Erhabene
+	GemLevel 16
+	BaseType "Uncut Spirit Gem"
+	SetFontSize 45
+	SetTextColor 225 0 0 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 255 255 255 255
+	PlayAlertSound 6 300
+	PlayEffect Red
+	MinimapIcon 0 Red Star
+
+Show # Uncut Spirit Gem Stufe 14: ca. 78 Erhabene
+	GemLevel 14
+	BaseType "Uncut Spirit Gem"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 203 212 230 255
+	PlayAlertSound 2 280
+	PlayEffect White
+	MinimapIcon 0 White Cross
+
+Show # Uncut Spirit Gem Stufe 4: ca. 56 Erhabene
+	GemLevel 4
+	BaseType "Uncut Spirit Gem"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 203 212 230 255
+	PlayAlertSound 2 280
+	PlayEffect White
+	MinimapIcon 0 White Cross
+
+Show # Uncut Spirit Gem Stufe 19: ca. 49 Erhabene
+	GemLevel 19
+	BaseType "Uncut Spirit Gem"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 203 212 230 255
+	PlayAlertSound 2 280
+	PlayEffect White
+	MinimapIcon 0 White Cross
+
+Show # Uncut Skill Gem Stufe 19: ca. 15 Erhabene
+	GemLevel 19
+	BaseType "Uncut Skill Gem"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Uncut Spirit Gem Stufe 11: ca. 15 Erhabene
+	GemLevel 11
+	BaseType "Uncut Spirit Gem"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Uncut Skill Gem Stufe 1: ca. 15 Erhabene
+	GemLevel 1
+	BaseType "Uncut Skill Gem"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Uncut Spirit Gem Stufe 7: ca. 13 Erhabene
+	GemLevel 7
+	BaseType "Uncut Spirit Gem"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Uncut Spirit Gem Stufe 18: ca. 12 Erhabene
+	GemLevel 18
+	BaseType "Uncut Spirit Gem"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Uncut Spirit Gem Stufe 17: ca. 12 Erhabene
+	GemLevel 17
+	BaseType "Uncut Spirit Gem"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Uncut Skill Gem Stufe 7: ca. 11 Erhabene
+	GemLevel 7
+	BaseType "Uncut Skill Gem"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Uncut Spirit Gem Stufe 13: ca. 7.7 Erhabene
+	GemLevel 13
+	BaseType "Uncut Spirit Gem"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Uncut Spirit Gem Stufe 10: ca. 7.4 Erhabene
+	GemLevel 10
+	BaseType "Uncut Spirit Gem"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Uncut Spirit Gem Stufe 5: ca. 7.3 Erhabene
+	GemLevel 5
+	BaseType "Uncut Spirit Gem"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Uncut Support Gem Stufe 5: ca. 6.4 Erhabene
+	GemLevel 5
+	BaseType "Uncut Support Gem"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Uncut Spirit Gem Stufe 12: ca. 6.2 Erhabene
+	GemLevel 12
+	BaseType "Uncut Spirit Gem"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Uncut Skill Gem Stufe 8: ca. 5.4 Erhabene
+	GemLevel 8
+	BaseType "Uncut Skill Gem"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Uncut Support Gem Stufe 4: ca. 4.5 Erhabene
+	GemLevel 4
+	BaseType "Uncut Support Gem"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 200
+	SetBackgroundColor 30 45 82 235
+
+Show # Uncut Support Gem Stufe 3: ca. 3.7 Erhabene
+	GemLevel 3
+	BaseType "Uncut Support Gem"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 200
+	SetBackgroundColor 30 45 82 235
+
+Show # Uncut Skill Gem Stufe 11: ca. 3.7 Erhabene
+	GemLevel 11
+	BaseType "Uncut Skill Gem"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 200
+	SetBackgroundColor 30 45 82 235
+
+Show # Uncut Skill Gem Stufe 5: ca. 3.6 Erhabene
+	GemLevel 5
+	BaseType "Uncut Skill Gem"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 200
+	SetBackgroundColor 30 45 82 235
+
+Show # Uncut Spirit Gem Stufe 6: ca. 1.4 Erhabene
+	GemLevel 6
+	BaseType "Uncut Spirit Gem"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 200
+	SetBackgroundColor 30 45 82 235
+
+Show # Uncut Skill Gem Stufe 16: ca. 1.0 Erhabene
+	GemLevel 16
+	BaseType "Uncut Skill Gem"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 200
+	SetBackgroundColor 30 45 82 235
+
+Show # Uncut Skill Gem Stufe 2: ca. 0.8 Erhabene
+	GemLevel 2
+	BaseType "Uncut Skill Gem"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 200
+	SetBackgroundColor 30 45 82 235
+
+Show # Uncut Skill Gem Stufe 3: ca. 0.4 Erhabene
+	GemLevel 3
+	BaseType "Uncut Skill Gem"
+	SetFontSize 31
+	SetTextColor 215 210 205 235
+	SetBorderColor 225 235 255 110
+	SetBackgroundColor 18 26 46 190
+
+Show # Uncut Skill Gem Stufe 4: ca. 0.3 Erhabene
+	GemLevel 4
+	BaseType "Uncut Skill Gem"
+	SetFontSize 31
+	SetTextColor 215 210 205 235
+	SetBorderColor 225 235 255 110
+	SetBackgroundColor 18 26 46 190
+
+Show # Uncut Skill Gem Stufe 13: ca. 0.2 Erhabene
+	GemLevel 13
+	BaseType "Uncut Skill Gem"
+	SetFontSize 31
+	SetTextColor 215 210 205 235
+	SetBorderColor 225 235 255 110
+	SetBackgroundColor 18 26 46 190
+
+Show # Uncut Skill Gem Stufe 10: ca. 0.2 Erhabene
+	GemLevel 10
+	BaseType "Uncut Skill Gem"
+	SetFontSize 31
+	SetTextColor 215 210 205 235
+	SetBorderColor 225 235 255 110
+	SetBackgroundColor 18 26 46 190
+
+Show # Uncut Skill Gem Stufe 6: ca. 0.2 Erhabene
+	GemLevel 6
+	BaseType "Uncut Skill Gem"
+	SetFontSize 31
+	SetTextColor 215 210 205 235
+	SetBorderColor 225 235 255 110
+	SetBackgroundColor 18 26 46 190
+
+Show # Uncut Support Gem Stufe 2: ca. 0.2 Erhabene
+	GemLevel 2
+	BaseType "Uncut Support Gem"
+	SetFontSize 31
+	SetTextColor 215 210 205 235
+	SetBorderColor 225 235 255 110
+	SetBackgroundColor 18 26 46 190
+
+Show # Uncut Skill Gem Stufe 15: ca. 0.2 Erhabene
+	GemLevel 15
+	BaseType "Uncut Skill Gem"
+	SetFontSize 31
+	SetTextColor 215 210 205 235
+	SetBorderColor 225 235 255 110
+	SetBackgroundColor 18 26 46 190
+
+Show # Uncut Skill Gem Stufe 12: ca. 0.2 Erhabene
+	GemLevel 12
+	BaseType "Uncut Skill Gem"
+	SetFontSize 31
+	SetTextColor 215 210 205 235
+	SetBorderColor 225 235 255 110
+	SetBackgroundColor 18 26 46 190
+
+Show # Uncut Skill Gem Stufe 9: ca. 0.2 Erhabene
+	GemLevel 9
+	BaseType "Uncut Skill Gem"
+	SetFontSize 31
+	SetTextColor 215 210 205 235
+	SetBorderColor 225 235 255 110
+	SetBackgroundColor 18 26 46 190
+
+Show # Uncut Skill Gem Stufe 14: ca. 0.1 Erhabene
+	GemLevel 14
+	BaseType "Uncut Skill Gem"
+	SetFontSize 31
+	SetTextColor 215 210 205 235
+	SetBorderColor 225 235 255 110
+	SetBackgroundColor 18 26 46 190
+
+Show # Uncut Support Gem Stufe 1: ca. 0.1 Erhabene
+	GemLevel 1
+	BaseType "Uncut Support Gem"
+	SetFontSize 31
+	SetTextColor 215 210 205 235
+	SetBorderColor 225 235 255 110
+	SetBackgroundColor 18 26 46 190
+
+Show # Uncut Skill Gem Stufe 17: ca. 0.0 Erhabene
+	GemLevel 17
+	BaseType "Uncut Skill Gem"
+	SetFontSize 31
+	SetTextColor 215 210 205 235
+	SetBorderColor 225 235 255 110
+	SetBackgroundColor 18 26 46 190
+
+Show # Uncut Skill Gem Stufe 18: ca. 0.0 Erhabene
+	GemLevel 18
+	BaseType "Uncut Skill Gem"
+	SetFontSize 31
+	SetTextColor 215 210 205 235
+	SetBorderColor 225 235 255 110
+	SetBackgroundColor 18 26 46 190
+
+Show # Ungeschnittene Gemme ohne Kurs
+	BaseType "Uncut Skill Gem" "Uncut Spirit Gem" "Uncut Support Gem"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 200
+	SetBackgroundColor 30 45 82 235
+
+Show # Schluessel und Omen ohne sicheren Namen in der Preisliste
+	Class == "Omen" "Vault Keys" "Pinnacle Keys"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 158 77 225 255
+	PlayAlertSound 2 260
+	PlayEffect Purple
+	MinimapIcon 0 Purple Hexagon
+
+Show # Gold, grosser Haufen
+	StackSize >= 400
+	BaseType == "Gold"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 200
+	SetBackgroundColor 66 13 10 235
+
+Show # Gold
+	BaseType == "Gold"
+	SetFontSize 34
+	SetTextColor 255 255 255 255
+	SetBorderColor 139 133 121 200
+	SetBackgroundColor 42 40 36 235
+
+Show # Pruefung des Chaos mit besonderer Belohnung
+	Rarity Magic Rare Unique
+	BaseType == "Inscribed Ultimatum"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 158 77 225 255
+	PlayAlertSound 2 260
+	PlayEffect Purple
+	MinimapIcon 0 Purple Hexagon
+
+Show # Pruefung: Sekhemas mit 4 Ebenen, bis 8 Punkte
+	ItemLevel >= 75
+	BaseType == "Djinn Barya"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 158 77 225 255
+	PlayAlertSound 2 260
+	PlayEffect Purple
+	MinimapIcon 0 Purple Hexagon
+
+Show # Pruefung: Sekhemas mit 3 Ebenen, bis 6 Punkte
+	ItemLevel >= 60
+	BaseType == "Djinn Barya"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 158 77 225 255
+	PlayAlertSound 2 260
+	PlayEffect Purple
+	MinimapIcon 0 Purple Hexagon
+
+Show # Pruefung: Sekhemas mit 2 Ebenen, bis 4 Punkte
+	ItemLevel >= 45
+	BaseType == "Djinn Barya"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 158 77 225 255
+	PlayAlertSound 2 260
+	PlayEffect Purple
+	MinimapIcon 0 Purple Hexagon
+
+Show # Pruefung: Sekhemas mit einer Ebene
+	BaseType == "Djinn Barya"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 91 44 130 235
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Hexagon
+
+Show # Pruefung: Chaos ab Stufe 75, 10 Raeume, bis 6 Punkte
+	ItemLevel >= 75
+	BaseType == "Inscribed Ultimatum"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 158 77 225 255
+	PlayAlertSound 2 260
+	PlayEffect Purple
+	MinimapIcon 0 Purple Hexagon
+
+Show # Pruefung: Chaos ab Stufe 65, starke Seelenkerne
+	ItemLevel >= 65
+	BaseType == "Inscribed Ultimatum"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 91 44 130 235
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Hexagon
+
+Show # Pruefung: Chaos, kurz
+	BaseType == "Inscribed Ultimatum"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 158 77 225 255
+	PlayAlertSound 2 260
+	PlayEffect Purple
+	MinimapIcon 0 Purple Hexagon
+
+Show # Pruefung: besondere Barya
+	BaseType == "Test of Cunning Barya" "Test of Strength Barya" "Test of Time Barya" "Test of Will Barya"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 158 77 225 255
+	PlayAlertSound 2 260
+	PlayEffect Purple
+	MinimapIcon 0 Purple Hexagon
+
+Show # Relikte mit Werten, F4 sagt dir ob sie taugen
+	Rarity Magic Rare
+	BaseType == "Amphora Relic" "Coffer Relic" "Incense Relic" "Seal Relic" "Tapestry Relic" "Urn Relic" "Vase Relic"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 91 44 130 235
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Hexagon
+
+Show # Relikte ohne Werte
+	Rarity Normal
+	BaseType == "Amphora Relic" "Coffer Relic" "Incense Relic" "Seal Relic" "Tapestry Relic" "Urn Relic" "Vase Relic"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 200
+	SetBackgroundColor 49 24 70 235
+
+Show # Fruchtkeim: Reich, wird zu Waehrung
+	BaseType == "Lavish Wombgift"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 40 215 225 255
+	SetBackgroundColor 36 194 203 255
+	PlayAlertSound 2 260
+	PlayEffect Cyan
+	MinimapIcon 0 Cyan Raindrop
+
+Show # Fruchtkeim: Offenbarend, wird zu einem Bruchstein
+	BaseType == "Revelatory Wombgift"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 40 215 225 255
+	SetBackgroundColor 21 112 117 235
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Raindrop
+
+Show # Fruchtkeim: Ring, Amulett oder Guertel mit Spitzenstufen
+	ItemLevel >= 82
+	BaseType == "Banded Wombgift" "Ornate Wombgift" "Signet Wombgift"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 40 215 225 255
+	SetBackgroundColor 21 112 117 235
+	PlayEffect Cyan Temp
+	MinimapIcon 1 Cyan Raindrop
+
+Show # Fruchtkeim: Ring, Amulett oder Guertel
+	BaseType == "Banded Wombgift" "Ornate Wombgift" "Signet Wombgift"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 40 215 225 200
+	SetBackgroundColor 11 60 63 235
+	MinimapIcon 2 Cyan Raindrop
+
+Show # Einzigartig, kann viel wert sein
+	Rarity Unique
+	BaseType == "Aberrant Sledge" "Abyss Tablet" "Anemic Flask" "Chain Tiara" "Commander Sword" "Covetous Blade" "Crucible Tower Shield" "Cursed Blade" "Diamond" "Emerald" "Featherweight Boots" "Gargantuan Mana Flask" "Golden Charm" "Grand Regalia" "Heavy Belt" "Incense Relic" "Irradiated Tablet" "Lamellar Mail" "Lavish Crown" "Leather Vest" "Maji Platemail" "Moulded Mitts" "Ornate Gauntlets" "Prismatic Ring" "Ring" "Ruby" "Runic Fork" "Sacred Focus" "Sapphire" "Shrine Sceptre" "Silk Robe" "Silver Charm" "Stellar Amulet" "Stone Charm" "Tethering Bands" "Time-Lost Diamond" "Timeless Jewel" "Tribal Mask" "Unset Ring" "Utility Belt" "Vampiric Longsword" "Vase Relic" "Wide Belt" "Winged Dagger"
+	SetFontSize 45
+	SetTextColor 225 0 0 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 255 255 255 255
+	PlayAlertSound 6 300
+	PlayEffect Red
+	MinimapIcon 0 Red Star
+
+Show # Einzigartig, kann ab 10 Erhabene bringen
+	Rarity Unique
+	BaseType == "Aberrant Sledge" "Abyss Tablet" "Aeonic Quarterstaff" "Amber Amulet" "Amethyst Charm" "Amethyst Ring" "Ancient Leggings" "Anemic Flask" "Array Buckler" "Ashbark Talisman" "Barbed Spear" "Blacksteel Tower Shield" "Bloodletting Dagger" "Bloodstone Amulet" "Brimmed Helm" "Broadhead Quiver" "Chain Tiara" "Chronal Sceptre" "Commander Sword" "Composite Bow" "Condemned Talisman" "Conqueror Plate" "Conscripted Instrument" "Covetous Blade" "Crucible Tower Shield" "Cursed Blade" "Death Mask" "Decorated Helm" "Deified Crest Shield" "Diamond" "Embroidered Gloves" "Emerald" "Engraved Bracers" "Featherweight Boots" "Felt Cap" "Fierce Greathelm" "Fine Bracers" "Furtive Wraps" "Gargantuan Mana Flask" "Garment" "Giant Maul" "Glacial Fortress" "Glass Shank" "Gold Amulet" "Gold Ring" "Golden Charm" "Goliath Greathelm" "Grand Manchettes" "Grand Regalia" "Grand Spear" "Heavy Belt" "Heavy Crown" "Incense Relic" "Intricate Crest Shield" "Irradiated Tablet" "Jade Amulet" "Knight Armour" "Lamellar Mail" "Lavish Crown" "Leather Vest" "Mail Belt" "Maji Platemail" "Morning Star" "Moulded Mitts" "Ornate Belt" "Ornate Gauntlets" "Ornate Ringmail" "Overseer Tablet" "Perching Staff" "Permafrost Staff" "Plate Belt" "Plumed Cap" "Primed Quiver" "Prismatic Ring" "Pyrophyte Staff" "Ring" "Ritual Tablet" "Riveted Mitts" "Ruby" "Runic Fork" "Sacral Quiver" "Sacred Focus" "Sanctuary Sword" "Sapphire" "Sapphire Ring" "Searing Wand" "Shrine Sceptre" "Silk Robe" "Silver Charm" "Solar Amulet" "Sombre Gloves" "Spiral Wraps" "Spired Greathelm" "Stellar Amulet" "Stoic Sceptre" "Stone Charm" "Studded Boots" "Tethering Bands" "Thawing Charm" "Time-Lost Diamond" "Timeless Jewel" "Torment Club" "Totemic Greatclub" "Transcendent Mana Flask" "Trarthan Cannon" "Tribal Bow" "Tribal Mask" "Trimmed Greaves" "Twilight Longsword" "Twisted Wand" "Two-Stone Ring" "Ultimate Life Flask" "Ultimate Mana Flask" "Unset Ring" "Utility Belt" "Vampiric Longsword" "Vase Relic" "Vermeil Circlet" "Viper Cap" "Wide Belt" "Winged Dagger"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 205 105 45 255
+	SetBackgroundColor 185 95 41 255
+	PlayAlertSound 3 300
+	PlayEffect Brown
+	MinimapIcon 0 Brown Star
+
+Show # Einzigartig
+	Rarity Unique
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 205 105 45 255
+	SetBackgroundColor 107 55 23 235
+	PlayEffect Brown Temp
+	MinimapIcon 1 Brown Star
+
+Show # Sonderbasis, sehr selten
+	Rarity Normal Magic Rare
+	BaseType == "Aberrant Sledge" "Abyssal Signet" "Ancient Gauntlets" "Ancient Leggings" "Ancient Mail" "Ancient Visor" "Anemic Flask" "Diamond" "Glacial Fortress" "Heartwood Shortbow" "Loaded Belt" "Ornate Ringmail" "Pearlescent Amulet" "Perching Staff" "Primal Markings" "Primordial Blade" "Reflecting Staff" "Runic Fork" "Sacrificial Regalia" "Scarlet Pendant" "Tenebrous Crown" "Twisted Wand" "Two-Stone Ring" "Venerable Defender" "Veridical Chain" "Warding Quarterstaff" "Dusk Amulet" "Dusk Ring" "Gloam Amulet" "Gloam Ring" "Penumbra Amulet" "Penumbra Ring" "Tenebrous Amulet" "Tenebrous Ring" "Absent Amulet" "Grasping Mail" "Refined Breach Ring"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 200 40 255
+	SetBackgroundColor 230 180 36 255
+	PlayAlertSound 1 280
+	PlayEffect Yellow
+	MinimapIcon 0 Yellow Diamond
+
+Show # Sonderbasis, selten
+	Rarity Normal Magic Rare
+	BaseType == "Biostatic Ring" "Corona Amulet" "Distorted Amulet" "Enriched Bloodstone Amulet" "Enriched Crimson Amulet" "Forking Belt" "Grasping Ring" "Invoking Belt" "Kinetic Ring" "Lament Amulet" "Mnemonic Ring" "Oneiric Ring" "Portent Amulet" "Sinew Belt" "Stalking Belt" "Twisted Amulet" "Vitalic Ring"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 200 40 255
+	SetBackgroundColor 133 104 21 235
+	PlayEffect Yellow Temp
+	MinimapIcon 1 Yellow Diamond
+
+Show # Riss-Ring mit Spitzenstufen
+	Rarity Normal Magic
+	ItemLevel >= 82
+	BaseType == "Breach Ring"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 200 40 255
+	SetBackgroundColor 133 104 21 235
+	PlayEffect Yellow Temp
+	MinimapIcon 1 Yellow Diamond
+
+Show # Riss-Ring
+	Rarity Normal Magic
+	BaseType == "Breach Ring"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 55 140 255 200
+	SetBackgroundColor 15 39 71 235
+	MinimapIcon 2 Blue Square
+
+Show # Zeitverlorenes Juwel
+	Rarity Normal Magic Rare
+	Class == "Jewels"
+	BaseType "Time-Lost"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 200 40 255
+	SetBackgroundColor 230 180 36 255
+	PlayAlertSound 1 280
+	PlayEffect Yellow
+	MinimapIcon 0 Yellow Diamond
+
+Show # Juwel, verdorben mit Sonderwert
+	Rarity Normal Magic Rare
+	Class == "Jewels"
+	Corrupted True
+	AnyEnchantment True
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 200 40 255
+	SetBackgroundColor 133 104 21 235
+	PlayEffect Yellow Temp
+	MinimapIcon 1 Yellow Diamond
+
+Show # Prosperos Muenze
+	Class == "Coin"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 200 40 255
+	SetBackgroundColor 230 180 36 255
+	PlayAlertSound 1 280
+	PlayEffect Yellow
+	MinimapIcon 0 Yellow Diamond
+
+Show # Angelrute
+	Class == "Fishing Rods"
+	SetFontSize 45
+	SetTextColor 225 0 0 255
+	SetBorderColor 235 45 35 255
+	SetBackgroundColor 255 255 255 255
+	PlayAlertSound 6 300
+	PlayEffect Red
+	MinimapIcon 0 Red Star
+
+Show # Quest-Gegenstand
+	Class == "Instance Local Items" "Quest Items"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 70 230 105 255
+	SetBackgroundColor 36 120 55 235
+	PlayEffect Green Temp
+	MinimapIcon 1 Green Star
+
+Show # Truhenschluessel in der Pruefung der Sekhemas
+	BaseType == "Bronze Key" "Gold Key" "Silver Key"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 70 230 105 255
+	SetBackgroundColor 36 120 55 235
+	PlayEffect Green Temp
+	MinimapIcon 1 Green Star
+
+Show # Identifiziert mit gesuchtem Spitzenwert
+	Mirrored False
+	Corrupted False
+	Identified True
+	Rarity Magic Rare
+	Class == "Boots"
+	HasExplicitMod >=1 "Hellion's"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 200 40 255
+	SetBackgroundColor 230 180 36 255
+	PlayAlertSound 1 280
+	PlayEffect Yellow
+	MinimapIcon 0 Yellow Diamond
+
+Show # Identifiziert mit gesuchtem Spitzenwert
+	Mirrored False
+	Corrupted False
+	Identified True
+	Rarity Magic Rare
+	Class == "Amulets"
+	HasExplicitMod >=1 "Countess'" "of the Sharpshooter"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 200 40 255
+	SetBackgroundColor 230 180 36 255
+	PlayAlertSound 1 280
+	PlayEffect Yellow
+	MinimapIcon 0 Yellow Diamond
+
+Show # Identifiziert mit gesuchtem Spitzenwert
+	Mirrored False
+	Corrupted False
+	Identified True
+	Rarity Magic Rare
+	Class == "Staves" "Wands"
+	HasExplicitMod >=1 "Runic" "of the Wizard" "of Inferno" "of Frostbite" "of Thunder" "of Armageddon" "of Grief"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 200 40 255
+	SetBackgroundColor 230 180 36 255
+	PlayAlertSound 1 280
+	PlayEffect Yellow
+	MinimapIcon 0 Yellow Diamond
+
+Show # Identifiziert mit gesuchtem Spitzenwert
+	Mirrored False
+	Corrupted False
+	Identified True
+	Rarity Magic Rare
+	Class == "Sceptres"
+	HasExplicitMod >=1 "King's" "of the Slavedriver" "Empowering"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 200 40 255
+	SetBackgroundColor 230 180 36 255
+	PlayAlertSound 1 280
+	PlayEffect Yellow
+	MinimapIcon 0 Yellow Diamond
+
+Show # Identifiziert mit gesuchtem Spitzenwert
+	Mirrored False
+	Corrupted False
+	Identified True
+	Rarity Magic Rare
+	Class == "Bows" "Crossbows"
+	HasExplicitMod >=1 "of Many" "Merciless" "of the Sniper"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 200 40 255
+	SetBackgroundColor 230 180 36 255
+	PlayAlertSound 1 280
+	PlayEffect Yellow
+	MinimapIcon 0 Yellow Diamond
+
+Show # Identifiziert mit gesuchtem Spitzenwert
+	Mirrored False
+	Corrupted False
+	Identified True
+	Rarity Magic Rare
+	Class == "Spears"
+	HasExplicitMod >=1 "Merciless" "Flaring" "Amazon's" "of the Sniper"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 200 40 255
+	SetBackgroundColor 230 180 36 255
+	PlayAlertSound 1 280
+	PlayEffect Yellow
+	MinimapIcon 0 Yellow Diamond
+
+Show # Identifiziert mit gesuchtem Spitzenwert
+	Mirrored False
+	Corrupted False
+	Identified True
+	Rarity Magic Rare
+	Class == "Quarterstaves" "Talismans" "Two Hand Maces" "Two Hand Swords"
+	HasExplicitMod >=1 "Merciless" "of War"
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 255 200 40 255
+	SetBackgroundColor 230 180 36 255
+	PlayAlertSound 1 280
+	PlayEffect Yellow
+	MinimapIcon 0 Yellow Diamond
+
+Show # Aussergewoehnlich, gefragte Basis: 3 Fassungen
+	Corrupted False
+	Mirrored False
+	Sockets >= 3
+	Class == "Body Armours" "Bows" "Crossbows" "Quarterstaves" "Staves" "Talismans" "Traps" "Two Hand Maces" "Two Hand Swords"
+	Rarity Normal Magic
+	BaseType == "Abyssal Cuirass" "Adherent Cuffs" "Akoyan Spear" "Alpha Talisman" "Amphora Trap" "Ancestral Tiara" "Assassin Garb" "Balanced Longsword" "Blacksteel Crest Shield" "Blacksteel Gauntlets" "Blacksteel Sabatons" "Chiming Staff" "Chronal Sceptre" "Cinquedea" "Conjurer Mantle" "Corsair Coat" "Cryptic Crown" "Cryptic Leggings" "Daggerfoot Shoes" "Dark Blade" "Dastard Armour" "Death Mail" "Desert Buckler" "Desolate Crossbow" "Drakeskin Boots" "Dreaming Quarterstaff" "Dueling Wand" "Extravagant Crossbow" "Falconer's Jacket" "Flanged Mace" "Flying Spear" "Freebooter Cap" "Galvanic Wand" "Giant Maul" "Gladiatorial Helm" "Golden Targe" "Greatsword" "Grinning Mask" "Holy Longsword" "Honed Dagger" "Imperial Greathelm" "Jade Talisman" "Kalguuran Shortsword" "Maji Talisman" "Marauding Mace" "Massive Greathammer" "Massive Mitts" "Masterwork Trap" "Mechanised Trap" "Messer" "Molten Shortsword" "Obliterator Bow" "Omen Sceptre" "Plate Piercer" "Polished Bracers" "Primed Quiver" "Rattling Sceptre" "Razor Quarterstaff" "Roaring Staff" "Sanctified Staff" "Secured Wraps" "Sekhema Sandals" "Siege Crossbow" "Sinister Quarterstaff" "Sirenscale Gloves" "Skullcrusher Quarterstaff" "Slipstrike Vest" "Storm Dagger" "Tasalian Focus" "Tasalian Greaves" "Tawhoan Tower Shield" "Tyrant Blade" "Vile Robe" "Visceral Quiver" "Warlord Cuirass" "Warmonger Bow" "Withered Wand" "Wolfskin Mantle"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 55 140 255 255
+	SetBackgroundColor 29 73 133 235
+	PlayEffect Blue Temp
+	MinimapIcon 1 Blue Square
+
+Show # Aussergewoehnlich: 3 Fassungen
+	Corrupted False
+	Mirrored False
+	Sockets >= 3
+	Class == "Body Armours" "Bows" "Crossbows" "Quarterstaves" "Staves" "Talismans" "Traps" "Two Hand Maces" "Two Hand Swords"
+	Rarity Normal Magic
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 55 140 255 200
+	SetBackgroundColor 15 39 71 235
+	MinimapIcon 2 Blue Square
+
+Show # Aussergewoehnlich, gefragte Basis: 2 Fassungen
+	Corrupted False
+	Mirrored False
+	Sockets >= 2
+	Class == "Helmets" "Gloves" "Boots" "One Hand Swords" "One Hand Maces" "Spears" "Daggers" "Wands" "Sceptres" "Bucklers" "Targes" "Crest Shields" "Tower Shields" "Foci"
+	Rarity Normal Magic
+	BaseType == "Abyssal Cuirass" "Adherent Cuffs" "Akoyan Spear" "Alpha Talisman" "Amphora Trap" "Ancestral Tiara" "Assassin Garb" "Balanced Longsword" "Blacksteel Crest Shield" "Blacksteel Gauntlets" "Blacksteel Sabatons" "Chiming Staff" "Chronal Sceptre" "Cinquedea" "Conjurer Mantle" "Corsair Coat" "Cryptic Crown" "Cryptic Leggings" "Daggerfoot Shoes" "Dark Blade" "Dastard Armour" "Death Mail" "Desert Buckler" "Desolate Crossbow" "Drakeskin Boots" "Dreaming Quarterstaff" "Dueling Wand" "Extravagant Crossbow" "Falconer's Jacket" "Flanged Mace" "Flying Spear" "Freebooter Cap" "Galvanic Wand" "Giant Maul" "Gladiatorial Helm" "Golden Targe" "Greatsword" "Grinning Mask" "Holy Longsword" "Honed Dagger" "Imperial Greathelm" "Jade Talisman" "Kalguuran Shortsword" "Maji Talisman" "Marauding Mace" "Massive Greathammer" "Massive Mitts" "Masterwork Trap" "Mechanised Trap" "Messer" "Molten Shortsword" "Obliterator Bow" "Omen Sceptre" "Plate Piercer" "Polished Bracers" "Primed Quiver" "Rattling Sceptre" "Razor Quarterstaff" "Roaring Staff" "Sanctified Staff" "Secured Wraps" "Sekhema Sandals" "Siege Crossbow" "Sinister Quarterstaff" "Sirenscale Gloves" "Skullcrusher Quarterstaff" "Slipstrike Vest" "Storm Dagger" "Tasalian Focus" "Tasalian Greaves" "Tawhoan Tower Shield" "Tyrant Blade" "Vile Robe" "Visceral Quiver" "Warlord Cuirass" "Warmonger Bow" "Withered Wand" "Wolfskin Mantle"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 55 140 255 255
+	SetBackgroundColor 29 73 133 235
+	PlayEffect Blue Temp
+	MinimapIcon 1 Blue Square
+
+Show # Aussergewoehnlich: 2 Fassungen
+	Corrupted False
+	Mirrored False
+	Sockets >= 2
+	Class == "Helmets" "Gloves" "Boots" "One Hand Swords" "One Hand Maces" "Spears" "Daggers" "Wands" "Sceptres" "Bucklers" "Targes" "Crest Shields" "Tower Shields" "Foci"
+	Rarity Normal Magic
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 55 140 255 200
+	SetBackgroundColor 15 39 71 235
+	MinimapIcon 2 Blue Square
+
+Show # Aussergewoehnlich, gefragte Basis: Qualitaet ueber 20
+	Corrupted False
+	Mirrored False
+	Quality >= 21
+	Rarity Normal Magic
+	BaseType == "Abyssal Cuirass" "Adherent Cuffs" "Akoyan Spear" "Alpha Talisman" "Amphora Trap" "Ancestral Tiara" "Assassin Garb" "Balanced Longsword" "Blacksteel Crest Shield" "Blacksteel Gauntlets" "Blacksteel Sabatons" "Chiming Staff" "Chronal Sceptre" "Cinquedea" "Conjurer Mantle" "Corsair Coat" "Cryptic Crown" "Cryptic Leggings" "Daggerfoot Shoes" "Dark Blade" "Dastard Armour" "Death Mail" "Desert Buckler" "Desolate Crossbow" "Drakeskin Boots" "Dreaming Quarterstaff" "Dueling Wand" "Extravagant Crossbow" "Falconer's Jacket" "Flanged Mace" "Flying Spear" "Freebooter Cap" "Galvanic Wand" "Giant Maul" "Gladiatorial Helm" "Golden Targe" "Greatsword" "Grinning Mask" "Holy Longsword" "Honed Dagger" "Imperial Greathelm" "Jade Talisman" "Kalguuran Shortsword" "Maji Talisman" "Marauding Mace" "Massive Greathammer" "Massive Mitts" "Masterwork Trap" "Mechanised Trap" "Messer" "Molten Shortsword" "Obliterator Bow" "Omen Sceptre" "Plate Piercer" "Polished Bracers" "Primed Quiver" "Rattling Sceptre" "Razor Quarterstaff" "Roaring Staff" "Sanctified Staff" "Secured Wraps" "Sekhema Sandals" "Siege Crossbow" "Sinister Quarterstaff" "Sirenscale Gloves" "Skullcrusher Quarterstaff" "Slipstrike Vest" "Storm Dagger" "Tasalian Focus" "Tasalian Greaves" "Tawhoan Tower Shield" "Tyrant Blade" "Vile Robe" "Visceral Quiver" "Warlord Cuirass" "Warmonger Bow" "Withered Wand" "Wolfskin Mantle"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 55 140 255 255
+	SetBackgroundColor 29 73 133 235
+	PlayEffect Blue Temp
+	MinimapIcon 1 Blue Square
+
+Show # Aussergewoehnlich: Qualitaet ueber 20
+	Corrupted False
+	Mirrored False
+	Quality >= 21
+	Rarity Normal Magic
+	Class == "Helmets" "Body Armours" "Gloves" "Boots" "Rings" "Amulets" "Belts" "Two Hand Swords" "Two Hand Maces" "One Hand Swords" "One Hand Maces" "Quarterstaves" "Bows" "Crossbows" "Staves" "Talismans" "Traps" "Spears" "Daggers" "Wands" "Sceptres" "Quivers" "Bucklers" "Targes" "Crest Shields" "Tower Shields" "Foci"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 55 140 255 200
+	SetBackgroundColor 15 39 71 235
+	MinimapIcon 2 Blue Square
+
+Show # FUER MICH: deine Waffenart
+	Rarity Rare
+	Class == "Two Hand Swords"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 70 230 105 255
+	SetBackgroundColor 36 120 55 235
+	PlayEffect Green Temp
+	MinimapIcon 1 Green Star
+
+Show # FUER MICH: magisch, deine Waffenart
+	Rarity Magic
+	Class == "Two Hand Swords"
+	UnidentifiedItemTier >= 3
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 70 230 105 200
+	SetBackgroundColor 20 64 29 235
+
+Show # FUER MICH: Schmuck
+	Rarity Rare
+	Class == "Rings" "Amulets" "Belts"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 70 230 105 255
+	SetBackgroundColor 36 120 55 235
+	PlayEffect Green Temp
+	MinimapIcon 1 Green Star
+
+Show # FUER MICH: passende Ruestung
+	Rarity Rare
+	Class == "Helmets" "Body Armours" "Gloves" "Boots"
+	BaseArmour > 0
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 70 230 105 255
+	SetBackgroundColor 36 120 55 235
+	PlayEffect Green Temp
+	MinimapIcon 1 Green Star
+
+Show # Juwelen
+	Class == "Jewels"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 91 44 130 235
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Hexagon
+
+Show # FUER MICH: Phiole, die deine Luecke abdeckt
+	Class == "Charms"
+	BaseType "Topaz Charm" "Thawing Charm"
+	Rarity Normal Magic
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 70 230 105 255
+	SetBackgroundColor 36 120 55 235
+	PlayEffect Green Temp
+	MinimapIcon 1 Green Star
+
+Show # Flaeschchen oder Phiole mit hoher Qualitaet
+	Class == "Life Flasks" "Mana Flasks" "Charms"
+	Quality >= 18
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 200 40 200
+	SetBackgroundColor 71 56 11 235
+
+Show # Flaeschchen und Phiolen
+	Class == "Life Flasks" "Mana Flasks" "Charms"
+	SetFontSize 34
+	SetTextColor 255 255 255 255
+	SetBorderColor 139 133 121 200
+	SetBackgroundColor 42 40 36 235
+
+Show # Wegsteine, hoechste Stufen
+	Class == "Waystones"
+	WaystoneTier >= 14
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 91 44 130 235
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Hexagon
+
+Show # Wegsteine weit unter deiner Karte (Stufe 15)
+	Class == "Waystones"
+	AreaLevel >= 79
+	WaystoneTier <= 10
+	SetFontSize 27
+	SetTextColor 165 160 150 190
+	SetBorderColor 139 133 121 0
+	SetBackgroundColor 0 0 0 120
+
+Show # Wegsteine weit unter deiner Karte (Stufe 14)
+	Class == "Waystones"
+	AreaLevel >= 78
+	WaystoneTier <= 9
+	SetFontSize 27
+	SetTextColor 165 160 150 190
+	SetBorderColor 139 133 121 0
+	SetBackgroundColor 0 0 0 120
+
+Show # Wegsteine weit unter deiner Karte (Stufe 13)
+	Class == "Waystones"
+	AreaLevel >= 77
+	WaystoneTier <= 8
+	SetFontSize 27
+	SetTextColor 165 160 150 190
+	SetBorderColor 139 133 121 0
+	SetBackgroundColor 0 0 0 120
+
+Show # Wegsteine weit unter deiner Karte (Stufe 12)
+	Class == "Waystones"
+	AreaLevel >= 76
+	WaystoneTier <= 7
+	SetFontSize 27
+	SetTextColor 165 160 150 190
+	SetBorderColor 139 133 121 0
+	SetBackgroundColor 0 0 0 120
+
+Show # Wegsteine weit unter deiner Karte (Stufe 11)
+	Class == "Waystones"
+	AreaLevel >= 75
+	WaystoneTier <= 6
+	SetFontSize 27
+	SetTextColor 165 160 150 190
+	SetBorderColor 139 133 121 0
+	SetBackgroundColor 0 0 0 120
+
+Show # Wegsteine weit unter deiner Karte (Stufe 10)
+	Class == "Waystones"
+	AreaLevel >= 74
+	WaystoneTier <= 5
+	SetFontSize 27
+	SetTextColor 165 160 150 190
+	SetBorderColor 139 133 121 0
+	SetBackgroundColor 0 0 0 120
+
+Show # Wegsteine weit unter deiner Karte (Stufe 9)
+	Class == "Waystones"
+	AreaLevel >= 73
+	WaystoneTier <= 4
+	SetFontSize 27
+	SetTextColor 165 160 150 190
+	SetBorderColor 139 133 121 0
+	SetBackgroundColor 0 0 0 120
+
+Show # Wegsteine weit unter deiner Karte (Stufe 8)
+	Class == "Waystones"
+	AreaLevel >= 72
+	WaystoneTier <= 3
+	SetFontSize 27
+	SetTextColor 165 160 150 190
+	SetBorderColor 139 133 121 0
+	SetBackgroundColor 0 0 0 120
+
+Show # Wegsteine weit unter deiner Karte (Stufe 7)
+	Class == "Waystones"
+	AreaLevel >= 71
+	WaystoneTier <= 2
+	SetFontSize 27
+	SetTextColor 165 160 150 190
+	SetBorderColor 139 133 121 0
+	SetBackgroundColor 0 0 0 120
+
+Show # Wegsteine weit unter deiner Karte (Stufe 6)
+	Class == "Waystones"
+	AreaLevel >= 70
+	WaystoneTier <= 1
+	SetFontSize 27
+	SetTextColor 165 160 150 190
+	SetBorderColor 139 133 121 0
+	SetBackgroundColor 0 0 0 120
+
+Show # Wegsteine unter deiner Karte (Stufe 15)
+	Class == "Waystones"
+	AreaLevel >= 79
+	WaystoneTier <= 13
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 200
+	SetBackgroundColor 49 24 70 235
+
+Show # Wegsteine unter deiner Karte (Stufe 14)
+	Class == "Waystones"
+	AreaLevel >= 78
+	WaystoneTier <= 12
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 200
+	SetBackgroundColor 49 24 70 235
+
+Show # Wegsteine unter deiner Karte (Stufe 13)
+	Class == "Waystones"
+	AreaLevel >= 77
+	WaystoneTier <= 11
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 200
+	SetBackgroundColor 49 24 70 235
+
+Show # Wegsteine unter deiner Karte (Stufe 12)
+	Class == "Waystones"
+	AreaLevel >= 76
+	WaystoneTier <= 10
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 200
+	SetBackgroundColor 49 24 70 235
+
+Show # Wegsteine unter deiner Karte (Stufe 11)
+	Class == "Waystones"
+	AreaLevel >= 75
+	WaystoneTier <= 9
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 200
+	SetBackgroundColor 49 24 70 235
+
+Show # Wegsteine unter deiner Karte (Stufe 10)
+	Class == "Waystones"
+	AreaLevel >= 74
+	WaystoneTier <= 8
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 200
+	SetBackgroundColor 49 24 70 235
+
+Show # Wegsteine unter deiner Karte (Stufe 9)
+	Class == "Waystones"
+	AreaLevel >= 73
+	WaystoneTier <= 7
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 200
+	SetBackgroundColor 49 24 70 235
+
+Show # Wegsteine unter deiner Karte (Stufe 8)
+	Class == "Waystones"
+	AreaLevel >= 72
+	WaystoneTier <= 6
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 200
+	SetBackgroundColor 49 24 70 235
+
+Show # Wegsteine unter deiner Karte (Stufe 7)
+	Class == "Waystones"
+	AreaLevel >= 71
+	WaystoneTier <= 5
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 200
+	SetBackgroundColor 49 24 70 235
+
+Show # Wegsteine unter deiner Karte (Stufe 6)
+	Class == "Waystones"
+	AreaLevel >= 70
+	WaystoneTier <= 4
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 200
+	SetBackgroundColor 49 24 70 235
+
+Show # Wegsteine unter deiner Karte (Stufe 5)
+	Class == "Waystones"
+	AreaLevel >= 69
+	WaystoneTier <= 3
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 200
+	SetBackgroundColor 49 24 70 235
+
+Show # Wegsteine unter deiner Karte (Stufe 4)
+	Class == "Waystones"
+	AreaLevel >= 68
+	WaystoneTier <= 2
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 200
+	SetBackgroundColor 49 24 70 235
+
+Show # Wegsteine unter deiner Karte (Stufe 3)
+	Class == "Waystones"
+	AreaLevel >= 67
+	WaystoneTier <= 1
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 200
+	SetBackgroundColor 49 24 70 235
+
+Show # Wegsteine
+	Class == "Waystones"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 91 44 130 235
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Hexagon
+
+Show # Tafeln mit den gesuchtesten Werten: Ritual, Abgrund, Riss
+	Rarity Magic Rare
+	BaseType == "Abyss Tablet" "Breach Tablet" "Ritual Tablet"
+	SetFontSize 45
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 158 77 225 255
+	PlayAlertSound 2 260
+	PlayEffect Purple
+	MinimapIcon 0 Purple Hexagon
+
+Show # Tafeln mit Werten
+	Rarity Magic Rare
+	BaseType "Tablet"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 255
+	SetBackgroundColor 91 44 130 235
+	PlayEffect Purple Temp
+	MinimapIcon 1 Purple Hexagon
+
+Show # Tafeln ohne Werte
+	BaseType "Tablet"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 175 85 250 200
+	SetBackgroundColor 49 24 70 235
+
+Show # Zerlegen lohnt: Ruestung ab 20 % Qualitaet, ca. 8.5 Erhabene
+	Quality >= 20
+	Rarity Normal Magic Rare
+	Class == "Helmets" "Body Armours" "Gloves" "Boots" "Bucklers" "Targes" "Crest Shields" "Tower Shields" "Foci"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 200
+	SetBackgroundColor 66 13 10 235
+
+Show # Zerlegen lohnt: Ruestung ab 15 % Qualitaet, ca. 6.3 Erhabene
+	Quality >= 15
+	Rarity Normal Magic Rare
+	Class == "Helmets" "Body Armours" "Gloves" "Boots" "Bucklers" "Targes" "Crest Shields" "Tower Shields" "Foci"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 200
+	SetBackgroundColor 66 13 10 235
+
+Show # Zerlegen lohnt: Ruestung ab 10 % Qualitaet, ca. 4.2 Erhabene
+	Quality >= 10
+	Rarity Normal Magic Rare
+	Class == "Helmets" "Body Armours" "Gloves" "Boots" "Bucklers" "Targes" "Crest Shields" "Tower Shields" "Foci"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 200
+	SetBackgroundColor 66 13 10 235
+
+Show # Zerlegen lohnt: Ruestung ab 5 % Qualitaet, ca. 2.1 Erhabene
+	Quality >= 5
+	Rarity Normal Magic Rare
+	Class == "Helmets" "Body Armours" "Gloves" "Boots" "Bucklers" "Targes" "Crest Shields" "Tower Shields" "Foci"
+	SetFontSize 34
+	SetTextColor 255 255 255 255
+	SetBorderColor 139 133 121 200
+	SetBackgroundColor 42 40 36 235
+
+Show # Zerlegen lohnt: Ruestung ab 2 % Qualitaet, ca. 0.8 Erhabene
+	Quality >= 2
+	Rarity Normal Magic Rare
+	Class == "Helmets" "Body Armours" "Gloves" "Boots" "Bucklers" "Targes" "Crest Shields" "Tower Shields" "Foci"
+	SetFontSize 34
+	SetTextColor 255 255 255 255
+	SetBorderColor 139 133 121 200
+	SetBackgroundColor 42 40 36 235
+
+Show # Zerlegen lohnt: Waffen ab 20 % Qualitaet, ca. 5.9 Erhabene
+	Quality >= 20
+	Rarity Normal Magic Rare
+	Class == "Two Hand Swords" "Two Hand Maces" "One Hand Swords" "One Hand Maces" "Quarterstaves" "Bows" "Crossbows" "Talismans" "Traps" "Spears" "Daggers"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 200
+	SetBackgroundColor 66 13 10 235
+
+Show # Zerlegen lohnt: Waffen ab 15 % Qualitaet, ca. 4.4 Erhabene
+	Quality >= 15
+	Rarity Normal Magic Rare
+	Class == "Two Hand Swords" "Two Hand Maces" "One Hand Swords" "One Hand Maces" "Quarterstaves" "Bows" "Crossbows" "Talismans" "Traps" "Spears" "Daggers"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 200
+	SetBackgroundColor 66 13 10 235
+
+Show # Zerlegen lohnt: Waffen ab 10 % Qualitaet, ca. 2.9 Erhabene
+	Quality >= 10
+	Rarity Normal Magic Rare
+	Class == "Two Hand Swords" "Two Hand Maces" "One Hand Swords" "One Hand Maces" "Quarterstaves" "Bows" "Crossbows" "Talismans" "Traps" "Spears" "Daggers"
+	SetFontSize 34
+	SetTextColor 255 255 255 255
+	SetBorderColor 139 133 121 200
+	SetBackgroundColor 42 40 36 235
+
+Show # Zerlegen lohnt: Waffen ab 5 % Qualitaet, ca. 1.5 Erhabene
+	Quality >= 5
+	Rarity Normal Magic Rare
+	Class == "Two Hand Swords" "Two Hand Maces" "One Hand Swords" "One Hand Maces" "Quarterstaves" "Bows" "Crossbows" "Talismans" "Traps" "Spears" "Daggers"
+	SetFontSize 34
+	SetTextColor 255 255 255 255
+	SetBorderColor 139 133 121 200
+	SetBackgroundColor 42 40 36 235
+
+Show # Zerlegen lohnt: Waffen ab 2 % Qualitaet, ca. 0.6 Erhabene
+	Quality >= 2
+	Rarity Normal Magic Rare
+	Class == "Two Hand Swords" "Two Hand Maces" "One Hand Swords" "One Hand Maces" "Quarterstaves" "Bows" "Crossbows" "Talismans" "Traps" "Spears" "Daggers"
+	SetFontSize 34
+	SetTextColor 255 255 255 255
+	SetBorderColor 139 133 121 200
+	SetBackgroundColor 42 40 36 235
+
+Show # Zerlegen lohnt: Zauberwaffen ab 20 % Qualitaet, ca. 8.2 Erhabene
+	Quality >= 20
+	Rarity Normal Magic Rare
+	Class == "Wands" "Staves" "Sceptres"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 200
+	SetBackgroundColor 66 13 10 235
+
+Show # Zerlegen lohnt: Zauberwaffen ab 15 % Qualitaet, ca. 6.2 Erhabene
+	Quality >= 15
+	Rarity Normal Magic Rare
+	Class == "Wands" "Staves" "Sceptres"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 200
+	SetBackgroundColor 66 13 10 235
+
+Show # Zerlegen lohnt: Zauberwaffen ab 10 % Qualitaet, ca. 4.1 Erhabene
+	Quality >= 10
+	Rarity Normal Magic Rare
+	Class == "Wands" "Staves" "Sceptres"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 235 45 35 200
+	SetBackgroundColor 66 13 10 235
+
+Show # Zerlegen lohnt: Zauberwaffen ab 5 % Qualitaet, ca. 2.1 Erhabene
+	Quality >= 5
+	Rarity Normal Magic Rare
+	Class == "Wands" "Staves" "Sceptres"
+	SetFontSize 34
+	SetTextColor 255 255 255 255
+	SetBorderColor 139 133 121 200
+	SetBackgroundColor 42 40 36 235
+
+Show # Zerlegen lohnt: Zauberwaffen ab 2 % Qualitaet, ca. 0.8 Erhabene
+	Quality >= 2
+	Rarity Normal Magic Rare
+	Class == "Wands" "Staves" "Sceptres"
+	SetFontSize 34
+	SetTextColor 255 255 255 255
+	SetBorderColor 139 133 121 200
+	SetBackgroundColor 42 40 36 235
+
+Show # Zerlegen lohnt: Ruestung mit 2 Fassungen und 1 % Qualitaet
+	Sockets >= 2
+	Quality >= 1
+	Rarity Normal Magic Rare
+	Class == "Helmets" "Body Armours" "Gloves" "Boots" "Bucklers" "Targes" "Crest Shields" "Tower Shields" "Foci"
+	SetFontSize 34
+	SetTextColor 255 255 255 255
+	SetBorderColor 139 133 121 200
+	SetBackgroundColor 42 40 36 235
+
+Show # Zerlegen lohnt: Ruestung mit 1 Fassung und 1 % Qualitaet
+	Sockets >= 1
+	Quality >= 1
+	Rarity Normal Magic Rare
+	Class == "Helmets" "Body Armours" "Gloves" "Boots" "Bucklers" "Targes" "Crest Shields" "Tower Shields" "Foci"
+	SetFontSize 34
+	SetTextColor 255 255 255 255
+	SetBorderColor 139 133 121 200
+	SetBackgroundColor 42 40 36 235
+
+Show # Zerlegen lohnt: Zauberwaffen mit 2 Fassungen und 1 % Qualitaet
+	Sockets >= 2
+	Quality >= 1
+	Rarity Normal Magic Rare
+	Class == "Wands" "Staves" "Sceptres"
+	SetFontSize 34
+	SetTextColor 255 255 255 255
+	SetBorderColor 139 133 121 200
+	SetBackgroundColor 42 40 36 235
+
+Show # Zerlegen lohnt: ab 6 Fassungen, ca. 0.52 Erhabene
+	Sockets >= 6
+	Rarity Normal Magic Rare
+	Class == "Helmets" "Body Armours" "Gloves" "Boots" "Bucklers" "Targes" "Crest Shields" "Tower Shields" "Foci" "Two Hand Swords" "Two Hand Maces" "One Hand Swords" "One Hand Maces" "Quarterstaves" "Bows" "Crossbows" "Talismans" "Traps" "Spears" "Daggers" "Wands" "Staves" "Sceptres"
+	SetFontSize 34
+	SetTextColor 255 255 255 255
+	SetBorderColor 139 133 121 200
+	SetBackgroundColor 42 40 36 235
+
+Show # Andere seltene Teile: Gold, Splitter oder Verkauf
+	Rarity Rare
+	Class == "Helmets" "Body Armours" "Gloves" "Boots" "Rings" "Amulets" "Belts" "Two Hand Swords" "Two Hand Maces" "One Hand Swords" "One Hand Maces" "Quarterstaves" "Bows" "Crossbows" "Staves" "Talismans" "Traps" "Spears" "Daggers" "Wands" "Sceptres" "Quivers" "Bucklers" "Targes" "Crest Shields" "Tower Shields" "Foci"
+	SetFontSize 34
+	SetTextColor 255 255 255 255
+	SetBorderColor 139 133 121 200
+	SetBackgroundColor 42 40 36 235
+
+Show # Am Anfang noch alles zeigen
+	AreaLevel <= 15
+	Rarity Normal Magic
+	Class == "Helmets" "Body Armours" "Gloves" "Boots" "Rings" "Amulets" "Belts" "Two Hand Swords" "Two Hand Maces" "One Hand Swords" "One Hand Maces" "Quarterstaves" "Bows" "Crossbows" "Staves" "Talismans" "Traps" "Spears" "Daggers" "Wands" "Sceptres" "Quivers" "Bucklers" "Targes" "Crest Shields" "Tower Shields" "Foci"
+	SetFontSize 34
+	SetTextColor 255 255 255 255
+	SetBorderColor 139 133 121 200
+	SetBackgroundColor 42 40 36 235
+
+Show # Nur fuer Gold
+	Rarity Normal Magic
+	Class == "Helmets" "Body Armours" "Gloves" "Boots" "Rings" "Amulets" "Belts" "Two Hand Swords" "Two Hand Maces" "One Hand Swords" "One Hand Maces" "Quarterstaves" "Bows" "Crossbows" "Staves" "Talismans" "Traps" "Spears" "Daggers" "Wands" "Sceptres" "Quivers" "Bucklers" "Targes" "Crest Shields" "Tower Shields" "Foci"
+	SetFontSize 27
+	SetTextColor 165 160 150 190
+	SetBorderColor 139 133 121 0
+	SetBackgroundColor 0 0 0 120
+
+Show # Gemme, zweifach verdorben
+	Class == "Skill Gems" "Support Gems"
+	TwiceCorrupted True
+	SetFontSize 45
+	SetTextColor 0 0 0 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 203 212 230 255
+	PlayAlertSound 2 280
+	PlayEffect White
+	MinimapIcon 0 White Cross
+
+Show # Fertige Gemme
+	Class == "Skill Gems" "Support Gems"
+	SetFontSize 41
+	SetTextColor 255 255 255 255
+	SetBorderColor 225 235 255 255
+	SetBackgroundColor 52 78 140 235
+	PlayEffect White Temp
+	MinimapIcon 1 White Cross
+
+Show # Ohne Kurs, Preis pruefen
+	Class == "Incubators" "Stackable Currency" "Augment" "Map Fragments"
+	SetFontSize 36
+	SetTextColor 255 255 255 255
+	SetBorderColor 255 200 40 200
+	SetBackgroundColor 71 56 11 235
+
+Show # Alles, was hier nicht vorkommt, bleibt immer sichtbar
+	SetFontSize 38
