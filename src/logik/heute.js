@@ -3,7 +3,7 @@ const {SLOTS,SLOTNAME}=require('./werte');
 const TAG=864e5,liste=(l,n=3)=>l.length>n?l.slice(0,n).join(', ')+` und ${l.length-n} weitere`:l.join(', ');
 const slots=c=>SLOTS.filter(k=>k!=='nebenhand'||!c.ausruestung?.waffe?.zweihand);
 // Rundgang: alle Plaetze mit Stand. neu heisst: sieht im Spiel anders aus als beim letzten Speichern
-const rundgang=c=>slots(c).map(k=>({k,n:SLOTNAME[k],da:!!c.ausruestung?.[k],name:c.ausruestung?.[k]?.name||null,neu:!!(c.bilder?.[k]?.neu&&c.ausruestung?.[k]),zeit:c.slotZeit?.[k]||null}));
+const rundgang=c=>slots(c).map(k=>({k,n:SLOTNAME[k],da:!!c.ausruestung?.[k],name:c.ausruestung?.[k]?.name||null,neu:!!(c.bilder?.[k]?.neu&&c.ausruestung?.[k]),unklar:!!(c.bilder?.[k]?.k&&!c.bilder[k].neu&&c.ausruestung?.[k]),zeit:c.slotZeit?.[k]||null}));
 // o: {c, jetzt, faecher, verkaufen:{summe,n}, runen:[{name,wirkung,hast}], bessere:[{name,slot}], filter, preisAlt, kampagne, f3, f4, protokoll}
 function hinweise(o){const {c}=o,h=[],z=(k,art,t,x,ziel,knopf,wichtig=1)=>h.push({k,art,t,z:x,ziel,knopf,w:wichtig});const r=rundgang(c),fehlt=r.filter(x=>!x.da),neu=r.filter(x=>x.neu);
  if(fehlt.length)z('slots','schild',fehlt.length===r.length?'Deine Ausrüstung ist noch nicht gespeichert':`${fehlt.length} ${fehlt.length===1?'Teil ist':'Teile sind'} noch nicht gespeichert`,`Es fehlt: ${liste(fehlt.map(x=>x.n))}. Ohne sie stimmen „Anziehen“ und „Liegen lassen“ nicht.`,'rund','Rundgang starten',9);

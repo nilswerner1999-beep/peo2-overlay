@@ -20,8 +20,8 @@ const GetWindowRect=u.func('bool __stdcall GetWindowRect(intptr_t h, void* r)');
 exports.rechteck=h=>{const b=Buffer.alloc(16);if(!h||!GetWindowRect(h,b))return null;const[x,y,r,d]=[0,4,8,12].map(i=>b.readInt32LE(i));return r-x>300&&d-y>200&&x>-30000?{x,y,width:r-x,height:d-y}:null};
 exports.ablageNr=()=>Seq();
 exports.tasten=vks=>{const n=vks.length*2,b=Buffer.alloc(40*n);[...vks.map(v=>[v,0]),...[...vks].reverse().map(v=>[v,2])].forEach(([v,f],i)=>{const o=i*40;b.writeUInt32LE(1,o);b.writeUInt16LE(v,o+8);b.writeUInt16LE(SC[v]||0,o+10);b.writeUInt32LE(f,o+12)});return SendInput(n,b,40)===n};
-const SetCursorPos=u.func('bool __stdcall SetCursorPos(int x, int y)');
-exports.maus=(x,y)=>SetCursorPos(x,y); // nur fuer den Selbsttest
+// Die Maus bewegt das Overlay nie. Nur der Selbsttest auf GitHub darf das
+if(process.argv.includes('--selbsttest')){const SetCursorPos=u.func('bool __stdcall SetCursorPos(int x, int y)');exports.maus=(x,y)=>SetCursorPos(x,y)}
 exports.kopiere=()=>exports.tasten([0x11,0x12,0x43]);
 // Ganz am Ende hart beenden: Der Abbau von Electron bleibt unter Windows gelegentlich haengen. Betrifft nur unseren eigenen Prozess
 const k32=koffi.load('kernel32.dll');const Selbst=k32.func('intptr_t __stdcall GetCurrentProcess()'),Ende=k32.func('bool __stdcall TerminateProcess(intptr_t h, uint32_t code)');

@@ -29,32 +29,36 @@ a=[];KL={'Body Armour','Helmet','Gloves','Boots','Ring','Amulet','Belt'}
 for n,b in P['basen'].items():
     if n not in en:a.append((n,'gibt es nicht'));continue
     ts=[set(t for t in x['tags'] if not t.endswith('_basetype')) for x in en[n]]
-    if not any(set(b['g'])==t for t in ts):a.append((n,sorted(set(b['g'])^ts[0])))
+    ring={'ring'} if any('ItemCanAlsoRollRingMods' in x['implicits'] for x in en[n]) else set()
+    if not any(set(b['g'])==(t-{'not_for_sale'})|ring for t in ts):a.append((n,sorted(set(b['g'])^ts[0])))
 zeig('Basen: Merkmale fuer Modifikatoren',a)
 de={k:x['name'] for k,x in BD.items()};EN2DE=collections.defaultdict(set)
 for k,x in B.items():EN2DE[x['name']].add(de.get(k))
 zeig('Basen: deutsche Namen',[(d,e,sorted(map(str,EN2DE[e]))) for d,e in T['basen'].items() if e in EN2DE and d not in EN2DE[e]and d!=e],20)
-zeig('Basen, die uns fehlen',sorted({x['name'] for x in R if re.search('Weapons|Armours|Rings|Amulets|Belts|Flasks|Jewels|Quivers',next(k for k in [x['inherits_from']])) and x['name'] not in T['basen'].values() and not x['name'].startswith('[')}),30)
-# 3 Anforderungen
-bed=L('bedarf');a=[];real=collections.defaultdict(dict)
+zeig('Basen, die uns fehlen',sorted({x['name'] for x in R if re.search('Weapons|Armours|Rings|Amulets|Belts|Flasks|Jewels|Quivers',next(k for k in [x['inherits_from']])) and x['name'] not in T['basen'].values() and x['name'] not in {y[1] for l in T['basenDoppel'].values() for y in l} and not x['name'].startswith('[') and 'not_for_sale' not in x['tags'] and not re.search('Claw|Blade$|Fists|Golden ',x['name'])}),30)
+# 3 Anforderungen: hoechster Wert je Attribut unter allen Basen dieser Art und Stufe
+bed=L('bedarf');a=[];real=collections.defaultdict(lambda:[0,0,0])
 for k,x in B.items():
     r=x.get('requirements')
-    if x['release_state']!='released' or not r:continue
-    v=(r['strength'],r['dexterity'],r['intelligence']);real[r['level']].setdefault(x['item_class'],set()).add(v)
+    if x['release_state']=='released' and r:
+        for c in (x['item_class'],):
+            z=real[(c,r['level'])];[z.__setitem__(i,max(z[i],r[n])) for i,n in enumerate(('strength','dexterity','intelligence'))]
 KN={'Quarterstaff':'Warstaff','Trap':'TrapTool','Tower Shield':'TowerShield','Crest Shield':'CrestShield'}
 for k,l in bed.items():
     c=KN.get(k.split('|')[0],k.split('|')[0])
-    for s,*v in l:
-        if tuple(v) not in real.get(s,{}).get(c,set()):a.append((k,s,v,sorted(real.get(s,{}).get(c,set()))[:5]))
+    for s0,*v in l:
+        if s0 and any(w>m for w,m in zip(v,real[(c,s0)])):a.append((k,s0,v,real[(c,s0)]))
 zeig('Anforderungen je Stufe',a)
 # 4 Gemmen
 GN=L('gemmen');gd={};
 for k,x in G.items():
     bi=x.get('base_item')or{};n=((GD.get(k)or{}).get('base_item')or{}).get('display_name')
-    if n and bi.get('release_state')=='released':gd.setdefault(n,(bi['display_name'],x))
+    if n and bi.get('release_state')=='released' and bi['display_name']!='Coming Soon' and not n.startswith('['):
+        alt=gd.get(n)
+        if not alt or T['gemmen'].get(n)==bi['display_name'] and (alt[0]!=bi['display_name'] or x['crafting_level']>alt[1]['crafting_level']):gd[n]=(bi['display_name'],x)
 zeig('Gemmen: deutsche Namen',[(d,e) for d,e in T['gemmen'].items() if d!=e and d not in gd and not any(v[0]==e for v in gd.values())],20)
 zeig('Gemmen: falsche Zuordnung',[(d,e,gd[d][0]) for d,e in T['gemmen'].items() if d in gd and gd[d][0]!=e])
-zeig('Gemmen im Spiel, die uns fehlen',[(d,v[0],v[1]['gem_type']) for d,v in gd.items() if d not in T['gemmen'] and v[0] not in T['gemmen'].values()],40)
+zeig('Schneidbare Gemmen, die uns fehlen',[(d,v[0],v[1]['gem_type']) for d,v in gd.items() if v[1]['crafting_level']>0 and d not in T['gemmen'] and v[0] not in T['gemmen'].values()],40)
 a=[]
 for d,o in GN.items():
     if d not in gd or not o.get('u'):continue
@@ -65,11 +69,11 @@ zeig('Gemmen: Stufe der Rohgemme und Attribut',a,20)
 t=J(sorted(glob.glob(POB+'TreeData/[0-9]*/tree.json'))[-1])['nodes'];K={**L('baum')['ersatz'],**L('baum')['knoten']};a=[];b=[]
 for i,n in t.items():
     if i not in K:
-        if n.get('name') and n.get('stats'):b.append((i,n['name'],n.get('ascendancyName')))
+        if n.get('name') and n.get('stats') and not n.get('ascendancyName'):b.append((i,n['name'],n.get('ascendancyName')))
         continue
-    z=[norm(x) for s in n.get('stats',[]) for x in s.split('\n')];h=[norm(x) for s in K[i].get('s',[]) for x in s.split('\n')]
+    wort=lambda x:re.sub(r'^-(\d+)% increased',r'\1% reduced',re.sub(r'^[•n](?=[\sS])','',norm(x)).strip()).replace(' of skills','');z=[wort(x) for s in n.get('stats',[]) for x in s.split('\n')];h=[wort(x) for s in K[i].get('s',[]) for x in s.split('\n')]
     if sorted(z)!=sorted(h) or cl(n['name'])!=cl(K[i]['n']):a.append((i,n['name'],K[i]['n'],n.get('stats'),K[i].get('s')))
-zeig('Passivbaum: Name und Werte',a);zeig('Passivbaum: Knoten nicht bei uns',b);zeig('Passivbaum: bei uns zu viel',[(i,K[i]['n']) for i in K if i not in t])
+zeig('Passivbaum: Name und Werte',a);zeig('Passivbaum: Knoten nicht bei uns',b);zeig('Passivbaum: bei uns zu viel',[(i,K[i]['n']) for i in L('baum')['knoten'] if i not in t])
 # 6 Einzigartige
 ud={k:x['name'] for k,x in UD.items()};E=collections.defaultdict(set)
 for k,x in U.items():E[x['name']].add(ud.get(k))

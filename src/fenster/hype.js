@@ -1,8 +1,8 @@
 // Die Show: eine Sorte Meldung fuer alles. Klicks gehen durch, das Fenster ist nur da, solange etwas zu sehen ist
 const $=s=>document.querySelector(s),M=$('#m'),B=document.body,cv=$('#c'),y=cv.getContext('2d'),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),ue=t=>window.Ue?window.Ue(t):t;
-let tl=[],wl=[],st=null,bz=[],rs=[],rf=0,lz=0,an=null,kAn=false,kZeit=null,wenigAn=false,herzT=null,rahmenT=null,art={ruhig:false,sanft:false,laut:0,sparen:true},zaeh=[],spar=false;const schlange=[];
+let tl=[],wl=[],st=null,bz=[],rs=[],rf=0,lz=0,an=null,rahmenT=null,art={ruhig:false,sanft:false,laut:0,sparen:true},zaeh=[],spar=false;const schlange=[];
 const gr=()=>{cv.width=innerWidth;cv.height=innerHeight};addEventListener('resize',gr);gr();
-const fertig=()=>{if(!an&&!schlange.length&&!rf&&!kAn&&!wenigAn&&!rahmenT)api.ruf('hypeWeg')};
+const fertig=()=>{if(!an&&!schlange.length&&!rf&&!rahmenT)api.ruf('hypeWeg')};
 // ---- Effekte auf der Leinwand
 function lauf(t){const roh=t-lz,d=Math.min(40,roh);lz=t;y.clearRect(0,0,cv.width,cv.height);
  // Kommt das Bild nicht hinterher, gibt es ab jetzt weniger Effekte
@@ -40,11 +40,6 @@ function zeig(h){an=h;const c=h.c,b=h.balken,mx=b?Math.max(...b.zeilen.map(z=>z[
 function raus(){endeT=null;M.classList.add('weg');$('#hg').classList.remove('an');setTimeout(()=>{M.className='pu';M.innerHTML='';an=null;const n=schlange.shift();n?zeig(n):fertig()},370)}
 // Wartet schon etwas, haengt sich Kleines als Zeile an das Naechste, statt eine lange Schlange zu bilden
 api.auf('zeig',h=>{if(!an)return zeig(h);const z=schlange.at(-1);if(z&&h.c.g==='klein'&&z.c.g==='klein'){z.dazu=[...(z.dazu||[]),h].slice(0,3);return}schlange.push(h);if(schlange.length>5)schlange.shift();draengeln()});
-api.auf('stand',s=>{const k=$('#k');if(!s){clearTimeout(kZeit);kZeit=setTimeout(()=>{k.classList.remove('da');setTimeout(()=>{kAn=false;fertig()},340)},900);return}
- clearTimeout(kZeit);kAn=true;if(!B.className)B.className='th-'+(s.thema||'gold');k.className=`${s.ton} da ${s.links?'li':''}`;k.style.setProperty('--p',Math.min(100,s.p));$('#sz').textContent=s.n||`${s.p} %`;$('#sl').textContent=s.n?`Schaden, ${s.p} % vom Boss`:'vom Boss am Stück';$('#sc2').textContent=s.combo>=5?`×${s.combo} Treffer`:''});
-// Wenig Leben: rote Raender und Herzschlag, bis es wieder besser ist
-api.auf('wenig',o=>{wenigAn=o.an;$('#wl').classList.toggle('an',o.an&&o.rand);clearInterval(herzT);if(o.an&&o.laut){Klang.spiel('herz',o.laut);herzT=setInterval(()=>Klang.spiel('herz',o.laut),900)}if(!o.an)setTimeout(fertig,300)});
-// Rahmen ums Spiel: glueht kurz, wenn eine Serie laeuft
 api.auf('rahmen',o=>{const r=$('#rh');if(!B.className)B.className='th-'+(o.thema||'gold');r.style.setProperty('--st',Math.min(100,o.n*3));r.classList.add('an');clearTimeout(rahmenT);rahmenT=setTimeout(()=>{r.classList.remove('an');setTimeout(()=>{rahmenT=null;fertig()},820)},o.ms||5000)});
 api.auf('raum',o=>{document.documentElement.dataset.raum=o.raum;document.documentElement.style.setProperty('--z',o.z)});
 api.auf('zaehler',o=>{const c=$('#cd');c.textContent=o.n;c.classList.remove('an');void c.offsetWidth;c.classList.add('an');if(o.laut)Klang.spiel('tick',o.laut);clearTimeout(rahmenT);rahmenT=setTimeout(()=>{rahmenT=null;fertig()},950)});

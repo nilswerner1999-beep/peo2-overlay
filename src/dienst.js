@@ -37,7 +37,8 @@ module.exports=function(datei){const sitz=SI();
  // Treffgenauigkeit wird seit 1.14 aus der Trefferchance berechnet, das Gewicht ist nur noch ein Faktor
  for(const p of s.profile)if(p.ohneTreff!==2){p.ohneTreff=2;if(p.gewichte&&['Zweihand-Nahkampf','Angriff','Bogen'].includes(p.vorlage))p.gewichte.genauigkeit=1}
  const haende=c=>{const n=c.ausruestung.nebenhand;if(n&&U.haendeFrei(n,c))delete c.ausruestung.nebenhand};s.profile.forEach(haende);
- const sichern=()=>{const t=datei+'.neu';fs.writeFileSync(t,JSON.stringify(s));fs.renameSync(t,datei)};
+ // Im Spiel sammelt ein kurzer Moment alle Aenderungen zu einem Schreiben. sofort() schreibt beim Beenden, was noch wartet
+ let warten=0,uhr=null;const schreib=()=>{clearTimeout(uhr);uhr=null;const t=datei+'.neu';fs.writeFileSync(t,JSON.stringify(s));fs.renameSync(t,datei)},sichern=()=>{if(!warten)return schreib();uhr??=setTimeout(()=>{uhr=null;try{schreib()}catch{}},warten)};
  const HY=require('./logik/hype');let sicht=null;const BL=require('./logik/baumlesen');
  const char=()=>s.profile[s.aktiv]||s.profile[0];
  for(const x of s.geprueft||[])if(x?.text&&Date.now()-x.zeit<2592e5)geprueft.push({text:x.text,zeit:x.zeit,sig:null});
@@ -107,7 +108,7 @@ module.exports=function(datei){const sitz=SI();
  const imPlan=n=>{try{const f=GM.plan(char(),vorratN(),exWert)?.liste.find(x=>x.n===n);return f?`Feste Fertigkeit in deinem Plan.${f.wozu?' '+f.wozu:''}`:null}catch{return null}};
  // Merkt sich die schnellste Zeit je Karte. Gibt zurueck, um wie viel sie besser war
  const bestzeit=(c,k)=>{if(!k||k.tode)return 0;const alt=c.bestzeit?.[k.name];if(alt&&alt<=k.zeit)return 0;c.bestzeit={...c.bestzeit,[k.name]:k.zeit};return alt?alt-k.zeit:0};
- const fremdL=[];let fremdAb=0,knappN=0;let rueckStand=null;const schnapp=()=>{const c=char();rueckStand={i:s.aktiv,vorrat:kopie(s.vorrat||{}),haken:kopie(c.haken||{}),geholt:kopie(c.geholt||{}),spaeter:kopie(c.umbauSpaeter||[]),zeit:Date.now()}};
+ const fremdL=[];let fremdAb=0;let rueckStand=null;const schnapp=()=>{const c=char();rueckStand={i:s.aktiv,vorrat:kopie(s.vorrat||{}),haken:kopie(c.haken||{}),geholt:kopie(c.geholt||{}),spaeter:kopie(c.umbauSpaeter||[]),zeit:Date.now()}};
  const A={
   // ---- Zustand
   zustand:()=>({umbau:!!(char().build&&BU.stufe(BU.von(char()),BU.lv(char())).schritte),build:char().build||null,neu:!!s.neu,s:{...s,erfahrung:s.erfahrung.length,profile:s.profile.map(p=>p.name),rueck:s.rueck.length},char:char(),bedarf:U.bedarf(char()),W,SLOTS,SLOTNAME,vorlagen:Object.keys(VORLAGEN),RES,klassen:B.klassen.map(k=>({n:k.n,asz:k.asz})),stand:daten?.stand,liga:daten?.liga,ggg:daten?.ggg,raten:daten?.raten,alarme:alarme(),vorschlaege:A.vorschlaege(),kampagne:kampagne(),skills:SK.fuerAnzeige(char()),wirkt:SK.gewichte(char()),geaendert:Object.entries(char().bilder||{}).filter(([k,b])=>b.neu&&char().ausruestung[k]).map(([k])=>k)}),
@@ -341,7 +342,7 @@ module.exports=function(datei){const sitz=SI();
    const auf=l.filter(e=>e.art==='stufe'&&e.name===c.imSpiel).at(-1);if(c.imSpiel&&auf&&auf.stufe>c.stufe){c.stufe=auf.stufe;buildPlan(c)}sichern();return sitz.stand()},
   protokollEreignis:(e,still)=>{const c=char();if(e.art==='gebiet')RK.spiel(s,c,e.zeit||Date.now());const m=(t,z,o={})=>({hinweis:{t,z,art:'haken',w:1,...o}});
    if(e.art==='gebiet'){if(e.karte&&e.stufe>64&&e.stufe-64>(c.tierMax||0))c.tierMax=Math.min(16,e.stufe-64);c.gebiet={stufe:e.stufe,karte:e.karte,akt:e.akt,zeit:still&&e.zeit?e.zeit:Date.now(),name:SI.ort(e.id).name,ruhe:SI.ort(e.id).ruhe};c.ort=null;sichern();if(still)return{gebiet:true};const r=sitz.gebiet(e),xp=HE.erfahrung(c.stufe,e.stufe);
-    if(r.neu){const hy=[],b0=r.davor?(r.davor.tode?0:A.serie()):0;knappN=0;if(HY.SERIE.includes(b0))hy.push({art:'serie',n:b0,best:b0>=(char().serieMax||0)});if(r.davor&&!r.davor.tode&&A.comeback()===5)hy.push({art:'comeback',n:5});const wenig=e.stufe<xp.von,b=bestzeit(c,r.davor);if(b>0)hy.push({art:'bestzeit',zeit:r.davorDauer,ort:r.davor.name,ms:b});const tipp=r.nr%4===2?TIPPS[Math.floor(r.nr/4)%TIPPS.length](s):null,best=c.bestzeit?.[r.neu.name],st=sitz.stand();
+    if(r.neu){const hy=[],b0=r.davor?(r.davor.tode?0:A.serie()):0;if(HY.SERIE.includes(b0))hy.push({art:'serie',n:b0,best:b0>=(char().serieMax||0)});if(r.davor&&!r.davor.tode&&A.comeback()===5)hy.push({art:'comeback',n:5});const wenig=e.stufe<xp.von,b=bestzeit(c,r.davor);if(b>0)hy.push({art:'bestzeit',zeit:r.davorDauer,ort:r.davor.name,ms:b});const tipp=r.nr%4===2?TIPPS[Math.floor(r.nr/4)%TIPPS.length](s):null,best=c.bestzeit?.[r.neu.name],st=sitz.stand();
      const davor=r.davor?`${r.davor.name} davor: ${r.davorDauer}${b?`, neue Bestzeit, ${Math.round(b/1000)} Sekunden schneller`:''}`:null,fuenf=!r.neu.zone&&r.nr>1&&r.nr%5===1?`${r.nr-1} Karten in dieser Sitzung${st.schnitt?`, im Schnitt ${st.schnitt}`:''}${st.tode?'':', ohne einen Tod'}`:null;
      const stein=e.stufe>=65?A.steinFuer(e.stufe):null;
      return{gebiet:true,ruhe:false,hype:hy,...m(r.neu.name,`${r.neu.zone?'Extra-Gebiet':'Gebiet'} Stufe ${e.stufe}${r.neu.boss?', mit Boss':''}. ${wenig?`Zu leicht für dich: Volle Erfahrung gibt es ab Stufe ${xp.von}.`:xp.spitze?'Mehr Erfahrung gibt es für deine Stufe kaum.':'Volle Erfahrung.'}`,{art:b?'stern':stein?.l.length?'warnung':'ziel',feier:!!b,w:wenig||b||fuenf||stein?.l.length?2:1,l:[stein&&(stein.l.length?`Pass auf: ${stein.l.join(', ')}`:`Spielbarkeit ${stein.spiel} %, nichts Gefährliches`),davor,fuenf,best&&`Deine Bestzeit hier: ${SI.dauer(best)}`,tipp].filter(Boolean).slice(0,3)})}}
@@ -369,9 +370,7 @@ module.exports=function(datei){const sitz=SI();
   meldungMerken:h=>{s.verlaufM=[{t:h.t,z:h.z,l:h.l||[],art:h.art,zeit:Date.now()},...(s.verlaufM||[])].slice(0,30);sichern();return true},
   meldungen:()=>s.verlaufM||[],
   // Grosse Momente: Text dazu und Rekorde je Charakter
-  // Dreimal fast tot in derselben Karte: Dann lohnt sich ein Hinweis, woran es liegt
-  knapp:()=>{knappN++;if(knappN!==3)return null;const w=A.widerstand(),N={feuer:'Feuerwiderstand',kaelte:'Kältewiderstand',blitz:'Blitzwiderstand',chaos:'Chaoswiderstand'},f=w.geschaetzt?null:Object.entries(w.vor).map(([k,x])=>({n:N[k],fehlt:x.fehlt})).filter(x=>x.fehlt>=10).sort((a,b)=>b.fehlt-a.fehlt)[0];return{art:'gefahr',n:knappN,tipp:f?.n?`Dir fehlen ${Math.round(f.fehlt)} % ${f.n}. Mehr Abstand hilft sofort.`:null}},
-  hype:(e,probe)=>{const c=char();const r=probe?{bossMs:9e9,wucht:.01,bosse:41,kaempfe:[1,2,3].map(x=>({ort:'Steppe',ms:11e3+x*1e3}))}:{...c.rekorde},vor=JSON.stringify(r),h=HY.hype({...e,ort:e.ort||c.gebiet?.name||null},r);if(!probe&&JSON.stringify(r)!==vor){c.rekorde=r;sichern()}return h},
+  hype:(e,probe)=>HY.hype({...e,ort:e.ort||char().gebiet?.name||null}),
   // Folge von Karten ohne Tod, zaehlt ueber Sitzungen hinweg
   serie:(was)=>{const c=char();if(was==='tod'){if(c.serie){c.serie=0;sichern()}return 0}c.serie=(c.serie||0)+1;c.serieMax=Math.max(c.serieMax||0,c.serie);sichern();return c.serie},
   // Nach neuen Preisen: ausgeloeste Alarme und Sachen aus der Truhe, die gerade stark gestiegen sind. Jede Sache hoechstens einmal am Tag
@@ -423,5 +422,5 @@ module.exports=function(datei){const sitz=SI();
   wegZu:id=>{const c=char();return B.weg(new Set([...c.belegt,...c.geplant,B.klasse(c.klasse).start]),id)},
   buildDatei:()=>{const c=char();return{name:(c.name||'Charakter').replace(/[^\wäöüÄÖÜß -]/g,'')+' Plan',inhalt:B.buildDatei(c.name+' Plan',c.belegt,c.geplant,c.aszendenz,c.build?BU.plan(c).satz:{})}},
  };
- A._s=()=>s;A._text=i=>geprueft[i]?.text||null;A._letztes=()=>letztes?.roh||null;Object.assign(A,require('./logik/vier')({S:()=>s,char,spieler,sichern,daten:()=>daten,ex:exWert,kurse,sitz,A,name:id=>T.waehrung[id]||deName((daten?.kurse||[]).find(k=>k.id===id)||{id,n:id}),GM,BU}));return A;
+ A._s=()=>s;A.sofort=()=>{if(uhr)schreib()};A.ruhigSchreiben=(ms=400)=>{warten=ms};A._text=i=>geprueft[i]?.text||null;A._letztes=()=>letztes?.roh||null;Object.assign(A,require('./logik/vier')({S:()=>s,char,spieler,sichern,daten:()=>daten,ex:exWert,kurse,sitz,A,name:id=>T.waehrung[id]||deName((daten?.kurse||[]).find(k=>k.id===id)||{id,n:id}),GM,BU}));return A;
 };

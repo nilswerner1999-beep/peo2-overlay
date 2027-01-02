@@ -1,11 +1,11 @@
-// Die schmale Zeile ueber dem Erfahrungsbalken. Stufe und Erfahrung bleiben stehen. Karte und Zeit zeigen sich nur am Anfang und am Ende, der Boss nur im Kampf
+// Die schmale Zeile ueber dem Erfahrungsbalken. Stufe und Erfahrung bleiben stehen. Karte und Zeit zeigen sich nur am Anfang und am Ende
 const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));let o=null,kurz=0,was='';const KURZ=25e3;
-const mm=ms=>{const s=Math.max(0,Math.floor(ms/1000));return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},sek=ms=>(ms/1000).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1})+' s',pz=x=>(x*100).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
-function tick(){const r=o?.reise,k=o?.karte||r||o?.rast;if(!k||o.leiter)return;const lauf=k.seit?Date.now()-k.seit:0,z=$('#z'),bz=$('#bz'),az=$('#az');if(z){const w=k.fertig||(k.zeit||0)+lauf;z.textContent=w>=36e5?`${Math.floor(w/36e5)}:${String(Math.floor(w/6e4)%60).padStart(2,'0')} Std.`:mm(w)}if(az)az.textContent=(m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} Std.`)(Math.floor((r.aktMs+lauf)/6e4));if(bz&&o.boss){const ms=o.boss.seit?(o.boss.ende||Date.now())-o.boss.seit:0;bz.textContent=ms?sek(ms):'';
-  // Die letzten fuenf Sekunden vor deiner Bestzeit leuchtet die Uhr
-  $('#b').classList.toggle('eng',!o.boss.ende&&o.boss.best>7000&&ms>o.boss.best-5000&&ms<o.boss.best)}
+const mm=ms=>{const s=Math.max(0,Math.floor(ms/1000));return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`},pz=x=>(x*100).toLocaleString('de-DE',{minimumFractionDigits:1,maximumFractionDigits:1});
+// Nur schreiben, was sich aendert, und nur einmal je Sekunde: Sonst setzt Windows die Zeile fuenfmal je Sekunde neu ueber das Spiel
+const txt=(e,t)=>{if(e._t!==t){e._t=t;e.textContent=t}};
+function tick(){const r=o?.reise,k=o?.karte||r||o?.rast;if(!k||o.leiter)return;const lauf=k.seit?Date.now()-k.seit:0,z=$('#z'),az=$('#az');if(z){const w=k.fertig||(k.zeit||0)+lauf;txt(z,w>=36e5?`${Math.floor(w/36e5)}:${String(Math.floor(w/6e4)%60).padStart(2,'0')} Std.`:mm(w))}if(az)txt(az,(m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} Std.`)(Math.floor((r.aktMs+lauf)/6e4)));
  // Wer die Uhr nicht dauernd will, sieht Ort und Zeit nur am Anfang
- $('#k').classList.toggle('weg',!!o.boss||o.uhr==='aus'||o.uhr==='kurz'&&Date.now()>kurz);$('#s').classList.toggle('boss',!!o.boss)}
+ $('#k').classList.toggle('weg',o.uhr==='aus'||o.uhr==='kurz'&&Date.now()>kurz)}
 // Der Craft-Plan malt sich nur neu, wenn sich etwas geaendert hat. Was gerade fertig wurde, hakt sich sichtbar ab
 let planWar='',planFertig=[];function plan(L){const d=o.leiter,k=JSON.stringify(d);document.body.classList.toggle('ruhig',!!o.ruhig);if(k===planWar&&!L.hidden&&!L.classList.contains('raus'))return;const erst=L.hidden||L.classList.contains('raus')||!planWar,da=d.schritte.filter(x=>x.stand==='fertig').map(x=>x.k);
  L.hidden=false;L.className='';L.innerHTML=leiterHtml(d,false,o.taste,true);if(!erst)for(const x of da)if(!planFertig.includes(x))L.querySelector('.l-'+x)?.classList.add('eben');planWar=k;planFertig=da;void L.offsetWidth;L.className=erst?'auf':'neu'}
@@ -21,5 +21,5 @@ function mal(){const h=$('#h'),L=$('#l');document.documentElement.style.setPrope
  const s=$('#s'),n=o.serie||0,x=o.xp;let c='weg',t='';if(ra){c='';t=`${ikon('karte')}<b>${ra.karten}</b><em>${ra.karten===1?'Karte':'Karten'}</em>${ra.zonen?`<b class="plus0">+${ra.zonen}</b><em>extra</em>`:''}${ra.tode?`${ikon('kopf')}<b>${ra.tode}</b>`:''}`}else if(r){if(r.lohn){c='lohn';t=`${ikon('stern')}<b>${esc(r.lohn.bonus)}</b>${r.lohn.mehr?`<em>+${r.lohn.mehr}</em>`:''}`}else if(r.warn){c='warn';t=`${ikon('warnung')}<b>${r.warn.leicht?'Zu leicht':'Zu schwer'}</b><em>${r.warn.p} % Erfahrung</em>`}else if(r.geholt){c='da';t=`${ikon('haken')}<b>Alles geholt</b>`}else if(r.aktMs>6e4){c='';t=`${ikon('uhr')}<em>Akt ${r.akt}</em><b id="az"></b>`}}
   else if(x?.karten){c='';t=`${ikon('ziel')}<em>noch</em><b>${x.karten}</b><em>${x.karten===1?'Karte':'Karten'}</em>`}else if(n>1){c=n>=10?'heiss':'';t=`${ikon('schild')}<b>${n}</b><em>ohne Tod</em>`}else if(o.schnitt){c='';t=`${ikon('uhr')}<em>Schnitt</em><b>${mm(o.schnitt)}</b>`}
  s.className=c;setz(s,t);
- const b=$('#b');b.classList.toggle('weg',!o.boss);if(o.boss)setz(b,`${ikon('schwert')}<span class="n">${esc(o.boss.name||'Boss')}</span>${o.boss.best?`<em>Bestzeit ${sek(o.boss.best)}</em>`:''}<b id="bz"></b>`);tick()}
-api.auf('hud',d=>{if(d?.raus){$('#l').className='raus';return}o=d;mal()});setInterval(tick,200);
+ tick()}
+api.auf('hud',d=>{if(d?.raus){$('#l').className='raus';return}o=d;mal()});setInterval(tick,1000);

@@ -9,12 +9,12 @@ function spiel(s,c,t){if(!Number.isFinite(t))return false;s.gespielt??=anfang(s,
 function pause(s,c,jetzt){s.gespielt??=anfang(s,c)||jetzt;if(jetzt-s.gespielt>=AB&&s.wieder?.seit!==s.gespielt)s.wieder={seit:s.gespielt,ab:jetzt};const w=s.wieder;return w&&!w.weg&&!(w.los&&jetzt-w.los>DANACH)?w:null}
 const dauer=ms=>{const h=Math.round(ms/STD);if(h<48)return`${h} Stunden`;return`${Math.round(h/24)} Tage`};
 function stand(s,c,jetzt,o){const w=pause(s,c,jetzt),ab=w?w.ab:jetzt-24*STD,ok=t=>!!t&&t>=ab,f={...(s.faecher||{}),...(c.steine?.zeit||s.steine?.zeit?{wegsteine:c.steine?.zeit||s.steine?.zeit}:{})};
- const anders=o.plaetze.filter(x=>x.neu).map(x=>x.n),fehlt=o.plaetze.filter(x=>!x.da).map(x=>x.n),muss=MUSS.filter(k=>f[k]);if(!muss.length)muss.push('waehrung');const mehr=Object.keys(FN).filter(k=>!muss.includes(k)&&f[k]);
+ const anders=o.plaetze.filter(x=>x.neu).map(x=>x.n),fehlt=o.plaetze.filter(x=>!x.da).map(x=>x.n),unklar=o.plaetze.some(x=>x.unklar),muss=MUSS.filter(k=>f[k]);if(!muss.length)muss.push('waehrung');const mehr=Object.keys(FN).filter(k=>!muss.includes(k)&&f[k]);
  const l=[
   {k:'werte',n:'Werte',ik:'person',t:'Charakterfenster öffnen',taste:'C',z:'Liest deine Stufe und deine Widerstände.',zeit:c.geschaetzt?0:c.gelesen?.zeit||0},
-  {k:'teile',n:'Ausrüstung',ik:'schild',t:'Inventar öffnen',taste:'I',z:'Merkt, ob du etwas anderes trägst als beim letzten Mal.',zeit:c.bilderZeit||0,anders,fehlt,sperrt:anders.length>0||fehlt.length>0},
+  {k:'teile',n:'Ausrüstung',ik:'schild',t:'Inventar öffnen',taste:'I',z:'Merkt, ob du etwas anderes trägst als beim letzten Mal.',zeit:c.bilderZeit||0,anders,fehlt,nochmal:unklar&&!!c.bilderZeit&&!anders.length&&!fehlt.length,sperrt:anders.length>0||fehlt.length>0||unklar},
   {k:'baum',n:'Passivbaum',ik:'baum',t:'Passivbaum öffnen',taste:'P',z:'Einmal ganz herauszoomen, dann findet es alle Punkte.',zeit:c.baumZeit||0},
-  {k:'truhe',n:'Truhe',ik:'truhe',t:'Truhe öffnen, Fächer anklicken',z:'Ein Fach nach dem anderen anklicken. Die Maus nicht auf den Symbolen lassen.',zeit:Math.min(...muss.map(k=>f[k]||0)),fach:[...muss.map(k=>({n:FN[k],da:ok(f[k])})),...mehr.map(k=>({n:FN[k],da:ok(f[k]),frei:true}))]}];
+  {k:'truhe',n:'Truhe',ik:'truhe',t:'Truhe öffnen, jedes Fach einzeln',z:'Fach anklicken, Maus von den Symbolen nehmen, Taste drücken. Dann das nächste.',zeit:Math.min(...muss.map(k=>f[k]||0)),fach:[...muss.map(k=>({n:FN[k],da:ok(f[k])})),...mehr.map(k=>({n:FN[k],da:ok(f[k]),frei:true}))]}];
  for(const x of l){x.da=ok(x.zeit)&&!x.sperrt;x.alt=x.zeit?Math.floor((jetzt-x.zeit)/864e5):null}
  const offen=l.filter(x=>!x.da).length;return{aktiv:!!w&&offen>0,fertig:!!w&&!offen,pause:w?dauer((w.los||jetzt)-w.seit):null,schritte:l,offen}}
 module.exports={spiel,pause,stand,dauer,AB};

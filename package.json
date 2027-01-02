@@ -1,7 +1,7 @@
 {
   "name": "poe2-overlay",
   "productName": "PoE2-Overlay",
-  "version": "4.4.1",
+  "version": "4.5.0",
   "description": "Entspanntes Ingame-Panel fuer Path of Exile 2",
   "author": "Nils",
   "license": "MIT",
@@ -17,6 +17,7 @@
     "appId": "de.nils.poe2overlay",
     "files": [
       "src/**/*",
+      "!src/daten/test*",
       "LICENSE*"
     ],
     "asar": false,

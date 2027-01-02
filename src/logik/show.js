@@ -2,13 +2,6 @@
 (function(raus){
 // Kennung: [Name, Farbe, Symbol, Beispiel {titel,unter,gross}, Vorschlag „Fancy“ [Animation, Ton, Groesse, Effekte]]
 const EV={
- hit:['Riesentreffer','orange','blitz',['Riesentreffer','39 % vom Boss auf einmal','1,66 Mio.'],['schlag','einschlag','karte',['welle','funken']]],
- boss:['Boss besiegt','rot','schwert',['Boss besiegt','4,6 Sekunden schneller als sonst','8,4 s'],['stempel','amboss','karte',['welle','funken','strahlen']]],
- rekord:['Boss-Rekord','rot','krone',['Neuer Boss-Rekord','Noch nie warst du so schnell','5,2 s'],['letter','fanfare','banner',['welle','strahlen','konfetti','beben']]],
- auftritt:['Boss-Auftritt','rot','schwert',['Boss in Sicht','Deine Bestzeit hier','8,4 s'],['vorhang','trommel','banner',['rand']]],
- halbzeit:['Halbzeit beim Boss','orange','schwert',['Halbzeit','Noch 50 %','12 s'],['gleit','klick','klein',[]]],
- combo:['Combo','gold','blitz',['Combo','Treffer hintereinander','25'],['schlag','serie','klein',['funken']]],
- knapp:['Knapp überlebt','rosa','herz',['Knapp überlebt','Nur noch 4 % Leben','4 %'],['herz','herzschlag','karte',['rand']]],
  tod:['Gestorben','grau','kopf',['Gestorben','Steppe, nach 2:41 Minuten','Tod 2'],['vorhang','gong','klein',[]]],
  comeback:['Comeback','tuerkis','schild',['Comeback','5 Karten ohne Tod seit dem letzten Tod','5'],['hoch','aufstieg','karte',['funken']]],
  stufe:['Aufstieg','gold','stern',['Stufe 85','9 Karten dafür gebraucht','85'],['hoch','aufstieg','banner',['strahlen','funken','konfetti']]],
@@ -25,10 +18,9 @@ const EV={
  serie:['Serie ohne Tod','lila','schild',['Ohne einen Tod','Dein Rekord: 23','25 Karten'],['domino','serie','karte',['glutfunken','rand']]],
  kills:['Meilenstein','rot','schwert',['100.000 Kills','Nächstes Ziel: 250.000',''],['schlag','trommel','banner',['risse','beben','funken']]],
  tag:['Bester Tag','gold','stern',['Bester Tag bisher','Vorher waren es 27 Karten','31'],['hoch','fanfare','karte',['konfetti']]],
- erstes:['Erstes Mal','tuerkis','stern',['Zum ersten Mal','Dein erster Boss','Nr. 1'],['falt','glocke','karte',['funken']]],
+ erstes:['Erstes Mal','tuerkis','stern',['Zum ersten Mal','Deine erste Karte der Stufe 15','Nr. 1'],['falt','glocke','karte',['funken']]],
  erfolg:['Erfolg freigeschaltet','gold','pokal',['Unsterblich','50 Karten ohne Tod','Gold'],['vorhang','fanfare','karte',['konfetti','strahlen']]],
- ende:['Sitzung vorbei','indigo','uhr',['Starker Abend','31 Karten, 7 Bosse, 612 Erhabene Gewinn','2:18 h'],['falt','chor','voll',['strahlen']]],
- gefahr:['Warnung','rot','warnung',['Vorsicht, das wird eng','3-mal fast gestorben in dieser Karte',''],['gleit','gong','klein',[]]],
+ ende:['Sitzung vorbei','indigo','uhr',['Starker Abend','31 Karten, 612 Erhabene Gewinn','2:18 h'],['falt','chor','voll',['strahlen']]],
  hinweis:['Hinweise','blau','haken',['Steppe','Gebiet Stufe 79, mit Boss. Volle Erfahrung.',''],['gleit','klick','klein',[]]]};
 const AN={gleit:'Gleiten',schlag:'Einschlag',stempel:'Stempel',letter:'Buchstaben fliegen',muenze:'Münzdrehung',hoch:'Rakete',fall:'Aufprall',falt:'Auffalten',glut:'Aus der Glut',herz:'Herzschlag',vorhang:'Vorhang',domino:'Domino',riss:'Zerrissen',wirbel:'Wirbelsturm'};
 const TO={glocke:'Glocken',klick:'Klick',gong:'Gong',einschlag:'Einschlag',amboss:'Amboss',trommel:'Kriegstrommel',donner:'Donner',aufladen:'Aufladen und Knall',fanfare:'Fanfare',aufstieg:'Aufstieg',chor:'Chor',muenzen:'Münzen',jackpot:'Jackpot-Klang',serie:'Tonleiter',herzschlag:'Herzschlag-Ton',arcade:'8-Bit',stumm:'Kein Ton'};
@@ -39,11 +31,11 @@ const TH={gold:'Messing',schmiede:'Schmiede',arcade:'Arcade',geister:'Geister',f
 const IDS=Object.keys(EV),GROSS=new Set(['karte','banner','voll']);
 // Nils' Auswahl ist die Vorgabe: ruhig, klein, nur vier Anlaesse gross
 function stil(st,id){const [,,,,[a,t,g,e]]=EV[id],i=IDS.indexOf(id);if(st==='fancy')return{a,t,g,e:[...e]};
- if(st==='irre')return{a:['tod','knapp'].includes(id)?a:['wirbel','letter','schlag','riss'][i%4],t,g:id==='hinweis'||id==='halbzeit'?'klein':g==='klein'?'karte':g==='karte'?'banner':'voll',e:id==='tod'?['risse','beben']:['hinweis','halbzeit'].includes(id)?[]:['welle','funken','konfetti','strahlen','beben']};
- if(st==='schmiede')return{a:['glut','stempel','schlag'][i%3],t:['hinweis','karte','halbzeit'].includes(id)?'klick':['amboss','trommel','aufladen','gong'][i%4],g:id==='hinweis'?'klein':g,e:id==='hinweis'?[]:['glutfunken','welle']};
+ if(st==='irre')return{a:id==='tod'?a:['wirbel','letter','schlag','riss'][i%4],t,g:id==='hinweis'?'klein':g==='klein'?'karte':g==='karte'?'banner':'voll',e:id==='tod'?['risse','beben']:id==='hinweis'?[]:['welle','funken','konfetti','strahlen','beben']};
+ if(st==='schmiede')return{a:['glut','stempel','schlag'][i%3],t:['hinweis','karte'].includes(id)?'klick':['amboss','trommel','aufladen','gong'][i%4],g:id==='hinweis'?'klein':g,e:id==='hinweis'?[]:['glutfunken','welle']};
  if(st==='arcade')return{a:['domino','muenze','letter','hoch'][i%4],t:id==='jackpot'?'jackpot':'arcade',g:id==='hinweis'?'klein':g,e:id==='hinweis'?[]:['konfetti']};
- return{a:'gleit',t:id==='tod'||id==='gefahr'?'gong':['karte','hinweis','halbzeit'].includes(id)?'klick':'glocke',g:['stufe','jackpot','ende','akt'].includes(id)?'karte':'klein',e:[]}}
-const VOR={stil:'ruhig',laut:38,ev:{},thema:'gold',stumm:false,nacht:true,nachtAb:22,nachtBis:7,tonWann:'gross',kampfKlein:true,blitze:true,gold:true,steigern:true,sparen:true,rahmen:false,element:true,sprueche:true,preis:true,herz:true,herzTon:true,leiste:true,bossUhr:true,xp:true,foto:true,auftritt:true,uhr:'immer',ort:'unten'};
+ return{a:'gleit',t:id==='tod'?'gong':['karte','hinweis'].includes(id)?'klick':'glocke',g:['stufe','jackpot','ende','akt'].includes(id)?'karte':'klein',e:[]}}
+const VOR={stil:'ruhig',laut:38,ev:{},thema:'gold',stumm:false,nacht:true,nachtAb:22,nachtBis:7,tonWann:'gross',blitze:true,gold:true,steigern:true,sparen:true,rahmen:false,sprueche:true,preis:true,leiste:true,xp:true,uhr:'immer',ort:'unten'};
 const voll=s=>({...VOR,...(s||{})});
 // So kommt ein Anlass: Stil plus eigene Aenderungen
 const fuer=(s,id)=>{const v=voll(s);return{...stil(v.stil in ST?v.stil:'ruhig',id in EV?id:'hinweis'),an:true,ton:true,...(v.ev?.[id]||{})}};
@@ -55,6 +47,6 @@ const klingt=(s,c)=>c.ton!==false&&c.t!=='stumm'&&(voll(s).tonWann==='alle'||GRO
 // Sekunden auf dem Bildschirm: 2 bis 5, je nach Groesse und Textmenge
 const dauer=(g,zeichen=0)=>Math.round(Math.min(8000,Math.max({klein:4000,karte:6000,banner:5000,voll:6000}[g]||4500,1800+zeichen*55)));
 // Was ist wichtiger, wenn mehreres zusammenkommt?
-const RANG=['hinweis','halbzeit','karte','gruppe','combo','hit','zeit','fund','knapp','gefahr','tod','comeback','serie','besser','craft','auftritt','tier','erstes','kills','explosion','tag','erfolg','boss','akt','ende','stufe','jackpot','rekord'];
+const RANG=['hinweis','karte','gruppe','zeit','fund','tod','comeback','serie','besser','craft','tier','erstes','kills','explosion','tag','erfolg','akt','ende','stufe','jackpot'];
 const rang=h=>RANG.indexOf(h.id)+(GROSS.has(h.c?.g)?30:0);
 raus({EV,IDS,AN,TO,GR,EF,ST,TH,VOR,GROSS,voll,stil,fuer,nachts,laut,klingt,dauer,rang})})(x=>{if(typeof module!=='undefined'&&module.exports)module.exports=x;else window.Show=x});
