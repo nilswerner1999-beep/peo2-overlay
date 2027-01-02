@@ -11,7 +11,7 @@ const waehrL=Object.entries(require('../daten/texte.json').waehrung).flatMap(([k
 // Eingebaute Sprueche. Eigene kommen dazu und haben Vorrang
 const SPR={tod:['Abklopfen, weiter.','Passiert den Besten.'],stufe:['Weiter nach oben.','Wieder ein Stück stärker.'],jackpot:['Heute ist dein Tag.','Da klingelt die Kasse.'],besser:['Gleich anziehen.'],serie:['Nicht nervös werden.','Läuft bei dir.'],zeit:['Schneller geht kaum.'],craft:['Meisterhand.'],ende:['Gute Runde.']};
 const ZUERST=['waffe','nebenhand','helm','koerper','amulett','ring1','ring2','handschuhe','guertel','stiefel'];
-module.exports=({S,char,spieler,sichern,daten,ex,kurse,sitz,A,name,GM,BU,zufall=Math.random})=>{
+module.exports=({S,char,spieler,sichern,daten,ex,kurse,sitz,A,name,GM,BU,marktG=()=>({}),marktLink=()=>null,zufall=Math.random})=>{
  const show=()=>SHOW.voll(S().show),stat={};let craftAlt={};
  const fehlt=c=>Object.fromEntries(U.bedarf(c).map(b=>[b.k,Math.round(b.fehlt)]));
  const wertJetzt=()=>daten()?VM.summe(S().vorrat,ex):{ex:0,liste:[]};
@@ -20,11 +20,17 @@ module.exports=({S,char,spieler,sichern,daten,ex,kurse,sitz,A,name,GM,BU,zufall=
  const zahlen=z=>{const c=char(),wi=U.bedarf(c),voll=k=>wi.find(b=>b.k===k)?.jetzt>=75;return{karten:z?.karten||0,serieBest:Math.max(z?.serieBest||0,c.serieMax||0),serie:z?.serie||c.serie||0,tier:z?.tier||0,kills:z?.kills||0,tode:z?.tode??null,zeit:z?.spiel||null,folge:z?.folge||0,kartenTag:z?.kartenTag?.karten||0,nacht:!!(z?.uhr&&(z.uhr[2]||z.uhr[3])),frueh:!!(z?.uhr&&(z.uhr[5]||z.uhr[6])),stufe:c.stufe,fund:Math.max(0,...(c.funde||[]).map(f=>f.ex)),vermoegen:Math.max(wertJetzt().ex,...(S().vermoegen||[]).map(x=>x.ex)),comeback:c.cbBest||0,platzVoll:HE.rundgang(c).every(x=>x.da),widVoll:!!c.gelesen&&['feuer','kaelte','blitz'].every(voll),chaosVoll:!!c.gelesen&&RES.every(voll)}};
  const noteVon=(c,l)=>Object.fromEntries(l.map(x=>[x.slot,x]));
  // ---- Craft-Begleiter: merkt sich das Teil, erkennt nach jeder F4, was benutzt wurde, zaehlt Kosten und Vorrat mit
- const gesehenL=new Map(),optL=(zweck='ich')=>{const vor=Object.fromEntries(Object.entries(S().vorrat||{}).filter(([,v])=>!v.f4).map(([k,v])=>[k,v.n]));return{g:spieler().gewichte,ex,da:vor,hoechst:Math.max(5,S().budget||5),stufe:char().stufe,ich:true}};
+ const gesehenL=new Map(),
+  // Fuer wen? „ich“ rechnet mit deinem Build, „markt“ mit dem, was Kaeufer suchen. Eine Waffe, die deine Fertigkeiten nicht erlauben, ist immer fuer den Markt
+  fremd=it=>{if(it?.slot!=='waffe')return null;try{const x=SK.brauchen(char(),it.art);return x?x.n:null}catch{return null}},zweckVon=it=>fremd(it)?'markt':S().craftZweck==='markt'&&it?.slot?'markt':'ich',gewM=it=>marktG()[require('./werte').marktSlot(it)]||spieler().gewichte,
+  optL=(zweck='ich',it=null)=>{const vor=Object.fromEntries(Object.entries(S().vorrat||{}).filter(([,v])=>!v.f4).map(([k,v])=>[k,v.n]));const m=zweck==='markt'&&it;return{g:m?gewM(it):spieler().gewichte,ex,da:vor,hoechst:Math.max(5,S().budget||5),stufe:m?100:char().stufe,ich:!m}};
  const WEG=require('./wege'),KAS=require('./werkstatt');
  // Ziele merkt sich das Overlay je Platz und Charakter. Ohne eigenes Ziel gilt der Vorschlag aus deinem Build
- const platzVon=it=>it?.slot==='waffe'?'waffe':it?.slot||null,zielVon=it=>{const z=char().ziele?.[platzVon(it)];return z?{...z,eigen:true}:null};
- const optZ=it=>({...optL(),ziel:zielVon(it),markt:S().kaufpreis?.[platzVon(it)]?.ex||null,fehlt:fehlt(char())});
+ const platzVon=it=>it?.slot==='waffe'?'waffe':it?.slot||null,zielVon=(it,zw=zweckVon(it))=>{const z=(zw==='markt'?S().zieleMarkt:char().ziele)?.[platzVon(it)];return z?{...z,eigen:true}:null};
+ const optZ=(it,zw=zweckVon(it))=>({...optL(zw,it),ziel:zielVon(it,zw),markt:zw==='markt'?null:S().kaufpreis?.[platzVon(it)]?.ex||null,fehlt:zw==='markt'?null:fehlt(char())});
+ const gw=it=>{const z=zweckVon(it),o=optL(z,it);return[o.g,o.ich]};
+ // Dieselben Saetze, aber fuer Kaeufer statt fuer dich
+ const fuerMarkt=(st,it)=>{const zw=zweckVon(it);if(!st)return st;const x={...st,zweck:zw,fremd:fremd(it),link:it.slot?marktLink(it):null};if(zw!=='markt')return x;const t=s=>typeof s!=='string'?s:s.replace('Nur ein Wert hilft dir.','Nur ein Wert ist am Markt gefragt.').replace('Kein Wert hilft dir.','Kein Wert ist am Markt gefragt.').replace('und keiner hilft dir.','und keiner ist am Markt gefragt.').replace('Anziehen oder verkaufen.','Vergleich jetzt den Preis und stell es ein.').replace('Ändere das Ziel oder fang neu an.','Fang neu an.');if(x.stop)x.stop={...x.stop,t:x.stop.t==='Lieber kaufen'?'Genug hineingesteckt':x.stop.t,z:x.stop.t==='Lieber kaufen'?`Du hast schon etwa ${Math.round(st.ausgegeben)} Erhabene hineingesteckt. Mehr holst du beim Verkauf kaum wieder heraus.`:t(x.stop.z)};return x};
  const sonderTeil=it=>!!it&&!it.slot&&(['Map','Jewel'].includes(it.art)||EX0.istTafel(it))&&!/Einzigartig/.test(it.seltenheit||'')&&!it.unidentifiziert;
  const matS=id=>({id,n:name(id),ex:ex(id),hast:(v=>v&&!v.f4?v.n:0)(S().vorrat?.[id])});
  const sonderVon=(it,ausgegeben)=>{const o=optL(),x={ausgegeben,hoechst:o.hoechst},r={Normal:0,Magisch:1,Selten:2}[(it.seltenheit||'').split(' ')[0]]??0,n=(it.prae||0)+(it.suf||0);if(it.verderbt)return LT.sonderStand(it,[],{...x,stop:{art:'fertig',t:'Hier geht nichts mehr',z:'Das Teil ist verderbt.'}});
@@ -32,15 +38,15 @@ module.exports=({S,char,spieler,sichern,daten,ex,kurse,sitz,A,name,GM,BU,zufall=
   if(EX0.istTafel(it)){const l=[r===0&&{t:'Magisch machen',z:'Gibt den ersten Wert.',mats:[matS('transmute')],jetzt:true},n<2&&{t:'Zweiten Wert holen',z:'Ein Präfix und ein Suffix.',mats:[matS('aug')],jetzt:r===1},r<2&&{t:'Selten machen',z:'Nur, wenn beide Werte zu dem passen, was du gern spielst.',mats:[matS('regal')],jetzt:r===1&&n>=2},{t:'Auffüllen',z:'Bis vier Werte. Nur bei einer Tafel, die du wirklich nutzt.',mats:[matS('exalted')],jetzt:r===2&&n<4}].filter(Boolean);return LT.sonderStand(it,l,{...x,gut:(it.mods||[]).filter(m=>['P','S'].includes(m.art)).map(m=>m.text)})}
   const q=KAS.sonder(it,{ex,da:o.da});if(!q||q.fehler)return null;const g=(it.mods||[]).filter(m=>['P','S'].includes(m.art)&&m.key&&o.g[m.key]>0),l=q.schritte.filter(s=>s.art!=='zuletzt');let dran=l.findIndex(s=>s.art==='jetzt');const schlecht=r===1&&n>=2&&!g.length||r===2&&n>=3&&g.length<2;
   return LT.sonderStand(it,l.map((s,i)=>({...s,jetzt:!schlecht&&i===dran})),{...x,gut:g.map(m=>m.text),warn:['Juwelen haben keine Stufen. Größere und perfekte Sphären wären hier verschwendet.'],stop:schlecht?{art:'neu',t:'Anderes Juwel nehmen',z:'Zu wenige Werte helfen deinem Build. Ein neues Juwel ist billiger als Retten.'}:dran<0?{art:'fertig',t:'Fertig',z:'Alle vier Plätze sind belegt.'}:null})};
- const leiterVon=(roh,ausgegeben)=>{const it=roh&&lies(roh);if(!it)return null;if(sonderTeil(it))return sonderVon(it,ausgegeben);return LT.voll(it,{...optZ(it),ausgegeben})};
+ const leiterVon=(roh,ausgegeben)=>{const it=roh&&lies(roh);if(!it)return null;if(sonderTeil(it))return sonderVon(it,ausgegeben);return fuerMarkt(LT.voll(it,{...optZ(it),ausgegeben}),it)};
  // Verlauf: ein Punkt je F4, bei dem sich etwas geaendert hat. Der erste ist das Teil vor der ersten Sphaere
- const punktVon=it=>{try{return LT.punkt(it,optL().g,true,zielVon(it))}catch{return null}},start=it=>{const p=it&&punktVon(it);return p?[LT.schritt(null,p,[],0)].map(x=>({...x,neu:[],weg:[]})):[]};
+ const punktVon=it=>{try{return LT.punkt(it,...gw(it),zielVon(it))}catch{return null}},start=it=>{const p=it&&punktVon(it);return p?[LT.schritt(null,p,[],0)].map(x=>({...x,neu:[],weg:[]})):[]};
  const kurveDazu=(l,altRoh,it,u,ex)=>{const k=l?.length?l:start(altRoh&&lies(altRoh));if(!u.length)return k;const p=punktVon(it);return p?[...k,LT.schritt(k.at(-1),p,u,ex)].slice(-40):k};
  const kurveVon=L=>(L?.kurve||[]).map(({werte,...x})=>({...x,namen:(x.ids||[]).map(name)}));
  // ---- Mehrere Teile: Der laufende Plan liegt in S().leiter, die anderen warten in S().schlange
  const WARTE=864e5,schlange=()=>(S().schlange=(S().schlange||[]).filter(L=>Date.now()-L.zeit<WARTE)),parken=L=>{if(!L||!L.verlauf.length&&!L.sammel&&!L.fest)return;S().schlange=[{...L,fest:false},...schlange().filter(x=>x!==L)].slice(0,12)};
  const abzug=(id,n)=>{const v=S().vorrat?.[id];if(!v||v.f4)return;const k=v.n-n;S().vorrat={...S().vorrat,[id]:{...v,n:k}};if(k<=0)delete S().vorrat[id]};
- const leiterSeh=it=>{const son=sonderTeil(it);if(!it||!it.slot&&!son||/Einzigartig/.test(it.seltenheit||''))return null;const k=LT.schluessel(it),b=LT.bild(it),L0=S().leiter,frisch=L0&&Date.now()-L0.zeit<72e5,es=son?null:LT.essenzVon(it,optL()),ge=gesehenL.get(k);
+ const leiterSeh=it=>{const son=sonderTeil(it);if(!it||!it.slot&&!son||/Einzigartig/.test(it.seltenheit||''))return null;const k=LT.schluessel(it),b=LT.bild(it),L0=S().leiter,frisch=L0&&Date.now()-L0.zeit<72e5,es=son?null:LT.essenzVon(it,optL(zweckVon(it),it)),ge=gesehenL.get(k);
   // Welches Teil ist das? Dasselbe oder das, was mit den wenigsten Schritten hierher kommt
   const vorher0=L=>{try{return leiterVon(L.roh,0)}catch{return null}},kand=[...(frisch&&L0.k===k?[L0]:[]),...schlange().filter(x=>x.k===k)].map(L=>({L,v:null,u:LT.benutzt(L.bild,b,es||L.empf?.find(i=>/essence/.test(i)),it)})).filter(x=>x.u).sort((x,y)=>x.u.length-y.u.length||(y.L===L0)-(x.L===L0)),t=kand[0]||null;gesehenL.set(k,{b,roh:it.roh});if(gesehenL.size>40)gesehenL.delete(gesehenL.keys().next().value);
   const sammelt=!!S().sammeln&&b.r!=='normal',laeuft=!!t;let L=t?.L||null,u=t?.u||null,altRoh=L?.roh;
@@ -48,7 +54,7 @@ module.exports=({S,char,spieler,sichern,daten,ex,kurse,sitz,A,name,GM,BU,zufall=
   if(L0&&L0!==L&&S().leiter===L0)parken(L0);if(L&&L!==L0)S().schlange=schlange().filter(x=>x!==L);
   const vorher=L?vorher0(L):null,da=optL().da;u=u.map(id=>LT.sorte(id,L?.empf,da));let kosten=0;for(const id of u){kosten+=ex(id)||0;abzug(id,1)}
   // Glueck oder Pech: nur, wenn genau ein Zufallsgriff dazwischen lag
-  let gl=null;if(u.length===1&&altRoh&&!son)try{const a=lies(altRoh),p=a&&WEG.erwartet(a,optL().g,zielVon(a),optZ(a),u[0]);if(p!==null&&p!==undefined&&p<.995)gl=p}catch{}
+  let gl=null;if(u.length===1&&altRoh&&!son)try{const a=lies(altRoh),p=a&&WEG.erwartet(a,gw(a)[0],zielVon(a),optZ(a),u[0]);if(p!==null&&p!==undefined&&p<.995)gl=p}catch{}
   const neuL={fest:!!(L&&L===L0&&L.fest||L0&&L0.fest&&L),k,roh:it.roh,bild:b,zeit:Date.now(),start:L?.start||Date.now(),ausgegeben:(L?.ausgegeben||0)+kosten,verlauf:[...(L?.verlauf||[]),...u].slice(-40),sammel:!!(L?.sammel||sammelt&&!L),glueck:L?.glueck||{n:0,t:0,e:0}};
   neuL.kurve=kurveDazu(L?.kurve,altRoh,it,u,neuL.ausgegeben);S().leiter=neuL;const st=leiterVon(it.roh,neuL.ausgegeben);neuL.empf=st?.empf||[];
   const neuGut=laeuft&&u.length&&vorher&&st?st.gut.filter(x=>!vorher.gut.includes(x)):[];if(gl!==null){const h=(neuL.kurve.at(-1)?.neu||[]).some(x=>x.gut)?1:0;neuL.glueck={n:neuL.glueck.n+1,t:neuL.glueck.t+h,e:neuL.glueck.e+gl};const g=S().glueck||{n:0,t:0,e:0};S().glueck={n:g.n+1,t:g.t+h,e:g.e+gl}}
@@ -59,12 +65,12 @@ module.exports=({S,char,spieler,sichern,daten,ex,kurse,sitz,A,name,GM,BU,zufall=
  const zusatz=L=>({glueck:gluckText(L.glueck),brunnen:L.brunnen||null,letztes:L.verlauf.length?{id:L.verlauf.at(-1),n:name(L.verlauf.at(-1)),statt:familie(L.verlauf.at(-1)).filter(i=>i!==L.verlauf.at(-1)).map(i=>({id:i,n:name(i)}))}:null,wartend:schlange().length,neuGut:L.neu&&Date.now()-L.neu.t<4000?L.neu.l:[]});
  const zaehle=l=>Object.entries(l.reduce((m,i)=>(m[i]=(m[i]||0)+1,m),{})).map(([id,n])=>({id,n,name:name(id),ex:Math.round((ex(id)||0)*n*10)/10}));
  const abrechnen=L=>{if(!L||!L.verlauf.length)return null;const it=lies(L.roh),st=(()=>{try{return leiterVon(L.roh,L.ausgegeben)}catch{return null}})();const e={t:Date.now(),name:it?.name||'',basis:it?.basis||'',slot:it?.slot||null,selt:it?.seltenheit||'',ex:Math.round(L.ausgegeben*10)/10,mat:L.verlauf.slice(),hit:st?.ziel?.hit??null,n:st?.ziel?.n??null,von:L.kurve?.[0]?.jetzt??null,bis:L.kurve?.at(-1)?.jetzt??null,glueck:gluckText(L.glueck),dauer:Date.now()-(L.start||Date.now())};S().craftBuch=[e,...(S().craftBuch||[])].slice(0,40);return e};
- const PL=require('./planen')({S,char,spieler,ex,name,A,optL,zielVon,platzVon,lies});
+ const PL=require('./planen')({S,char,spieler,ex,name,A,optL,zielVon,platzVon,lies,gewM,marktLink});
  return{
   // Was F4 gerade gesehen hat, geht an den Begleiter. Aendert sich dasselbe Teil, laeuft er von allein los
   leiterSeh,
   // Was waere der naechste Schritt an diesem Teil? Steht auf der F4-Karte, auch ohne laufenden Begleiter
-  naechster:it=>{if(!it?.slot)return null;const s=LT.voll(it,{...optZ(it),ausgegeben:0});return s&&!s.stop&&s.jetzt?{t:s.jetzt.t,z:s.jetzt.z,mat:s.jetzt.mat,tun:s.jetzt.tun,chance:s.chance,gut:s.gut.length}:null},
+  naechster:it=>{if(!it?.slot)return null;const s=LT.voll(it,{...optZ(it,'ich'),ausgegeben:0});return s&&!fremd(it)&&!s.stop&&s.jetzt?{t:s.jetzt.t,z:s.jetzt.z,mat:s.jetzt.mat,tun:s.jetzt.tun,chance:s.chance,gut:s.gut.length}:null},
   matInfo:ids=>Object.fromEntries((ids||[]).slice(0,60).map(i=>[i,{ex:ex(i),hast:(v=>v&&!v.f4?v.n:0)(S().vorrat?.[i])}])),
   leiterStart:roh=>{const it=lies(roh||A._letztes()||''),geht=it&&(it.slot&&!/Einzigartig|Quest/.test(it.seltenheit||'')||sonderTeil(it)),st=geht?leiterVon(it.roh,0):null;if(!st)return{fehler:'Das geht mit weißer, magischer und seltener Ausrüstung, mit Juwelen, Wegsteinen und Tafeln.'};parken(S().leiter);S().leiter={k:LT.schluessel(it),roh:it.roh,bild:LT.bild(it),zeit:Date.now(),start:Date.now(),ausgegeben:0,verlauf:[],kurve:start(it),fest:true,empf:st.empf||[],glueck:{n:0,t:0,e:0}};sichern();return{...st,...zusatz(S().leiter)}},
   // Im Spiel steht der Plan nur, wenn du ihn anheftest. Dann bleibt er in Stadt und Versteck, bis du ihn loslaesst. In Karten ist er weg und kommt danach wieder
@@ -79,13 +85,15 @@ module.exports=({S,char,spieler,sichern,daten,ex,kurse,sitz,A,name,GM,BU,zufall=
   schlange:()=>{const eins=(L,i)=>{const s=(()=>{try{return leiterVon(L.roh,L.ausgegeben)}catch{return null}})();return s?{i,name:s.name,basis:s.basis,slot:s.slot,selt:s.selt,ilvl:s.ilvl,hit:s.ziel?.hit??s.gut.length,n:s.ziel?.n??null,jetzt:s.jetzt?s.jetzt.t:null,mat:s.jetzt?.mat?.id||null,stop:s.stop,chance:s.wege?.[0]?.ziel||null,ex:Math.round(L.ausgegeben*10)/10}:null};const o={sammeln:!!S().sammeln,l:schlange().map(eins).filter(Boolean)},rang=x=>x.stop?.art==='fertig'?0:x.stop?2:1;o.l.sort((a,b)=>rang(a)-rang(b)||b.hit-a.hit);return o},
   leiterWahl:i=>{const w=schlange(),L=w[i];if(!L)return false;S().schlange=w.filter(x=>x!==L);parken(S().leiter);S().leiter={...L,fest:true,zeit:Date.now()};sichern();return true},
   leiterWeg:i=>{const w=schlange();S().schlange=i===undefined||i===null?[]:w.filter((_,j)=>j!==i);sichern();return true},
-  craftBuch:()=>{const l=(S().craftBuch||[]).map((e,i)=>({...e,i,mat:zaehle(e.mat)})),a=l.reduce((s,e)=>s+e.ex,0),v=l.reduce((s,e)=>s+(e.vk||0),0);return{l,aus:Math.round(a),ein:Math.round(v),glueck:gluckText(S().glueck)}},
+  craftBuch:()=>{const l=(S().craftBuch||[]).map((e,i)=>({...e,i,mat:zaehle(e.mat)})),a=l.reduce((s,e)=>s+e.ex,0),v=l.reduce((s,e)=>s+(e.vk||0),0);return{l,zweck:S().craftZweck||'ich',aus:Math.round(a),ein:Math.round(v),glueck:gluckText(S().glueck)}},
   craftVk:(i,x)=>{const e=S().craftBuch?.[i];if(!e)return false;e.vk=Math.max(0,+x||0)||null;sichern();return true},
   // Brunnen der Seelen: nach dem Entweihen wartet das Overlay zehn Minuten auf ein Bild davon
   brunnenWartet:()=>{const L=S().leiter;return!!L&&!L.brunnen&&Date.now()-L.zeit<6e5&&/(rib|jawbone|collarbone)$/.test(L.verlauf.at(-1)||'')},
-  brunnenLies:zeilen=>{const L=S().leiter,it=L&&lies(L.roh);if(!it?.slot)return null;const r=WEG.brunnen(zeilen,it,optL().g,zielVon(it),{...optZ(it),en:t=>t});if(!r)return null;L.brunnen=r;sichern();return r},
+  brunnenLies:zeilen=>{const L=S().leiter,it=L&&lies(L.roh);if(!it?.slot)return null;const r=WEG.brunnen(zeilen,it,gw(it)[0],zielVon(it),{...optZ(it),en:t=>t});if(!r)return null;L.brunnen=r;sichern();return r},
+  // Umschalten: fuer dich oder fuer den Markt. Der Verlauf bleibt, nur die Bewertung wechselt
+  craftZweck:z=>{if(!['ich','markt'].includes(z))return S().craftZweck||'ich';S().craftZweck=z;const L=S().leiter,it=L&&lies(L.roh);if(it?.slot){const p=punktVon(it);if(p)L.kurve=[{...LT.schritt(null,p,[],L.ausgegeben||0),neu:[],weg:[]}];try{L.empf=leiterVon(L.roh,L.ausgegeben)?.empf||[]}catch{}}sichern();return z},
   // ---- Planen: Ziel je Platz, Wege mit Kosten, Material
-  planSeite:w=>PL.seite(w||{}),zielSetze:(slot,z)=>{const c=char();c.ziele={...c.ziele};if(z&&Array.isArray(z.keys)&&z.keys.length)c.ziele[slot]={keys:z.keys.map(String).slice(0,8),muss:(z.muss||[]).map(String).slice(0,6),n:Math.max(1,Math.min(6,+z.n||3))};else delete c.ziele[slot];sichern();return true},
+  planSeite:w=>PL.seite(w||{}),zielSetze:(slot,z)=>{const mk=S().craftZweck==='markt',c=mk?{ziele:S().zieleMarkt}:char();c.ziele={...c.ziele};if(z&&Array.isArray(z.keys)&&z.keys.length)c.ziele[slot]={keys:z.keys.map(String).slice(0,8),muss:(z.muss||[]).map(String).slice(0,6),n:Math.max(1,Math.min(6,+z.n||3))};else delete c.ziele[slot];if(mk)S().zieleMarkt=c.ziele;sichern();return true},
   kaufpreis:(slot,x)=>{S().kaufpreis={...S().kaufpreis};if(+x>0)S().kaufpreis[slot]={ex:+x,t:Date.now()};else delete S().kaufpreis[slot];sichern();return true},
   // ---- Atlas: gelesene Punkte merken, zeigen, was sie auf Karten machen. Gilt fuer die ganze Liga, nicht je Charakter
   atlasGelesen:r=>{const AT=require('./atlas'),m=AT.merke(S().atlas?.[r.art],r);S().atlas={...S().atlas,[r.art]:m.s};S().atlasSicht=r.art;sichern();const re=AT.rest(r.art,m.s),n=m.s.an.length;return{ok:`${AT.NAME[r.art]} gelesen: ${n} ${n===1?'Punkt':'Punkte'}${re.length?'. Schieb den Baum weiter und drück nochmal '+S().tastePanel:''}`}},

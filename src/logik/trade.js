@@ -15,6 +15,8 @@ function link(it,liga){const L=encodeURIComponent(liga);const auf=q=>'https://ww
  f.sort((a,b)=>b.w-a.w);q.query.stats[0].filters=f.map((x,i)=>({id:x.id,value:x.min>0?{min:x.min}:{},disabled:!(x.w>0&&i<3)}));
  const def=[['ruestung','ar'],['ausweichen','ev'],['schild','es']].map(([k,t])=>[t,it.kopf[k]]).filter(x=>x[1]);if(it.slot==='koerper'&&def.length){const [t,v]=def.sort((a,b)=>b[1]-a[1])[0];eq[t]={min:Math.floor(v*.85)}}
  if(Object.keys(eq).length)q.query.filters.equipment_filters={filters:eq};return auf(q)}
+// Fertige Teile derselben Art mit mindestens n der gesuchten Werte
+function zielLink(it,liga,{ids,n}){return'https://www.pathofexile.com/trade2/search/poe2/'+encodeURIComponent(liga)+'?q='+encodeURIComponent(JSON.stringify({query:{status:{option:'securable'},stats:[{type:'count',value:{min:n},filters:ids.slice(0,8).map(id=>({id}))}],filters:{type_filters:{filters:{rarity:{option:'nonunique'},...(KAT[it.art]?{category:{option:KAT[it.art]}}:{})}}}},sort:{price:'asc'}}))}
 // Dieselbe unberuehrte Basis: Itemstufe, Fassungen, Qualitaet
 function basisLink(it,liga){const en=it.basisEn||T.basen[it.basisRein||it.basis];const f={type_filters:{filters:{rarity:{option:/Normal/.test(it.seltenheit)?'normal':'nonunique'},ilvl:{min:Math.min(82,it.ilvl)}}},misc_filters:{filters:{corrupted:{option:'false'}}}};if(it.qualitaet>20)f.type_filters.filters.quality={min:it.qualitaet};if(it.fassungen)f.equipment_filters={filters:{rune_sockets:{min:it.fassungen}}};
  const b=it.mods.filter(m=>m.bruechig).map(m=>T.ids[m.norm.replace(/[+-]#/g,'#')]).filter(Boolean).map(i=>({id:i.replace('explicit.','fractured.'),disabled:false}));
@@ -37,4 +39,4 @@ function werte(it){if(!it?.slot||/Einzigartig/.test(it.seltenheit))return null;c
 function suche(it,liga,w){const f={type_filters:{filters:{rarity:{option:'nonunique'},...(KAT[it.art]?{category:{option:KAT[it.art]}}:{}),...(w.ilvl?{ilvl:{min:it.ilvl}}:{})}},misc_filters:{filters:{corrupted:{option:String(!!it.verderbt)}}}},eq={},st=[{type:'and',filters:[]}];
  for(const [k,v] of Object.entries(w.an||{})){const value=+v>0?{min:+v}:{};if(k.startsWith('eq.'))eq[k.slice(3)]=value;else{const n=k.split('.stat_')[1],va=k.startsWith('explicit.')&&HA[n]?[...HA[n]].filter(x=>ART[x]):[];if(va.length)st.push({type:'count',value:{min:1},filters:[k,...va.map(x=>ART[x]+'.stat_'+n)].map(id=>({id,value}))});else st[0].filters.push({id:k,value})}}
  if(Object.keys(eq).length)f.equipment_filters={filters:eq};return'https://www.pathofexile.com/trade2/search/poe2/'+encodeURIComponent(liga)+'?q='+encodeURIComponent(JSON.stringify({query:{status:{option:'securable'},stats:st,filters:f},sort:{price:'asc'}}))}
-module.exports={KAT,link,basisLink,werte,suche,rund};
+module.exports={zielLink,KAT,link,basisLink,werte,suche,rund};

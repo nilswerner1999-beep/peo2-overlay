@@ -110,12 +110,19 @@ const klang=(n,v=1,schritt)=>{const l=lautJetzt()*v;if(hype&&l>0)hype.webContent
 const HUD={b:470,h:34,cb:380};// Selbst verschoben: gemerkt als Anteil am Bildschirm, damit es auf jeder Aufloesung passt
 const hudPlatz=d=>{const z=zoomVon(d),hh=Math.round(HUD.h*z),b=Math.round(HUD.b*z),p=dienst._s().hudPos;if(p&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1)return{x:d.x+Math.round(p.x*(d.width-b)),y:d.y+Math.round(p.y*(d.height-hh)),width:b,height:hh};return{x:d.x+Math.round(d.height*.611)-4,y:d.y+d.height-Math.round(d.height*.0225)-hh,width:Math.round(HUD.b*z),height:hh}};
 // Verschieben: Solange das laeuft, nimmt die Zeile die Maus an. Sonst gehen Klicks immer ins Spiel
-let hudZiehen=null;function hudVerschieben(){if(!hud)return false;if(panel.isVisible())panelWeg();clearTimeout(hudZiehen);hudZiehen=setTimeout(hudFertig,12e4);setTimeout(hudSenden,260);return true}
+let hudZiehen=null;function hudVerschieben(){if(!hud)return false;if(panel.isVisible())panelWeg();clearTimeout(hudZiehen);hudZiehen=setTimeout(hudFertig,12e4);greifen(false);setTimeout(hudSenden,260);return true}
 function hudFertig(){if(!hudZiehen)return;clearTimeout(hudZiehen);hudZiehen=null;hud._zug=null;hud.setIgnoreMouseEvents(true,{forward:true});hud.hide();hudSenden()}
-function hudZug(art){if(!hudZiehen)return;const c=screen.getCursorScreenPoint(),b=hud.getBounds();if(art==='los')hud._zug={x:c.x-b.x,y:c.y-b.y};else if(hud._zug){const d=spielSchirm().bounds,x=Math.max(d.x,Math.min(d.x+d.width-b.width,c.x-hud._zug.x)),y=Math.max(d.y,Math.min(d.y+d.height-b.height,c.y-hud._zug.y));hud.setBounds({x,y,width:b.width,height:b.height});if(art==='ende'){hud._zug=null;dienst.setze('hudPos',{x:(x-d.x)/Math.max(1,d.width-b.width),y:(y-d.y)/Math.max(1,d.height-b.height)})}}}
+// Gezogen wird hier und nicht im Fenster: Ueber dem Spiel kommen dort nicht alle Mausbewegungen an, dann blieb die Zeile stehen.
+// Die Knoepfe rechts bleiben Knoepfe
+let griff=null;function greifen(fest){clearInterval(griff);let war=win.links(),zug=null;const ende=()=>{clearInterval(griff);griff=null;hud._zug=hud._zugP=null};
+ if(fest){const c=screen.getCursorScreenPoint(),b=hud.getBounds();zug=hud._zugP={x:c.x-b.x,y:c.y-b.y}}
+ griff=setInterval(()=>{if(!hud||!fest&&!hudZiehen||fest&&!hud._planDa)return ende();const unten=win.links(),c=screen.getCursorScreenPoint(),b=hud.getBounds(),d=spielSchirm().bounds;
+  if(!fest&&unten&&!war){const z=zoomVon(d),knopf=Math.round((dienst._s().hudPos?210:80)*z);if(c.x>=b.x&&c.x<b.x+b.width-knopf&&c.y>=b.y&&c.y<b.y+b.height)zug=hud._zug={x:c.x-b.x,y:c.y-b.y}}war=unten;
+  if(!zug)return fest?ende():undefined;const tief=fest?Math.round(d.height*.7):d.height-b.height,x=Math.max(d.x,Math.min(d.x+d.width-b.width,c.x-zug.x)),y=Math.max(d.y,Math.min(d.y+tief,c.y-zug.y));if(x!==b.x||y!==b.y)hud.setBounds({x,y,width:b.width,height:b.height});
+  if(!unten){zug=null;dienst.setze(fest?'planPos':'hudPos',{x:(x-d.x)/Math.max(1,d.width-b.width),y:(y-d.y)/Math.max(1,tief)});if(fest)return ende();hud._zug=null;hudSenden()}},12)}
 // Der Craft-Plan steht, wo du ihn hinziehst. Sonst oben in der Mitte zwischen Truhe und Inventar
 const planPlatz=d=>{const z=zoomVon(d),b=Math.min(d.width,Math.round(HUD.cb*z)),h=Math.round(d.height*.9),p=dienst._s().planPos;return p&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1?{x:d.x+Math.round(p.x*(d.width-b)),y:d.y+Math.round(p.y*d.height*.7),width:b,height:h}:{x:d.x+Math.round((d.width-b)/2),y:d.y+Math.round(d.height*.07),width:b,height:h}};
-function planZug(art){if(!hud?._planDa)return;const c=screen.getCursorScreenPoint(),b=hud.getBounds(),d=spielSchirm().bounds;if(art==='los'){hud._zugP={x:c.x-b.x,y:c.y-b.y};return}if(!hud._zugP)return;const x=Math.max(d.x,Math.min(d.x+d.width-b.width,c.x-hud._zugP.x)),y=Math.max(d.y,Math.min(d.y+Math.round(d.height*.7),c.y-hud._zugP.y));hud.setBounds({x,y,width:b.width,height:b.height});if(art==='ende'){hud._zugP=null;dienst.setze('planPos',{x:(x-d.x)/Math.max(1,d.width-b.width),y:(y-d.y)/Math.max(1,d.height*.7)})}}
+function planZug(art){if(art==='los'&&hud?._planDa)greifen(true)}
 // Liegt das grosse Fenster an derselben Stelle, geht das Fenster vor und die Leiste bleibt weg
 const hudVerdeckt=h=>{if(!panel?.isVisible())return false;const p=panel.getBounds();return p.x<h.x+h.width&&p.x+p.width>h.x&&p.y<h.y+h.height&&p.y+p.height>h.y};
 function hudSenden(){if(!hud||TEST&&!hud._test)return;const s=dienst._s(),v=SHOW.voll(s.show),d=spielSchirm().bounds;
@@ -263,8 +270,8 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='protokollWahl'){const r=await dialog.showOpenDialog(panel,{title:ue('Client.txt im Ordner „logs“ von Path of Exile 2 wählen'),filters:[{name:'Client.txt',extensions:['txt']}],properties:['openFile']});if(r.canceled)return{};const f=r.filePaths[0];if(!/client\.txt$/i.test(f))return{fehler:'Das ist nicht die Client.txt.'};dienst.setze('protokoll',{an:true,pfad:f});logStart();return{ok:true}}
  if(k==='killsFragen')return killsFragen();
  if(k==='baumMitlesen')return fuehrStart('baum');if(k==='auffrischen')return fuehrStart('auffrischen');
- if(k==='hudVerschieben')return hudVerschieben();if(k==='hudZug')return hudZug(a[0]);if(k==='planZug')return planZug(a[0]);if(k==='planNormal'){dienst.setze('planPos',null);hudSenden();return true}if(k==='hudFertig')return hudFertig();if(k==='hudNormal'){dienst.setze('hudPos',null);hudSenden();return true}
- if(k==='hudMaus'){hud?.setIgnoreMouseEvents(!a[0],{forward:true});return}if(k==='hypeWeg'){hype?.hide();return}if(k==='hypeProbe')return hypeProbe(a[0]);
+ if(k==='hudVerschieben')return hudVerschieben();if(k==='planZug')return planZug(a[0]);if(k==='planNormal'){dienst.setze('planPos',null);hudSenden();return true}if(k==='hudFertig')return hudFertig();if(k==='hudNormal'){dienst.setze('hudPos',null);hudSenden();return true}
+ if(k==='hudMaus'){if(hudZiehen)return;hud?.setIgnoreMouseEvents(!a[0],{forward:true});return}if(k==='hypeWeg'){hype?.hide();return}if(k==='hypeProbe')return hypeProbe(a[0]);
  if(k==='hypeLahm'){if(!lahmGesagt){lahmGesagt=true;dienst._s().sparTipp=true;meldung({t:'Gerade ruckelt es',z:'Ich zeige ab jetzt weniger Effekte. In den Einstellungen gibt es dafür den Sparmodus.',art:'tempo',w:2})}return}
  if(k==='klangProbe')return klang(String(a[0]||'glocke'));if(k==='hoeheZeig'){const h=dienst.zustand().char.hoehe?.[a[0]];if(!h)return false;h.c=SHOW.fuer(dienst._s().show,h.id);sende({...h,zeit:undefined},true);return true}
  if(k==='klangOrdner'){const o=klangOrdner();shell.openPath(o);return o}if(k==='klangListe'){hype?.webContents.send('klang',{leeren:true});try{return fs.readdirSync(klangOrdner()).filter(f=>/\.(mp3|wav|ogg)$/i.test(f)).slice(0,60)}catch{return[]}}if(k==='klangDatei'){const n=path.basename(String(a[0]||''));if(!/\.(mp3|wav|ogg)$/i.test(n))return null;try{const f=path.join(klangOrdner(),n);return fs.statSync(f).size>4e6?null:fs.readFileSync(f)}catch{return null}}
@@ -290,7 +297,7 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='hoehe')return karteLegen(a[0]);
  if(k==='bild'){const n=String(a[0]||'');spielbild??=SB({ordner:path.join(app.getPath('userData'),'spielbilder'),hole:(...x)=>require('electron').net.fetch(...x)});return n.startsWith('n:')?spielbild.name(n.slice(2)):symbole?.bild(n)||spielbild.id(n)}
  if(k==='bildDa')return SB.da(a[0]);
- if(k==='oeffnen'){const u=new URL(a[0]);if(u.protocol==='https:'&&['poe2db.tw','www.poe2wiki.net','www.pathofexile.com','duckduckgo.com','poe2.re','github.com','mobalytics.gg','poe.ninja','www.poe-vault.com','www.youtube.com','metaroad.gg'].includes(u.host))shell.openExternal(u.href);return}
+ if(k==='oeffnen'){const u=new URL(a[0]);if(u.protocol==='https:'&&['poe2db.tw','www.poe2wiki.net','www.pathofexile.com','duckduckgo.com','poe2.re','github.com','mobalytics.gg','poe.ninja','www.poe-vault.com','www.youtube.com','metaroad.gg','beta.craftofexile.com','www.craftofexile.com'].includes(u.host)){shell.openExternal(u.href);return true}return{fehler:'Diese Seite öffnet das Overlay nicht.'}}
  if(k==='aktualisieren')return P.aktualisieren(true);
  if(k==='zugang')return zugangSetzen(a[0]);
  if(k==='preisstand')return{...prStand,zugang:fs.existsSync(zugangDatei())};

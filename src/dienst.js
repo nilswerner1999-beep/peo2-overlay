@@ -444,5 +444,5 @@ module.exports=function(datei){const sitz=SI();
   wegZu:id=>{const c=char();return B.weg(new Set([...c.belegt,...c.geplant,B.klasse(c.klasse).start]),id)},
   buildDatei:()=>{const c=char();return{name:(c.name||'Charakter').replace(/[^\wäöüÄÖÜß -]/g,'')+' Plan',inhalt:B.buildDatei(c.name+' Plan',c.belegt,c.geplant,c.aszendenz,c.build?BU.plan(c).satz:{})}},
  };
- A._s=()=>s;A.sofort=()=>{if(uhr)schreib()};A.ruhigSchreiben=(ms=400)=>{warten=ms};A._text=i=>geprueft[i]?.text||null;A._letztes=()=>letztes?.roh||null;Object.assign(A,require('./logik/vier')({S:()=>s,char,spieler,sichern,daten:()=>daten,ex:exWert,kurse,sitz,A,name:id=>T.waehrung[id]||deName((daten?.kurse||[]).find(k=>k.id===id)||{id,n:id}),GM,BU}));return A;
+ A._s=()=>s;A.sofort=()=>{if(uhr)schreib()};A.ruhigSchreiben=(ms=400)=>{warten=ms};A._text=i=>geprueft[i]?.text||null;A._letztes=()=>letztes?.roh||null;Object.assign(A,require('./logik/vier')({S:()=>s,char,spieler,sichern,daten:()=>daten,ex:exWert,kurse,sitz,A,marktG,marktLink:(it,z)=>z?require('./logik/trade').zielLink(it,daten?.liga||'Conquerors of Wraeclast',z):require('./logik/trade').link(it,daten?.liga||'Conquerors of Wraeclast'),name:id=>T.waehrung[id]||deName((daten?.kurse||[]).find(k=>k.id===id)||{id,n:id}),GM,BU}));return A;
 };
