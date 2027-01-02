@@ -55,7 +55,7 @@ O={}
 for i,v in wa.items():
     n=cl(v['name'])
     if not n or n=='NULL':continue
-    ruhe=v.get('is_town') or re.match(r'.*(Hideout|[Tt]own)|G_Endgame|ChayulaLeague$|Abyss_Hub|IncursionHub',i)
+    ruhe=v.get('is_town') or re.match(r'.*(Hideout|[Tt]own)|G_Endgame|ChayulaLeague$|Abyss_Hub|IncursionHub|Map_HildaCampsite',i)
     O[i]=[n]+([2] if ruhe else [1] if i.startswith('Map') and v.get('bosses') else [])
 json.dump(O,open('src/daten/orte.json','w'),ensure_ascii=False,separators=(',',':'))
 print(len(L),'Gegenstände,',len(O),'Orte');print(collections.Counter(v[1] for v in L.values()))

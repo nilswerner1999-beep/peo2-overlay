@@ -4872,5 +4872,21 @@
 "Deine Wegsteine": "Your waystones",
 "der beste zuerst": "best first",
 "als Nächstes spielen": "play this next",
-"Noch ohne Beute-Werte": "No loot mods yet"
+"Noch ohne Beute-Werte": "No loot mods yet",
+"Anheften": "Pin",
+"Plan loslassen": "Unpin plan",
+"Plan im Spiel anheften": "Pin plan in game",
+"Im Spiel loslassen": "Unpin in game",
+"Im Spiel anheften": "Pin in game",
+"Loslassen": "Unpin",
+"{} Wegsteine gezählt, höchste Stufe {}": "{} waystones counted, highest tier {}",
+"{} Wegstein gezählt, höchste Stufe {}": "{} waystone counted, highest tier {}",
+"Im Wegstein-Fach liegt gerade nichts": "The waystone tab is empty right now",
+"Als Nächstes: Stufe {}": "Next: tier {}",
+"Deine beste Karte war Stufe {}. Vorher {} auf den Stein, dann siehst du, ob er zu dir passt.": "Your best map was tier {}. Press {} on the waystone first to see if it suits you.",
+"Vorher {} auf den Stein, dann siehst du, ob er zu dir passt.": "Press {} on the waystone first to see if it suits you.",
+"{}× Stufe {} zu {}× Stufe {} machen": "Turn {}× tier {} into {}× tier {}",
+"Drei gleiche an der Umschmiedewerkbank geben einen der nächsten Stufe.": "Three of the same at the Reforging Bench give one of the next tier.",
+"{} Stück, {}": "{} in total, {}",
+"Sitzung": "Session"
 }
