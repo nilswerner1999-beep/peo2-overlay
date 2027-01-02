@@ -13,7 +13,7 @@ const REGELN={
   [/^(\d+)% increased maximum Life$/i,3],[/^\+(\d+) to maximum Life$/i,.18],[/Regenerate ([\d.]+)% of maximum Life per second/i,9],[/(\d+)% increased Life Regeneration rate/i,.3],
   [/\+(\d+)% to all Elemental Resistances/i,2.6],[/\+(\d+)% to (?:Fire|Cold|Lightning) Resistance/i,1],[/\+(\d+)% to Maximum/i,6],[/\+(\d+)% to Chaos Resistance/i,.6],
   [/(\d+)% increased (?:Attack Speed)/i,2.6],[/(\d+)% increased Attack Speed/i,1.6],[/(\d+)% increased Skill Speed/i,2.4],
-  [/(\d+)% increased (?:Melee |Attack |Physical )?Damage with (?:Two Handed|Swords)/i,1.05],[/(\d+)% increased (?:Melee|Attack|Physical|Melee Physical) Damage/i,1],[/(\d+)% increased Damage/i,.9],[/(\d+)% more Stun/i,.25],[/(\d+)% more (?:\w+ )*(?:Damage|Attack Speed)/i,2],
+  [/(\d+)% increased (?:Melee |Attack |Physical )?Damage with (?:Two Handed|Swords)/i,1.05],[/(\d+)% increased (?:Melee|Attack|Physical|Global Physical|Melee Physical) Damage/i,1],[/Penetrates? (\d+)% (?:Fire|Cold|Lightning) Resist/i,1.6],[/(\d+)% increased Damage/i,.9],[/(\d+)% more Stun/i,.25],[/(\d+)% more (?:\w+ )*(?:Damage|Attack Speed)/i,2],
   [/(\d+)% increased (?:Attack )?Area/i,.6],[/(\d+)% increased Area of Effect/i,.8],[/(\d+)% increased (?:Fire|Cold|Lightning|Elemental) Damage/i,.4],
   [/(\d+)% increased Critical Hit Chance/i,.5],[/(\d+)% increased Critical Damage/i,.45],[/(\d+)% of (?:Physical )?(?:Attack )?Damage Leeched/i,2.5],[/(\d+)% increased amount of Life Leeched/i,.25],
   [/(\d+)% increased Movement Speed/i,3],[/(\d+)% of Armour also applies/i,.7],[/(\d+)% increased Armour from/i,.18],[/(\d+)% increased Armour(?! Break)/i,.45],[/(\d+)% increased (?:Armour and )?Evasion/i,.25],
