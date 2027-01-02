@@ -87,6 +87,11 @@ module.exports=({S,char,spieler,sichern,daten,ex,kurse,sitz,A,name,GM,BU,zufall=
   // ---- Planen: Ziel je Platz, Wege mit Kosten, Material
   planSeite:w=>PL.seite(w||{}),zielSetze:(slot,z)=>{const c=char();c.ziele={...c.ziele};if(z&&Array.isArray(z.keys)&&z.keys.length)c.ziele[slot]={keys:z.keys.map(String).slice(0,8),muss:(z.muss||[]).map(String).slice(0,6),n:Math.max(1,Math.min(6,+z.n||3))};else delete c.ziele[slot];sichern();return true},
   kaufpreis:(slot,x)=>{S().kaufpreis={...S().kaufpreis};if(+x>0)S().kaufpreis[slot]={ex:+x,t:Date.now()};else delete S().kaufpreis[slot];sichern();return true},
+  // ---- Atlas: gelesene Punkte merken, zeigen, was sie auf Karten machen. Gilt fuer die ganze Liga, nicht je Charakter
+  atlasGelesen:r=>{const AT=require('./atlas'),m=AT.merke(S().atlas?.[r.art],r);S().atlas={...S().atlas,[r.art]:m.s};S().atlasSicht=r.art;sichern();const re=AT.rest(r.art,m.s),n=m.s.an.length;return{ok:`${AT.NAME[r.art]} gelesen: ${n} ${n===1?'Punkt':'Punkte'}${re.length?'. Schieb den Baum weiter und drück nochmal '+S().tastePanel:''}`}},
+  atlas:art=>{const AT=require('./atlas'),st=S().atlas||{},a=AT.B[art]?art:S().atlasSicht||'Kern';return{...AT.seite(st),sicht:AT.baum(a,st[a])}},
+  atlasPunkt:(art,id)=>{const AT=require('./atlas');if(!AT.B[art]?.[id]||AT.B[art][id].t==='S')return false;const s=S().atlas?.[art]||{an:[],seh:[],wahl:{}},an=new Set(s.an);if(!an.delete(id))an.add(id);S().atlas={...S().atlas,[art]:{...s,an:[...an],seh:[...new Set([...s.seh,id])],zeit:s.zeit||Date.now()}};sichern();return true},
+  atlasWahl:(art,id,o)=>{const AT=require('./atlas'),k=AT.B[art]?.[id],s=S().atlas?.[art];if(!s||!k?.o?.some(x=>x.id===o))return false;S().atlas={...S().atlas,[art]:{...s,wahl:{...s.wahl,[id]:o}}};sichern();return true},
   craftTipp:()=>PL.tipp(),systeme:()=>PL.systeme(),coeLink:roh=>PL.coe(lies(roh||S().leiter?.roh||A._letztes()||'')),
   // ---- Studio
   show:()=>({...show(),hype:S().hype!=='aus',bewegung:S().bewegung!==false}),

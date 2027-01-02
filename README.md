@@ -32,6 +32,7 @@ Zusätzlich liest es auf Wunsch die Textdatei „Client.txt“, die das Spiel se
 ## Quellen
 - Kampagnen-Belohnungen: [P4wnyhof Companion](https://github.com/P4wnyhof/p4wny-poe2-companion), Route nach ExileXP, beide MIT-Lizenz
 - Bilder: [poe2wiki.net](https://www.poe2wiki.net/), CC BY-NC 3.0
+- Atlas-Bäume: Spieldaten aus [repoe-fork/poe2](https://github.com/repoe-fork/poe2), Bilder ganz neuer Gegenstände von [poe2db.tw](https://poe2db.tw)
 - Passivbaum: [grindinggear/poe2-skilltree-export](https://github.com/grindinggear/poe2-skilltree-export)
 - Preise: poe.ninja, Gegenprobe über GGGs Währungsbörsen-API
 - Deutsche Texte: [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), MIT-Lizenz (siehe `LICENSE-EE2-Textdaten.txt`)

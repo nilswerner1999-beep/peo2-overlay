@@ -68,6 +68,8 @@ const FAEDEN={};let fadenNr=0;const FRIST={baum:45000,truhe:20000};
 function fadenWeg(art,grund){const f=FAEDEN[art];if(!f)return;delete FAEDEN[art];for(const x of f.warten.values())x({fehlt:grund});f.warten.clear();return f.w.terminate().catch(()=>{})}
 function faden(d){if(zu)return Promise.resolve({fehlt:'ende'});let f=FAEDEN[d.art];if(!f){const {Worker}=require('worker_threads'),w=new Worker(path.join(__dirname,'baumarbeiter.js'));f=FAEDEN[d.art]={w,warten:new Map()};w.unref();const ich=f;w.on('message',({nr,r})=>{ich.warten.get(nr)?.(r);ich.warten.delete(nr)});w.on('error',()=>{if(FAEDEN[d.art]===ich)fadenWeg(d.art,'fehler')})}
  const nr=++fadenNr;return new Promise(ok=>{const t=setTimeout(()=>fadenWeg(d.art,'zeit'),FRIST[d.art]||45000);f.warten.set(nr,r=>{clearTimeout(t);ok(r)});f.w.postMessage({nr,...d})})}
+// Offener Atlas-Baum: welcher es ist und welche Punkte leuchten
+const atlas=bild=>{const g=bild.getSize();return faden({art:'atlas',px:new Uint8Array(bild.toBitmap()),w:g.width,h:g.height})};
 const baum=(bild,alt,start,mehr)=>{const g=bild.getSize();return faden({art:'baum',px:new Uint8Array(bild.toBitmap()),w:g.width,h:g.height,alt,start,mehr})};
 // Offenes Truhenfach, links oben. Andere Aufloesungen werden auf 1440 Pixel Hoehe gebracht
 function truhe(bild,hoehe=bild.getSize().height,gelernt,bilder){const {BREIT,HOCH}=require('./logik/truhelesen'),s=hoehe/1440,g=bild.getSize(),w=Math.round(BREIT*s),h=Math.round(HOCH*s);if(w>g.width||h>g.height)return Promise.resolve({fehlt:'klein'});let t=bild.crop({x:0,y:0,width:w,height:h});if(s!==1)t=t.resize({width:BREIT,height:HOCH,quality:'best'});const z=t.getSize();return faden({art:'truhe',px:new Uint8Array(t.toBitmap()),w:z.width,h:z.height,gelernt,bilder,genau:s===1})}
@@ -106,4 +108,4 @@ function markt(bild,kennt=()=>true,hoehe=bild.getSize().height){return danach(as
    for(const a of gut){const z=gut.filter(x=>Math.abs(mitte(x)-mitte(a))<24),li=f(z.filter(x=>x.bbox.x1<mx-60)),re=f(z.filter(x=>x.bbox.x0>mx+60));if(li&&re&&kennt(li,re))return{will:li,biete:re,a:n[0],b:n[1]}}}return null},15000)}
 // Brunnen der Seelen: drei Werte untereinander in der Bildmitte. Gibt alle gelesenen Zeilen zurueck, zugeordnet wird in wege.js
 const brunnen=b=>danach(async()=>{const q=stueck(b,-1e4-520,230,1040,860,1.5);if(!q)return null;const k=await start(),o=new Set();for(const t of [.5,.66])for(const z of (await streifen(k,...q,t,'6','')).split(/\r?\n/)){const x=z.trim();if(x.replace(/[^\p{L}]/gu,'').length>=7)o.add(x)}return[...o]},15000);
-module.exports={brunnen,wegFach,schirm,vital,welt,markt,truheOffen,truheReiter,reiterAnders,xp,bilder:()=>bilder,baum,truhe,plaetze,leiste,ende,aufnahme,ausBild,start};
+module.exports={atlas,brunnen,wegFach,schirm,vital,welt,markt,truheOffen,truheReiter,reiterAnders,xp,bilder:()=>bilder,baum,truhe,plaetze,leiste,ende,aufnahme,ausBild,start};
