@@ -634,3 +634,5 @@ test('Filter: Tafeln und Relikte nach Art und Werten, und Craft-Material, das au
  D.daten({raten:{exalted:300,chaos:20},stand:new Date().toISOString(),uniques:[{n:"Clear Skies",b:'Delirium Tablet',div:.5,z:50}],kurse:[]});assert2.ok(F.urteil(F.bloecke(D.filterText()),{Class:'Tablet',BaseType:'Overseer Tablet',Rarity:'Unique',AreaLevel:72,ItemLevel:72}).t.startsWith('Einzig'))});
 
 test('Wegstein-Fach: zählen, umschmieden und was als Nächstes dran ist',()=>{const D=neuD('wf');const r=D.steineGelesen({n:[0,0,1,3,1,1,0,0,0,0,0,0,0,0,0,0],unklar:0});assert2.match(r.ok,/6 Wegsteine gezählt, höchste Stufe 6/);const x=D.steine();assert2.deepEqual(x.tausch,[{von:4,mal:1}]);assert2.equal(x.spiel,6);D.zustand().char.tierMax=3;assert2.equal(D.steine().spiel,4)});
+
+test('Bilder: magische Phiolen und Fläschchen finden ihre Basis',()=>{const P=require('../src/spielbild');assert2.match(P.finde('Natürliche Stein-Phiole des Destillateurs'),/StoneCharm/);assert2.match(P.finde('Kompaktes Ultimatives Lebensfläschchen des Ergiebigen'),/FlaskLife09/);assert2.equal(P.finde('Kluft-Medaillon'),null)});

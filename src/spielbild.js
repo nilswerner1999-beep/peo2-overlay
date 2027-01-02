@@ -6,7 +6,9 @@ const TEIL=/Axe|Mace|Sword|Spear|Bow|Staff|staff|Wand|Flail|Sceptre|Crossbow|Tal
 const PLATZ={helm:'Helmet',koerper:'Body Armour',handschuhe:'Gloves',stiefel:'Boots',guertel:'Belt',ring:'Ring',ring1:'Ring',ring2:'Ring',amulett:'Amulet',juwel:'Jewel',waffe:'Two Hand Sword',nebenhand:'Shield'};
 const eigen=(o,k)=>Object.hasOwn(o,k)?o[k]:null;
 // Name „A|B|platz:stiefel“: der erste Treffer zaehlt
-function finde(text){const l=String(text||'').split('|').map(x=>x.trim()).filter(Boolean);for(const n of l){const f=eigen(D.b,n);if(f)return f}for(const n of l){const a=eigen(T.art,n);if(a&&TEIL.test(a)&&D.art[a])return D.art[a];if(n.startsWith('platz:'))return D.art[PLATZ[n.slice(6)]]||null}return null}
+// Magische Teile heissen „Natürliche Stein-Phiole des Destillateurs“: Dann zaehlt die laengste bekannte Basis, die darin steckt
+const BASEN=Object.keys(T.basen).filter(n=>n.length>4&&Object.hasOwn(D.b,n)).sort((a,b)=>b.length-a.length).map(n=>[n.toLowerCase(),n]);
+function finde(text){const l=String(text||'').split('|').map(x=>x.trim()).filter(Boolean);for(const n of l){const f=eigen(D.b,n);if(f)return f}for(const n of l){if(n.length<9||n.startsWith('platz:')||!n.includes(' '))continue;const k=n.toLowerCase(),h=BASEN.find(([b])=>k.includes(b));if(h)return D.b[h[1]]}for(const n of l){const a=eigen(T.art,n);if(a&&TEIL.test(a)&&D.art[a])return D.art[a];if(n.startsWith('platz:'))return D.art[PLATZ[n.slice(6)]]||null}return null}
 const nachId=id=>{id=String(id||'').replace(/^~/,'');return finde(eigen(T.waehrung,id)||'')};
 module.exports=({ordner,hole=(...a)=>fetch(...a)})=>{const offen=new Map();let pause=0;const url=b=>'data:image/webp;base64,'+b.toString('base64');
  async function lade(f){if(f[0]==='@')try{return url(fs.readFileSync(path.join(BEI,f.slice(1)+'.webp')))}catch{return null}
