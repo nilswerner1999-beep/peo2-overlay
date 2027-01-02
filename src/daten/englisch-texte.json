@@ -4987,5 +4987,7 @@
 "zerstört das Teil nicht mehr, wenn es schiefgeht": "no longer destroys the item if it fails",
 "macht ein zufälliges Einzigartiges derselben Art daraus": "turns it into a random Unique of the same class",
 "Macht ein weißes oder magisches Teil sofort selten mit vier zufälligen Werten. Am besten für Wegsteine ab Stufe 6.": "Makes a normal or magic item rare right away with four random modifiers. Best for waystones from tier 6.",
-"Weiß oder Blau zu Gelb": "White or blue to yellow"
+"Weiß oder Blau zu Gelb": "White or blue to yellow",
+"In Karten kommt alles nur als kleine Zeile am Rand. Große Meldungen warten, bis du in der Stadt oder im Versteck bist.": "In maps everything only appears as a small line at the edge. Big messages wait until you are in town or in your hideout.",
+"Stein": "Stone"
 }

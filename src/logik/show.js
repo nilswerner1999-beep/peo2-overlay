@@ -27,7 +27,7 @@ const TO={glocke:'Glocken',klick:'Klick',gong:'Gong',einschlag:'Einschlag',ambos
 const GR={klein:'Klein',karte:'Karte',banner:'Banner quer',voll:'Vollbild'};
 const EF={welle:'Druckwelle',funken:'Funken',konfetti:'Konfetti',strahlen:'Lichtstrahlen',muenzen:'Münzregen',glutfunken:'Glut von unten',blitze:'Blitze',risse:'Risse im Bild',rand:'Rand glüht',beben:'Beben'};
 const ST={ruhig:['Ruhig','Kleine Karten, leise Glocken'],fancy:['Fancy','Zu jedem Anlass passend'],irre:['Eskalation','Alles, immer, laut'],schmiede:['Schmiede','Glut, Amboss, Trommel'],arcade:['Spielhalle','Bunt mit 8-Bit']};
-const TH={gold:'Messing',schmiede:'Schmiede',arcade:'Arcade',geister:'Geister',frost:'Frost'};
+const TH={gold:'Stein',schmiede:'Schmiede',arcade:'Arcade',geister:'Geister',frost:'Frost'};
 const IDS=Object.keys(EV),GROSS=new Set(['karte','banner','voll']);
 // Nils' Auswahl ist die Vorgabe: ruhig, klein, nur vier Anlaesse gross
 function stil(st,id){const [,,,,[a,t,g,e]]=EV[id],i=IDS.indexOf(id);if(st==='fancy')return{a,t,g,e:[...e]};
@@ -45,8 +45,11 @@ const laut=(s,std)=>{const v=voll(s);return v.stumm?0:Math.max(0,Math.min(1,v.la
 // Gibt es zu diesem Anlass jetzt Ton? „gross“ heisst: nur wenn eine Karte, ein Banner oder Vollbild kommt
 const klingt=(s,c)=>c.ton!==false&&c.t!=='stumm'&&(voll(s).tonWann==='alle'||GROSS.has(c.g));
 // Sekunden auf dem Bildschirm: 2 bis 5, je nach Groesse und Textmenge
-const dauer=(g,zeichen=0)=>Math.round(Math.min(8000,Math.max({klein:4000,karte:6000,banner:5000,voll:6000}[g]||4500,1800+zeichen*55)));
+const dauer=(g,zeichen=0)=>Math.round(Math.min(8000,Math.max({klein:5000,karte:6000,banner:5000,voll:6000}[g]||4500,1800+zeichen*55)));
+// In Karten bleibt alles klein am Rand und ohne Effekte. Was warten kann, kommt erst in der Stadt
+const WARTET=new Set(['comeback','zeit','tier','akt','serie','tag','erstes','erfolg','explosion','ende','gruppe']);
+const inKarte=c=>({...c,a:'gleit',g:'klein',e:[]});
 // Was ist wichtiger, wenn mehreres zusammenkommt?
 const RANG=['hinweis','karte','gruppe','zeit','fund','tod','comeback','serie','besser','craft','tier','erstes','kills','explosion','tag','erfolg','akt','ende','stufe','jackpot'];
 const rang=h=>RANG.indexOf(h.id)+(GROSS.has(h.c?.g)?30:0);
-raus({EV,IDS,AN,TO,GR,EF,ST,TH,VOR,GROSS,voll,stil,fuer,nachts,laut,klingt,dauer,rang})})(x=>{if(typeof module!=='undefined'&&module.exports)module.exports=x;else window.Show=x});
+raus({EV,IDS,AN,TO,GR,EF,ST,TH,VOR,GROSS,voll,stil,fuer,nachts,laut,klingt,dauer,rang,WARTET,inKarte})})(x=>{if(typeof module!=='undefined'&&module.exports)module.exports=x;else window.Show=x});
