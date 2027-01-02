@@ -14,7 +14,7 @@ const GRUPPEN=[['Rüstwerte',['ruestung','ausweichen','schild','schildMod']],['W
 const EIGEN={ele:['Elementar zusammen','%'],schildMod:['Energieschild','']};
 const name=k=>KOPF[k]?.[1]||EIGEN[k]?.[0]||W[k][0],einheit=k=>KOPF[k]?.[2]||EIGEN[k]?.[1]||W[k]?.[3]||'';
 const id=k=>PSEUDO[k]?'pseudo.pseudo_'+PSEUDO[k]:A.statId(k);
-const deB={};for(const [d,e] of Object.entries(T.basen))deB[e]??=d;
+const deB={};for(const [d,e] of Object.entries(T.basen))deB[e]??=d;for(const [d,l] of Object.entries(T.basenDoppel||{}))for(const x of l)deB[x[1]]??=d;
 // Hoechstwert und Art (Praefix/Suffix) je Wert, ueber alle Grundarten dieses Typs
 const merk={};
 function moeglich(typ,ilvl){return merk[typ+ilvl]??=(()=>{const o={},da=new Set();for(const [en,b] of Object.entries(P.M.basen)){if(b.t!==typ||!deB[en]||da.has(b.g.join()))continue;da.add(b.g.join());for(const g of P.pool({basis:deB[en],ilvl})?.gruppen||[])for(const w of g.w){if(!w.key||w.lokal||!(w.wert>0))continue;for(const k of w.key==='alleres'?['feuer','kaelte','blitz']:w.key==='alleattr'?['staerke','geschick','intelligenz']:[w.key==='schild'?'schildMod':w.key]){const x=o[k]??={max:0,s:g.s};if(w.wert>x.max){x.max=w.wert;if(w.key===k||k==='schildMod')x.s=g.s}}}}return o})()}

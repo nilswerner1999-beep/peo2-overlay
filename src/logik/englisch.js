@@ -7,7 +7,8 @@ function laden(){if(mods)return;mods=new Map();namen=new Map();
  const dazu=(en,de)=>{if(/#[a-z]/.test(en))return;const k=en.toLowerCase().replace(/\s+/g,' ');const alt=mods.get(k);if(!alt||!T.mods[alt.toLowerCase()]&&T.mods[de.toLowerCase()])mods.set(k,de)};
  for(const [d,e] of Object.entries(S.texte))dazu(e,d);for(const [d,v] of Object.entries(T.mods))if(v[1]===1&&v[2]==null&&d.split('#').length===v[0].split('#').length)dazu(v[0].replace(/\n/g,' '),d);
  for(const q of [S.namen,T.gemmen,T.uniques,T.basen])for(const [d,e] of Object.entries(q))namen.set(e.toLowerCase(),d);for(const [d,v] of Object.entries(LX))namen.set(v[0].toLowerCase(),d);for(const [d,x] of Object.entries(T.doppel||{}))for(const e of Object.values(x))namen.set(e.toLowerCase(),d);
- lang=Object.entries(T.basen).map(([d,e])=>[e,d]).sort((a,b)=>b[0].length-a[0].length)}
+ for(const [d,l] of Object.entries(T.basenDoppel||{}))for(const x of l)namen.set(x[1].toLowerCase(),d);
+ lang=[...Object.entries(T.basen).map(([d,e])=>[e,d]),...Object.entries(T.basenDoppel||{}).flatMap(([d,l])=>l.map(x=>[x[1],d]))].sort((a,b)=>b[0].length-a[0].length)}
 const name=n=>{laden();return namen.get(n.toLowerCase())||null};
 const KLASSE=Object.fromEntries(Object.entries(S.klassen).map(([d,e])=>[e.toLowerCase(),d]));
 Object.assign(KLASSE,{'augment':'Verstärkungen','augments':'Verstärkungen','bucklers':'Buckler','shields':'Schilde','foci':'Foki','uncut skill gems':'Ungeschnittene Gemmen','uncut support gems':'Ungeschnittene Gemmen','uncut spirit gems':'Ungeschnittene Gemmen','spirit gems':'Willensgemmen'});

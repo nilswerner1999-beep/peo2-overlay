@@ -7,7 +7,7 @@ const von=char=>VON[char?.build]||null;
 const stufe=(b,st)=>b.stufen.find(x=>st<=x.bis)||b.stufen.at(-1);
 // Wer den Abschnitt schon fertig hat, bekommt den naechsten, auch wenn die Stufe noch nicht reicht. char.vorgerueckt: {id, ab}
 const lv=char=>char?.vorgerueckt?.id===char?.build?Math.max(char.stufe,char.vorgerueckt?.ab||0):char.stufe;
-const deB={};for(const [d,e] of Object.entries(T.basen))deB[e]??=d;
+const deB={};for(const [d,e] of Object.entries(T.basen))deB[e]??=d;for(const [d,l] of Object.entries(T.basenDoppel||{}))for(const x of l)deB[x[1]]??=d;
 // Punkte dieser Stufe: noch offen (in sinnvoller Reihenfolge), nicht (mehr) im Build, und zu welchem Waffensatz sie gehoeren
 function plan(char,st=lv(char)){const b=von(char);if(!b)return null;const g=b.baeume[stufe(b,st).baum],da=new Set(char.belegt||[]),ziel=new Set(g.p);const satz={};for(const n of [1,2])for(const i of g['s'+n])satz[i]=n;
  return{offen:g.p.filter(i=>!da.has(i)),zuviel:(char.belegt||[]).filter(i=>!ziel.has(i)),satz,gesamt:zahl(g.p,satz),frei:zahl(g.p.filter(i=>!da.has(i)),satz)}}

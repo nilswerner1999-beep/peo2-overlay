@@ -27,6 +27,9 @@ const ZWEI=new Set(['Two Hand Sword','Two Hand Axe','Two Hand Mace','Warstaff','
 const namenLang=Object.keys(T.basen).sort((a,b)=>b.length-a.length);
 // Magische Items tragen Zusaetze im Namen: laengste bekannte Basis suchen
 function basisSuche(it){for(const n of [it.basis,it.basis.replace(/ \(hochwertig\)$/,''),it.basis.replace(/^Außergewöhnliche[rs]? /,'')])if(T.basen[n])return n;const l=it.basis.toLowerCase();return namenLang.find(n=>n.length>4&&l.includes(n.toLowerCase()))||null}
+// Sieben deutsche Namen stehen fuer mehrere Basen (drei verschiedene „Verzierte Langschwerter“). Klasse, Attribute und Stufe sagen, welche es ist
+function welche(it){const l=Object.hasOwn(T.basenDoppel||{},it.basisRein||'')?T.basenDoppel[it.basisRein]:null;if(!l)return null;const k=it.klasse||'',e=it.erfordert;let m=l.filter(x=>/One Hand/.test(x[2])?/Einhand/i.test(k):/Two Hand/.test(x[2])?!/Einhand/i.test(k):true);if(!m.length)m=l;
+ return m.find(x=>x[3]===e.staerke&&x[4]===e.geschick&&x[5]===e.intelligenz)||m.filter(x=>x[0]<=e.stufe).at(-1)||m[0]}
 const KL=[[/^helme?$/i,'helm'],[/^körperrüst/i,'koerper'],[/^handschuhe/i,'handschuhe'],[/^stiefel/i,'stiefel'],[/^gürtel/i,'guertel'],[/^amulett/i,'amulett'],[/^ringe?$/i,'ring'],[/^(schilde?|buckler|fokus|foki|köcher|tartsche)/i,'nebenhand']];
 
 function lies(text){
@@ -47,7 +50,7 @@ function lies(text){
  if(it.waffe){let s=0;const art={};for(const t of teile)for(const z of t){const m=z.match(/^(Physischer Schaden|Elementarschaden|Feuerschaden|Kälteschaden|Blitzschaden|Chaosschaden): (.*)/);if(m){let a=0;for(const p of m[2].replace(/[.,](?=\d{3}\b)/g,'').matchAll(/(\d+)-(\d+)/g))a+=(+p[1]+ +p[2])/2;art[m[1]]=a*aps;s+=a*aps}}it.kopf.dps=s;it.dpsArt=art;it.aps=aps}
  const erf=feld('Erfordert: ')||'';const e=r=>{const m=erf.match(r);return m?+m[1]:0};
  it.erfordert={stufe:e(/Stufe (\d+)/),staerke:e(/(\d+) (?:\(\w+\) )?(?:Str|Stärke)/),geschick:e(/(\d+) (?:\(\w+\) )?(?:Ges|Geschick)/),intelligenz:e(/(\d+) (?:\(\w+\) )?(?:Int)/)};
- it.basisRein=basisSuche(it);it.art=(it.basisRein&&T.art[it.basisRein])||(/^(?:Wegsteine?|Waystones?)$/i.test(it.klasse||'')?'Map':null);it.qualitaet=n('Qualität: ');
+ it.basisRein=basisSuche(it);it.art=(it.basisRein&&T.art[it.basisRein])||(/^(?:Wegsteine?|Waystones?)$/i.test(it.klasse||'')?'Map':null);it.qualitaet=n('Qualität: ');{const d=welche(it);if(d){it.basisEn=d[1];it.basisStufe=d[0];if(!(d[2] in ART))it.art=d[2]}}
  it.slot=ART[it.art]||(it.waffe||WAFFEN.has(it.art)?'waffe':null)||(it.art?null:(KL.find(([r])=>r.test(it.klasse))||[])[1]||null);
  it.zweihand=it.art?ZWEI.has(it.art):/^(zweihand|bögen|kampfstäbe|armbrüste|kriegsstäbe|stäbe|talismane)/i.test(it.klasse);
  // Mods

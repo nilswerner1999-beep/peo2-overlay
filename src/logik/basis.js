@@ -16,7 +16,7 @@ const STARK=/increased physical damage$|to level of all|increased movement speed
 // uniques: aktuelle Preisliste (n, b, div, z, c)
 // kampagne: nur Basen melden, die auch unbearbeitet gefragt sind (zusaetzliche Fassung, ueber 20 % Qualitaet, bruechiger Spitzenmodifikator)
 function pruefe(it,uniques=[],kampagne=false,gesperrt=[]){if(!it?.slot||it.verderbt||it.gespiegelt||/Einzigartig/.test(it.seltenheit)||!it.basisRein)return null;
- const en=T.basen[it.basisRein],normal=/Normal/.test(it.seltenheit),magisch=/Magisch/.test(it.seltenheit),selten=/Selten/.test(it.seltenheit),schmuck=SCHMUCK.has(it.slot);
+ const en=it.basisEn||T.basen[it.basisRein],normal=/Normal/.test(it.seltenheit),magisch=/Magisch/.test(it.seltenheit),selten=/Selten/.test(it.seltenheit),schmuck=SCHMUCK.has(it.slot);
  const gut=A.has(en),ok=B.has(en),z=ziel(it),hoch=it.ilvl>=z,gruende=[];let punkte=0,tun='',art='basis';const g=MARKT[marktSlot(it)]||{};
  const fass=!schmuck&&it.fassungen>fassMax(it),qual=!schmuck&&it.qualitaet>20;
  if(fass)gruende.push(`Außergewöhnlich: ${it.fassungen} Fassungen, normal sind höchstens ${fassMax(it)}`);if(qual)gruende.push(`Außergewöhnlich: ${it.qualitaet} % Qualität, normal sind höchstens 20 %`);
