@@ -4888,5 +4888,19 @@
 "{}× Stufe {} zu {}× Stufe {} machen": "Turn {}× tier {} into {}× tier {}",
 "Drei gleiche an der Umschmiedewerkbank geben einen der nächsten Stufe.": "Three of the same at the Reforging Bench give one of the next tier.",
 "{} Stück, {}": "{} in total, {}",
-"Sitzung": "Session"
+"Sitzung": "Session",
+"Extra-Gebiet": "Extra area",
+"Extra-Gebiet Stufe {}. {}": "Extra area level {}. {}",
+"Extra-Gebiet, zählt getrennt von deinen Karten. Die Zeit im Versteck zählt nicht mit.": "Extra area, counted separately from your maps. Time in the hideout does not count.",
+"Zwischenebene in {}. Die Uhr läuft weiter.": "Sub-area in {}. The clock keeps running.",
+"Zurück in {}": "Back in {}",
+"{} hat {} gedauert": "{} took {}",
+"extra": "extra",
+"Kein Schadensknopf: Sie trifft nur alle 6 Sekunden. Sie ist deine Quelle für Schock, senkt 8 Sekunden lang den Blitzwiderstand und lädt Vergrabene Klingen auf. Deshalb nur vor Bossen und großen Gruppen.": "Not a damage button: it only hits every 6 seconds. It is your source of Shock, lowers Lightning Resistance for 8 seconds and charges Buried Blades. So use it only before bosses and large packs.",
+"Ausprobieren: Klingenleitung als Verstärker": "Trying out: Blade Conduit as a booster",
+"„Aufladen“ statt „Übergreifender Boden“: Schockt sie etwas, macht dein ganzer Schaden 5 Sekunden lang 25 % extra als Blitz. Dazu „Potente Anfälligkeit“ statt „Amplifikation“: 30 % mehr Wirkung auf den Blitzwiderstand. Nachteil: „Aufladen“ halbiert die Chance auf Schock. Schockt sie Bosse nicht mehr, wieder zurücktauschen.": "“Innervate” instead of “Encroaching Ground”: if it shocks something, all your damage gains 25% extra as Lightning for 5 seconds. Also “Potent Exposure” instead of “Amplification”: 30% more effect on Lightning Resistance. Downside: “Innervate” halves the chance to Shock. If it no longer shocks bosses, swap back.",
+"Ausprobieren: Klingen aufladen": "Trying out: charging blades",
+"„Regen aus Stahl“ oder „Erdklingen“ zuerst, dann „Klingenleitung“: Sie lädt alle Klingen in ihrer Nähe auf, und die schießen 4 Sekunden lang selbst Blitze. So lohnt sich der Knopf am Boss am meisten.": "“Rain of Steel” or “Earthrend” first, then “Blade Conduit”: it charges all blades near it, and they fire lightning themselves for 4 seconds. That is when the button pays off most on a boss.",
+"Ausprobieren: Einschüchtern für Bosse": "Trying out: Intimidate for bosses",
+"Viele der besten Spieler nehmen zusätzlich den Kriegsschrei „Einschüchtern“ mit „Unermüdlich“. Platz dafür ist auf Taste Q statt „Erdklingen“.": "Many of the top players also take the warcry “Intimidate” with “Tireless”. It fits on key Q instead of “Earthrend”."
 }
