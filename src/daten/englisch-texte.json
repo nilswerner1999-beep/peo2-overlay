@@ -5074,5 +5074,13 @@
 "Im Spiel verschieben": "Move in game",
 "Die Zeile sitzt wieder unten": "The bar is back at the bottom",
 "Einmal probieren": "Worth one try",
-"{} ist die höchste Stufe. {}: {} hast du": "{} is the top tier. {}: you have {}"
+"{} ist die höchste Stufe. {}: {} hast du": "{} is the top tier. {}: you have {}",
+"vom besten Teil, mehr geht nicht": "of the best possible item, no more room",
+"Start": "Start",
+"Keine Werte geändert": "No stats changed",
+"vom besten Teil, möglich bis {} %": "of the best item, up to {}% possible",
+"möglich bis {} %": "up to {}% possible",
+"mehr geht nicht": "no more room",
+"{} von {} getroffen": "{} of {} hit",
+"Bisher benutzt": "Used so far"
 }

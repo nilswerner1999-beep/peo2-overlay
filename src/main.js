@@ -166,7 +166,7 @@ async function itemPruefen(){
   for(let i=0;i<30&&win.ablageNr()===nr;i++)await new Promise(f=>setTimeout(f,20));
   let o;if(win.ablageNr()===nr)o={fehler:'Nichts kopiert. Maus direkt aufs Item halten. Läuft das Spiel als Administrator, starte auch das Overlay als Administrator.'};
   else{await new Promise(f=>setTimeout(f,30));const t=await clipboard.readText();const d=screen.getDisplayNearestPoint(maus).bounds;o=dienst.bewerte(t,{links:(maus.x-d.x)/d.height,rechts:(d.x+d.width-maus.x)/d.height,oben:(maus.y-d.y)/d.height});if(o.gelernt)panel.webContents.send('neu');if(o.angelegt)panel.webContents.send('neu')}
-  if(o.leiter||hud?._planDa)hudSenden();if(o.leiter){for(const t of(o.leiter.neuGut||[]).slice(0,1))if(!o.treffer)hypeZeig({art:'craft',text:t,n:o.leiter.gut.length,wert:1})}karteZeigen(o,maus);itemJubel(o);preisKlang(o);return o;
+  if(panel.isVisible()&&!o.fehler)panel.webContents.send('craftneu');if(o.leiter||hud?._planDa)hudSenden();if(o.leiter){for(const t of(o.leiter.neuGut||[]).slice(0,1))if(!o.treffer)hypeZeig({art:'craft',text:t,n:o.leiter.gut.length,wert:1})}karteZeigen(o,maus);itemJubel(o);preisKlang(o);return o;
  }finally{laeuft=false}}
 function karteZeigen(o,maus){karte._maus=maus;karte._mehr=!o.kurz||!!o.angelegt||!!o.fehler;karte.webContents.send('item',{...o,_fest:!!karte._fest});globalShortcut.register('Escape',karteWeg)}
 function karteLegen(h){const o=karte._fest?karte._ort:null,m=karte._maus||{x:0,y:0};const d=screen.getDisplayNearestPoint(o||m).workArea;const z={klein:.9,gross:1.14}[dienst._s().schrift]||1,b=Math.round(400*z);h=Math.min(Math.ceil(h),d.height-20);
