@@ -55,6 +55,8 @@ function stufe(c){const F=L.F,B=F,T=30,v=new Float32Array(B*T);for(let j=0;j<T;j
  // Ganz nach rechts gehen, dann nach links lesen. Bleibt daneben etwas Unklares stehen, gibt es keine Stufe statt einer falschen
  let b=a;for(let k=0;k<4;k++){const r=suche(rechts(b)-1,Math.min(66,rechts(b)+5),b.y-2,b.y+2);if(r.g<.66||Math.abs(r.y+r.h-unten)>2)break;b=r}
  let n=b.z;for(let k=0;k<5;k++){const l=suche(Math.max(1,b.x-15),b.x-4,b.y-2,b.y+2),nah=rechts(l)<=b.x+2&&b.x-rechts(l)<=5&&Math.abs(l.y+l.h-unten)<=2;if(l.g<.7||!nah){if(l.g>.55&&tinte(v,B,l)>.85*tinte(v,B,b))return null;break}n=l.z+n;b=l}const i=ROEM.indexOf(n);return i>0?i:null}
+// II oder III unten rechts auf groesseren und perfekten Sphaeren: helle senkrechte Striche mit dunklem Rand, alle 6 Punkte einer. Ohne Striche ist es die normale Sorte
+function sorte(c){const F=L.F,l=(x,y)=>{const p=(y*F+x)*3;return Math.min(c[p],c[p+1],c[p+2])},strich=(x,y)=>{let n=0;for(let j=0;j<11;j++){const m=(l(x,y+j)+l(x+1,y+j))/2;if(m>110&&l(x-1,y+j)<m*.45&&l(x+3,y+j)<m*.45)n++}return n>=8};let b=1;for(let y=45;y<=52;y++)for(let x=54;x<=64;x++){if(!strich(x,y))continue;let n=1;for(let k=1;k<4&&[0,-1,1].some(d=>strich(x-6*k+d,y));k++)n++;if(n>b)b=n}return b>3?1:b}
 // Auf hellen Symbolen verschwimmt die Zahl. Dann hilft eine strenge Helligkeit, mehrere Stufen stimmen ab
 function hart(px,W,H,rgb,x,y){const st={};for(const [dx,dy] of [[0,0],[1,0],[0,1],[-1,0],[0,-1]]){if(x+dx<0||y+dy<0||x+dx+L.F>W||y+dy+L.F>H)continue;const c=L.zelle(px,W,x+dx,y+dy,rgb);for(const h of [205,225,240,250]){const n=L.menge(c,h);if(n!==null)st[n]=(st[n]||0)+1}}const l=Object.entries(st).sort((a,b)=>b[1]-a[1]);return l.length&&(!l[1]||l[0][1]>=l[1][1]*2)?+l[0][0]:null}
 // Jede Ziffer ist weiss mit einem schwarzen Rand von einem Punkt. Der Rand bleibt auch dort dunkel, wo ein helles Symbol bis an die Zahl reicht.
@@ -89,4 +91,4 @@ const kurveVon=(px,W,H,rgb,atlas,l)=>bauen(atlas).tonkurve(l.slice(0,10).map(([x
 // Atlas von der Platte, je Stand einmal
 let platte=null;function laden(datei){if(!datei)return null;try{const fs=require('fs'),z=fs.statSync(datei).mtimeMs;if(platte?.datei!==datei||platte.z!==z){const b=fs.readFileSync(datei),n=b.readUInt32LE(0),ids=JSON.parse(b.subarray(4,4+n).toString('utf8'));platte={datei,z,a:{ids,px:new Uint8Array(b.buffer,b.byteOffset+4+n,ids.length*N*N*4)}}}return platte.a}catch{return null}}
 const packen=(ids,stuecke)=>{const k=Buffer.from(JSON.stringify(ids)),l=Buffer.alloc(4);l.writeUInt32LE(k.length);return Buffer.concat([l,k,...stuecke])};
-module.exports={rand,stufe,einzeln,kurveVon,laden,packen,N,felder,lies,hole,werk,zahl,KURVEN};
+module.exports={rand,stufe,sorte,einzeln,kurveVon,laden,packen,N,felder,lies,hole,werk,zahl,KURVEN};

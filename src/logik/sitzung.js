@@ -21,7 +21,7 @@ module.exports=(jetzt=Date.now)=>{const leer=()=>({start:null,karten:[],tode:0,v
     // Ueber einen Zwischenhalt zurueck in eine Karte von eben: Sie laeuft weiter
     const i=S.karten.slice(-4).findLast(k=>k.key===key);if(i&&e.saat){S.karten.splice(S.karten.indexOf(i),1);S.karten.push(i);a=i;a.seit=t;a.neben=null;return{zurueck:true,war:true,name:i.name,zone:von&&{name:von.name,dauer:dauer(von.zeit)}}}
     // Erst mit der naechsten Karte ist die vorige wirklich fertig: Zwischendurch geht man oft ins Versteck
-    const davor=a&&a.zeit>=120e3?a:null;a={key,name:o.name||'Karte',stufe:e.stufe,boss:o.boss,zeit:0,seit:t,tode:0,gemeldet:0,...(zone?{zone:true}:{})};S.karten.push(a);if(S.karten.length>200)S.karten.shift();return{neu:a,nr:nr(),davor,davorDauer:davor?dauer(davor.zeit):null}}
+    const davor=a&&a.zeit>=120e3?a:null;a={key,name:o.name||'Karte',stufe:e.stufe,boss:o.boss,zeit:0,seit:t,ab:t,tode:0,gemeldet:0,...(zone?{zone:true}:{})};S.karten.push(a);if(S.karten.length>200)S.karten.shift();return{neu:a,nr:nr(),davor,davorDauer:davor?dauer(davor.zeit):null}}
    // Nebengebiete einer Karte (Riss, Abgrund, Boss) zaehlen weiter mit
    if(!o.ruhe&&a?.seit&&e.stufe>=65){a.neben=o.name;return{neben:true,name:o.name,in:a.name}}
    const war=a?.seit?a:null;halt(t);if(o.ruhe&&war&&war.zeit-war.gemeldet>=45e3){const erst=!war.gemeldet;war.gemeldet=war.zeit;return{pause:war,erst,dauer:dauer(war.zeit),nr:nr()}}return{ruhe:o.ruhe,name:o.name}},

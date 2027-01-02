@@ -71,6 +71,8 @@ function faden(d){if(zu)return Promise.resolve({fehlt:'ende'});let f=FAEDEN[d.ar
 // Offener Atlas-Baum: welcher es ist und welche Punkte leuchten
 const atlas=bild=>{const g=bild.getSize();return faden({art:'atlas',px:new Uint8Array(bild.toBitmap()),w:g.width,h:g.height})};
 const baum=(bild,alt,start,mehr)=>{const g=bild.getSize();return faden({art:'baum',px:new Uint8Array(bild.toBitmap()),w:g.width,h:g.height,alt,start,mehr})};
+// Offene Tasche rechts unten. Andere Aufloesungen werden auf 1440 Pixel Hoehe gebracht, gebraucht wird nur der rechte Rand
+function tasche(bild,gelernt,bilder){const g=bild.getSize(),s=g.height/1440,w=Math.round(900*s);if(w>g.width||g.height<700)return Promise.resolve({fehlt:'klein'});let t=bild.crop({x:g.width-w,y:0,width:w,height:g.height});if(s!==1)t=t.resize({width:900,height:1440,quality:'best'});const z=t.getSize();return faden({art:'tasche',px:new Uint8Array(t.toBitmap()),w:z.width,h:z.height,gelernt,bilder,genau:s===1})}
 // Offenes Truhenfach, links oben. Andere Aufloesungen werden auf 1440 Pixel Hoehe gebracht
 function truhe(bild,hoehe=bild.getSize().height,gelernt,bilder){const {BREIT,HOCH}=require('./logik/truhelesen'),s=hoehe/1440,g=bild.getSize(),w=Math.round(BREIT*s),h=Math.round(HOCH*s);if(w>g.width||h>g.height)return Promise.resolve({fehlt:'klein'});let t=bild.crop({x:0,y:0,width:w,height:h});if(s!==1)t=t.resize({width:BREIT,height:HOCH,quality:'best'});const z=t.getSize();return faden({art:'truhe',px:new Uint8Array(t.toBitmap()),w:z.width,h:z.height,gelernt,bilder,genau:s===1})}
 // Steht links ueberhaupt eine Truhe? Geht in wenigen Millisekunden und spart die Suche nach Baum und Charakterfenster
@@ -108,4 +110,4 @@ function markt(bild,kennt=()=>true,hoehe=bild.getSize().height){return danach(as
    for(const a of gut){const z=gut.filter(x=>Math.abs(mitte(x)-mitte(a))<24),li=f(z.filter(x=>x.bbox.x1<mx-60)),re=f(z.filter(x=>x.bbox.x0>mx+60));if(li&&re&&kennt(li,re))return{will:li,biete:re,a:n[0],b:n[1]}}}return null},15000)}
 // Brunnen der Seelen: drei Werte untereinander in der Bildmitte. Gibt alle gelesenen Zeilen zurueck, zugeordnet wird in wege.js
 const brunnen=b=>danach(async()=>{const q=stueck(b,-1e4-520,230,1040,860,1.5);if(!q)return null;const k=await start(),o=new Set();for(const t of [.5,.66])for(const z of (await streifen(k,...q,t,'6','')).split(/\r?\n/)){const x=z.trim();if(x.replace(/[^\p{L}]/gu,'').length>=7)o.add(x)}return[...o]},15000);
-module.exports={atlas,brunnen,wegFach,schirm,vital,welt,markt,truheOffen,truheReiter,reiterAnders,xp,bilder:()=>bilder,baum,truhe,plaetze,leiste,ende,aufnahme,ausBild,start};
+module.exports={atlas,brunnen,wegFach,schirm,vital,welt,markt,truheOffen,truheReiter,reiterAnders,xp,bilder:()=>bilder,baum,truhe,tasche,plaetze,leiste,ende,aufnahme,ausBild,start};
