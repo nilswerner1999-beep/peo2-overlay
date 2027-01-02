@@ -104,4 +104,6 @@ function markt(bild,kennt=()=>true,hoehe=bild.getSize().height){return danach(as
    const v=w.filter(x=>/^[\d.,]+:[\d.,]+$/.test(x.text)).sort((p,q)=>q.confidence-p.confidence)[0];if(!v)continue;const n=v.text.split(':').map(x=>parseFloat(x.replace(/\.(?=\d{3}\b)/g,'').replace(',','.'))),mx=(v.bbox.x0+v.bbox.x1)/2;if(!n.every(x=>x>0))continue;
    const mitte=x=>(x.bbox.y0+x.bbox.y1)/2,gut=w.filter(x=>/\p{L}{2}/u.test(x.text)),f=l=>l.sort((p,q)=>p.bbox.x0-q.bbox.x0).map(x=>x.text.replace(/[^\p{L}\d'()-]/gu,'')).join(' ');
    for(const a of gut){const z=gut.filter(x=>Math.abs(mitte(x)-mitte(a))<24),li=f(z.filter(x=>x.bbox.x1<mx-60)),re=f(z.filter(x=>x.bbox.x0>mx+60));if(li&&re&&kennt(li,re))return{will:li,biete:re,a:n[0],b:n[1]}}}return null},15000)}
-module.exports={wegFach,schirm,vital,welt,markt,truheOffen,truheReiter,reiterAnders,xp,bilder:()=>bilder,baum,truhe,plaetze,leiste,ende,aufnahme,ausBild,start};
+// Brunnen der Seelen: drei Werte untereinander in der Bildmitte. Gibt alle gelesenen Zeilen zurueck, zugeordnet wird in wege.js
+const brunnen=b=>danach(async()=>{const q=stueck(b,-1e4-520,230,1040,860,1.5);if(!q)return null;const k=await start(),o=new Set();for(const t of [.5,.66])for(const z of (await streifen(k,...q,t,'6','')).split(/\r?\n/)){const x=z.trim();if(x.replace(/[^\p{L}]/gu,'').length>=7)o.add(x)}return[...o]},15000);
+module.exports={brunnen,wegFach,schirm,vital,welt,markt,truheOffen,truheReiter,reiterAnders,xp,bilder:()=>bilder,baum,truhe,plaetze,leiste,ende,aufnahme,ausBild,start};

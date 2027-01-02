@@ -11,13 +11,13 @@ function plan(it,g,preis,{ich=true}={}){if(!it?.slot||!/Selten/.test(it.seltenhe
  if(it.mods.some(m=>m.bruechig)||/\(fractured\)|Brüchiger Gegenstand/i.test(it.roh||''))return{fehler:'Das Teil hat schon einen brüchigen Wert. Umschmieden geht nur einmal.'};
  const gr=gruppe(it),p=P.pool(it);if(!gr||!p)return{fehler:'Für diese Basis habe ich keine Tabelle.'};
  const stufe=it.ilvl<=64?'n':'g',min=stufe==='n'?0:35,id=MAT[gr][stufe],ex=preis(id);
- const belegt=new Set(it.mods.filter(m=>m.ref).map(m=>m.ref.toLowerCase())),seite={P:[],S:[]};
- for(const x of p.gruppen){if(!seite[x.s]||x.best.l<min||x.w.some(w=>belegt.has(w.n)))continue;seite[x.s].push(x.w.reduce((a,w)=>a+C.modWert(w,g,it,ich),0))}
+ const belegt=new Set(it.mods.filter(m=>m.ref).map(m=>m.ref.toLowerCase())),seite={P:[],S:[]},gewS={P:[],S:[]},wg=C.gew(it,p.typ);
+ for(const x of p.gruppen){if(!seite[x.s]||x.best.l<min||x.w.some(w=>belegt.has(w.n)))continue;seite[x.s].push(x.w.reduce((a,w)=>a+C.modWert(w,g,it,ich),0));gewS[x.s].push(wg(x))}
  const top=Object.fromEntries(['P','S'].map(s=>[s,Math.max(0,...seite[s])])),gesamt=Math.max(top.P,top.S);if(!gesamt)return{fehler:'Für diese Basis habe ich keine Tabelle.'};
  const wert=m=>m.key&&g[m.key]?C.modWert({key:m.key,wert:m.wert},g,it,ich):0;
  const schlecht=it.mods.filter(m=>['P','S'].includes(m.art)&&!/entweiht/i.test(m.zeile||'')&&!FEST.test(m.ref||'')&&wert(m)<top[m.art]*.25);
  if(!schlecht.length)return{fehler:'Kein Wert ist so schwach, dass sich der Tausch lohnt.'};
- const marken=schlecht.map(m=>{const l=seite[m.art],c=l.length?l.filter(v=>v>=top[m.art]*.45&&v>=gesamt*.15).length/l.length:0;return{t:m.text,seite:m.art==='P'?'Präfix':'Suffix',chance:c}});
+ const marken=schlecht.map(m=>{const l=seite[m.art],gw=gewS[m.art],ges=gw.reduce((a,b)=>a+b,0),c=ges?l.reduce((a,v,i)=>a+(v>=top[m.art]*.45&&v>=gesamt*.15?gw[i]:0),0)/ges:0;return{t:m.text,seite:m.art==='P'?'Präfix':'Suffix',chance:c}});
  const mind=1-marken.reduce((a,m)=>a*(1-m.chance),1);
  return{name:it.name,slot:it.slot,ilvl:it.ilvl,mat:{id,n:name(id),preis:ex},anzahl:marken.length,kosten:ex===null?null:ex*marken.length,marken,mind}}
 // Auf-Werten: nur ganz am Anfang der Kampagne

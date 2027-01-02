@@ -42,9 +42,12 @@ async function fuehrEnde(){const f=fuehren;if(!f)return;fuehren=null;clearTimeou
 async function fuehrTaste(){const f=fuehren,doppelt=Date.now()-f3Zeit<700;f3Zeit=Date.now();if(doppelt)return fuehrEnde();if(f.liest)return;f.liest=true;try{const vor={...(dienst._s().faecher||{})},b=await aufnahme(),r=await charakterLesen(b,true,false,f.art==='baum');if(fuehren!==f)return;for(const [k,t] of Object.entries(dienst._s().faecher||{}))if(vor[k]!==t&&FN[k])f.fertig.add(k);f.fehler=r?.fehler||'';klang(r?.fehler?'nichts':'gut',.6)}catch(e){f.fehler='Ablesen fehlgeschlagen: '+e.message}finally{f.liest=false}
  if(f.art==='auffrischen'&&!dienst.wieder().offen||f.art==='baum'&&!f.fehler&&!dienst.zustand().char.baumRest)return fuehrEnde();fuehrZeig()}
 let ortWo=null;
+// Nach dem Entweihen: Steht der Brunnen der Seelen offen, liest die Taste die drei Werte und nennt den besten. Sonst macht sie, was sie immer macht
+async function brunnenTaste(){liestGerade=true;try{const r=dienst.brunnenLies(await lesen.brunnen(await aufnahme())||[]);if(!r)return false;klang('gut',.6);hypeZeig({art:'hinweis',t:r.egal?'Keiner hilft dir viel':`Nimm: ${r.best}`,z:r.egal?`Am ehesten: ${r.best}`:r.gut?'Das ist einer deiner Wunschwerte.':'Kein Wunschwert dabei, das ist der beste der drei.',bild:'haken',w:1});hudSenden();return true}catch{return false}finally{liestGerade=false}}
 async function panelZeigen(auf){
  if(hudZiehen){hudFertig();if(typeof auf!=='string')return}
  if(fuehren&&typeof auf!=='string')return fuehrTaste();
+ if(typeof auf!=='string'&&!panel.isVisible()&&!liestGerade&&spielHwnd&&win.vorne()===spielHwnd&&dienst.brunnenWartet()&&await brunnenTaste())return;
  const doppelt=Date.now()-f3Zeit<700;f3Zeit=Date.now();if(panel._geht)panelAus();let bildNeu=null;let ziel=typeof auf==='string'?auf:zielMerk&&zielMerk.bis>Date.now()?zielMerk.ziel:null;zielMerk=null;
  // Angepinnt: F3 liest nur ab, das Fenster bleibt stehen. Zweimal schnell F3 schliesst es trotzdem
  if(panel.isVisible()&&dienst._s().angepinnt){if(doppelt)return panelWeg();if(liestGerade)return;liestGerade=true;if(spielHwnd&&win.vorne()!==spielHwnd)win.nachVorne(spielHwnd);try{const r=await lesenLaut();if(panel.isVisible()&&!panel._geht)hypeZeig({art:'hinweis',t:r?.fehler?'Nicht erkannt':'Abgelesen',z:r?.fehler||r?.ok||'',bild:r?.fehler?'warnung':'haken',w:1,l:[`Angepinnt: Zweimal schnell ${dienst._s().tastePanel} schließt das Fenster.`]})}catch{}finally{liestGerade=false}return}
@@ -104,18 +107,21 @@ function hypeProbe(id){const k=id&&HYP.BEISPIEL[id]?id:SHOW.IDS[probeNr++%SHOW.I
 const klangOrdner=()=>{const o=path.join(app.getPath('music'),'PoE2-Overlay');fs.mkdirSync(o,{recursive:true});return o};
 const klang=(n,v=1,schritt)=>{const l=lautJetzt()*v;if(hype&&l>0)hype.webContents.send('klang',{n,laut:l,schritt})};
 // ---- Kartenleiste im Spiel. Nur in Karten, nie in Stadt oder Versteck
-const HUD={b:470,h:34,cb:314};// Selbst verschoben: gemerkt als Anteil am Bildschirm, damit es auf jeder Aufloesung passt
+const HUD={b:470,h:34,cb:380};// Selbst verschoben: gemerkt als Anteil am Bildschirm, damit es auf jeder Aufloesung passt
 const hudPlatz=d=>{const z=zoomVon(d),hh=Math.round(HUD.h*z),b=Math.round(HUD.b*z),p=dienst._s().hudPos;if(p&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1)return{x:d.x+Math.round(p.x*(d.width-b)),y:d.y+Math.round(p.y*(d.height-hh)),width:b,height:hh};return{x:d.x+Math.round(d.height*.611)-4,y:d.y+d.height-Math.round(d.height*.0225)-hh,width:Math.round(HUD.b*z),height:hh}};
 // Verschieben: Solange das laeuft, nimmt die Zeile die Maus an. Sonst gehen Klicks immer ins Spiel
 let hudZiehen=null;function hudVerschieben(){if(!hud)return false;if(panel.isVisible())panelWeg();clearTimeout(hudZiehen);hudZiehen=setTimeout(hudFertig,12e4);setTimeout(hudSenden,260);return true}
 function hudFertig(){if(!hudZiehen)return;clearTimeout(hudZiehen);hudZiehen=null;hud._zug=null;hud.setIgnoreMouseEvents(true,{forward:true});hud.hide();hudSenden()}
 function hudZug(art){if(!hudZiehen)return;const c=screen.getCursorScreenPoint(),b=hud.getBounds();if(art==='los')hud._zug={x:c.x-b.x,y:c.y-b.y};else if(hud._zug){const d=spielSchirm().bounds,x=Math.max(d.x,Math.min(d.x+d.width-b.width,c.x-hud._zug.x)),y=Math.max(d.y,Math.min(d.y+d.height-b.height,c.y-hud._zug.y));hud.setBounds({x,y,width:b.width,height:b.height});if(art==='ende'){hud._zug=null;dienst.setze('hudPos',{x:(x-d.x)/Math.max(1,d.width-b.width),y:(y-d.y)/Math.max(1,d.height-b.height)})}}}
+// Der Craft-Plan steht, wo du ihn hinziehst. Sonst oben in der Mitte zwischen Truhe und Inventar
+const planPlatz=d=>{const z=zoomVon(d),b=Math.min(d.width,Math.round(HUD.cb*z)),h=Math.round(d.height*.9),p=dienst._s().planPos;return p&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1?{x:d.x+Math.round(p.x*(d.width-b)),y:d.y+Math.round(p.y*d.height*.7),width:b,height:h}:{x:d.x+Math.round((d.width-b)/2),y:d.y+Math.round(d.height*.07),width:b,height:h}};
+function planZug(art){if(!hud?._planDa)return;const c=screen.getCursorScreenPoint(),b=hud.getBounds(),d=spielSchirm().bounds;if(art==='los'){hud._zugP={x:c.x-b.x,y:c.y-b.y};return}if(!hud._zugP)return;const x=Math.max(d.x,Math.min(d.x+d.width-b.width,c.x-hud._zugP.x)),y=Math.max(d.y,Math.min(d.y+Math.round(d.height*.7),c.y-hud._zugP.y));hud.setBounds({x,y,width:b.width,height:b.height});if(art==='ende'){hud._zugP=null;dienst.setze('planPos',{x:(x-d.x)/Math.max(1,d.width-b.width),y:(y-d.y)/Math.max(1,d.height*.7)})}}
 // Liegt das grosse Fenster an derselben Stelle, geht das Fenster vor und die Leiste bleibt weg
 const hudVerdeckt=h=>{if(!panel?.isVisible())return false;const p=panel.getBounds();return p.x<h.x+h.width&&p.x+p.width>h.x&&p.y<h.y+h.height&&p.y+p.height>h.y};
 function hudSenden(){if(!hud||TEST&&!hud._test)return;const s=dienst._s(),v=SHOW.voll(s.show),d=spielSchirm().bounds;
  if(hudZiehen){if(!hud._zug)hud.setBounds(hudPlatz(d));hud.setIgnoreMouseEvents(false);hud.webContents.send('hud',{schieben:true,z:zoomVon(d),eigen:!!s.hudPos});if(!hud.isVisible()){hud.showInactive();hud.moveTop()}return}
  // Beim Craften steht statt der Leiste der Craft-Begleiter da, zwischen Truhe und Inventar
- const lt=spielVorn()&&!panel.isVisible()&&(hud._plan=dienst.leiterZeigen(ruheOrt,log.pfad))?dienst.leiterJetzt():null;if(lt?.schritte){hud._planDa=true;hud.setBounds({x:d.x+Math.round((d.width-HUD.cb)/2),y:d.y+Math.round(d.height*.1),width:HUD.cb,height:Math.min(820,Math.round(d.height*.88))});hud.webContents.send('hud',{leiter:lt,taste:s.tasteItem,ruhig:s.bewegung===false});if(!hud.isVisible()){hud.showInactive();hud.moveTop()}return}
+ const lt=spielVorn()&&!panel.isVisible()&&(hud._plan=dienst.leiterZeigen(ruheOrt,log.pfad))?dienst.leiterJetzt():null;if(lt?.schritte){hud._planDa=true;hud._zugP||hud.setBounds(planPlatz(d));hud.webContents.send('hud',{leiter:lt,z:zoomVon(d),taste:s.tasteItem,ruhig:s.bewegung===false});if(!hud.isVisible()){hud.showInactive();hud.moveTop()}return}
  const l=v.leiste?dienst.leiste():null;if(l?.reise&&statVoll){const k=stat?.kurz();l.reise.aktMs=k?.akte?.[l.reise.akt]?.ms??null}const an=!!l&&(!ruheOrt||!!l.rast)&&spielVorn()&&!hudVerdeckt(hudPlatz(d));const planWeg=hud._planDa;hud._planDa=false;if(!an){if(hud.isVisible()){if(planWeg&&spielVorn()&&!panel.isVisible()){hud._raus=Date.now()+320;hud.webContents.send('hud',{raus:true});setTimeout(hudSenden,340)}else if(!(hud._raus>Date.now()))hud.hide()}return}
  // Schmale Zeile direkt ueber dem Erfahrungsbalken, links neben der Ritual-Anzeige. Der Platz aendert sich nie
  const z=zoomVon(d);hud.setBounds(hudPlatz(d));
@@ -166,7 +172,7 @@ async function itemPruefen(){
   for(let i=0;i<30&&win.ablageNr()===nr;i++)await new Promise(f=>setTimeout(f,20));
   let o;if(win.ablageNr()===nr)o={fehler:'Nichts kopiert. Maus direkt aufs Item halten. Läuft das Spiel als Administrator, starte auch das Overlay als Administrator.'};
   else{await new Promise(f=>setTimeout(f,30));const t=await clipboard.readText();const d=screen.getDisplayNearestPoint(maus).bounds;o=dienst.bewerte(t,{links:(maus.x-d.x)/d.height,rechts:(d.x+d.width-maus.x)/d.height,oben:(maus.y-d.y)/d.height});if(o.gelernt)panel.webContents.send('neu');if(o.angelegt)panel.webContents.send('neu')}
-  if(panel.isVisible()&&!o.fehler)panel.webContents.send('craftneu');if(o.leiter||hud?._planDa)hudSenden();if(o.leiter){for(const t of(o.leiter.neuGut||[]).slice(0,1))if(!o.treffer)hypeZeig({art:'craft',text:t,n:o.leiter.gut.length,wert:1})}karteZeigen(o,maus);itemJubel(o);preisKlang(o);return o;
+  if(panel.isVisible()&&!o.fehler)panel.webContents.send('craftneu');if(o.leiter||hud?._planDa)hudSenden();if(o.leiter){if((o.leiter.neuGut||[]).length&&!o.treffer)klang('amboss',.45)}karteZeigen(o,maus);itemJubel(o);preisKlang(o);return o;
  }finally{laeuft=false}}
 function karteZeigen(o,maus){karte._maus=maus;karte._mehr=!o.kurz||!!o.angelegt||!!o.fehler;karte.webContents.send('item',{...o,_fest:!!karte._fest});globalShortcut.register('Escape',karteWeg)}
 function karteLegen(h){const o=karte._fest?karte._ort:null,m=karte._maus||{x:0,y:0};const d=screen.getDisplayNearestPoint(o||m).workArea;const z={klein:.9,gross:1.14}[dienst._s().schrift]||1,b=Math.round(400*z);h=Math.min(Math.ceil(h),d.height-20);
@@ -257,7 +263,7 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='protokollWahl'){const r=await dialog.showOpenDialog(panel,{title:ue('Client.txt im Ordner „logs“ von Path of Exile 2 wählen'),filters:[{name:'Client.txt',extensions:['txt']}],properties:['openFile']});if(r.canceled)return{};const f=r.filePaths[0];if(!/client\.txt$/i.test(f))return{fehler:'Das ist nicht die Client.txt.'};dienst.setze('protokoll',{an:true,pfad:f});logStart();return{ok:true}}
  if(k==='killsFragen')return killsFragen();
  if(k==='baumMitlesen')return fuehrStart('baum');if(k==='auffrischen')return fuehrStart('auffrischen');
- if(k==='hudVerschieben')return hudVerschieben();if(k==='hudZug')return hudZug(a[0]);if(k==='hudFertig')return hudFertig();if(k==='hudNormal'){dienst.setze('hudPos',null);hudSenden();return true}
+ if(k==='hudVerschieben')return hudVerschieben();if(k==='hudZug')return hudZug(a[0]);if(k==='planZug')return planZug(a[0]);if(k==='planNormal'){dienst.setze('planPos',null);hudSenden();return true}if(k==='hudFertig')return hudFertig();if(k==='hudNormal'){dienst.setze('hudPos',null);hudSenden();return true}
  if(k==='hudMaus'){hud?.setIgnoreMouseEvents(!a[0],{forward:true});return}if(k==='hypeWeg'){hype?.hide();return}if(k==='hypeProbe')return hypeProbe(a[0]);
  if(k==='hypeLahm'){if(!lahmGesagt){lahmGesagt=true;dienst._s().sparTipp=true;meldung({t:'Gerade ruckelt es',z:'Ich zeige ab jetzt weniger Effekte. In den Einstellungen gibt es dafür den Sparmodus.',art:'tempo',w:2})}return}
  if(k==='klangProbe')return klang(String(a[0]||'glocke'));if(k==='hoeheZeig'){const h=dienst.zustand().char.hoehe?.[a[0]];if(!h)return false;h.c=SHOW.fuer(dienst._s().show,h.id);sende({...h,zeit:undefined},true);return true}
@@ -290,9 +296,9 @@ ipcMain.handle('ruf',async(e,k,...a)=>{
  if(k==='preisstand')return{...prStand,zugang:fs.existsSync(zugangDatei())};
  if(k==='build'){const b=dienst.buildDatei();const o=path.join(app.getPath('documents'),'My Games','Path of Exile 2','BuildPlanner');fs.mkdirSync(o,{recursive:true});const f=path.join(o,b.name+'.build');fs.writeFileSync(f,b.inhalt);return f}
  if(k==='mitte'){dienst.setze('leiste',null);dienst.setze('ansicht','leiste');aussehen();panel.setBounds(masse());return}
- if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||k==='skillsLesen'||k==='bilderPruefen'||k==='urteile'||k==='protokollEreignis'||k==='protokollRueckblick'||k==='meldungMerken'||k==='preisMeldungen'||k==='regelnNeu'||k==='problemBericht'||k==='startVorgabe'||k==='leiterSeh'||k==='gemStand'||k==='hoehepunkt'||k==='fund'||k==='todMerken'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
+ if(k.startsWith('_')||k==='daten'||k==='filterText'||k==='bewerte'||k==='ablesen'||k==='skillsLesen'||k==='bilderPruefen'||k==='urteile'||k==='protokollEreignis'||k==='protokollRueckblick'||k==='meldungMerken'||k==='preisMeldungen'||k==='regelnNeu'||k==='problemBericht'||k==='startVorgabe'||k==='leiterSeh'||k==='brunnenLies'||k==='gemStand'||k==='hoehepunkt'||k==='fund'||k==='todMerken'||typeof dienst[k]!=='function'||!Object.hasOwn(dienst,k))throw new Error('unbekannt: '+k);
  let vor=null;if(k==='setze'&&/^taste/.test(a[0])){vor=true;tasten(false,true)}
- const r=await dienst[k](...a);if(vor)waechter();if(k==='setze'&&['glas','schrift','bewegung','spar'].includes(a[0]))aussehen();if(['setze','showSetze','showEv','leiterStart','leiterStop','leiterFest'].includes(k))hudSenden();
+ const r=await dienst[k](...a);if(vor)waechter();if(k==='setze'&&['glas','schrift','bewegung','spar'].includes(a[0]))aussehen();if(['setze','showSetze','showEv','leiterStart','leiterStop','leiterFest','leiterWahl','leiterKorr','zielSetze'].includes(k))hudSenden();
  if(k==='setze'&&a[0]==='protokoll')logStart();if(k==='setze'&&a[0]==='mini'&&!a[1]?.an)miniWeg();
  if(k==='setze'&&a[0]==='sprache'){trayText();for(const w of [panel,karte,mini,hype,hud])w.webContents.reload()}if(k==='anlegen'||k==='zurueck')panel.webContents.send('neu');return r});
 app.on('second-instance',()=>panel&&(durch||!panel.isVisible())&&trayKlick());

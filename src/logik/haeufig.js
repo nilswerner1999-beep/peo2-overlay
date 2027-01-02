@@ -7,7 +7,8 @@ const FEST={Strength:500,Dexterity:500,Intelligence:500,IncreasedWeaponElemental
 const kurve=(q,rang)=>1000*Math.min(1,q*2**(rang-1)),Q={};
 const q=(k,[summe,n])=>{if(Q[k])return Q[k];let a=.0001,b=1;for(let i=0;i<40;i++){const m=(a+b)/2;let s=0;for(let r=1;r<=n;r++)s+=kurve(m,r);if(s<summe)a=m;else b=m}return Q[k]=(a+b)/2};
 // gruppe: Name der Modifikatorgruppe, rang: 1 ist die beste Stufe
-function gewicht(gruppe,rang,{waffe=false,slot='',text=''}={}){if(gruppe==='LocalPhysicalDamagePercent')return[25,50,100,200,400][rang-1]||1000;
+// n: Zahl der Stufen. Angriffstempo hat auf Nahkampfwaffen acht Stufen mit zusammen 5300 (Craft of Exile, Stand 02.01.2027), auf Armbruesten fuenf mit 3900
+function gewicht(gruppe,rang,{waffe=false,slot='',text='',n=0}={}){if(waffe&&gruppe==='LocalIncreasedAttackSpeed'&&n>=8)return kurve(q('tempo8',[5300,8]),rang);if(gruppe==='LocalPhysicalDamagePercent')return[25,50,100,200,400][rang-1]||1000;
  if(waffe){if(WAFFE[gruppe])return kurve(q(gruppe,WAFFE[gruppe]),rang);if(FEST[gruppe])return FEST[gruppe];return 500}
  const t=text;if(/to level of all/i.test(t))return kurve(.125,rang)*.5+50;if(/critical/i.test(t))return kurve(.125,rang);if(/cast speed/i.test(t))return kurve(.25,rang);if(/to spirit/i.test(t))return kurve(.125,rang);if(/chaos resistance/i.test(t))return 250;if(/to all elemental resistances/i.test(t))return 800;
  if(/to all attributes/i.test(t))return slot==='amulett'?800:350;if(/% increased maximum (life|mana)/i.test(t))return 350;if(/stun threshold|accuracy/i.test(t))return 800;if(/attribute requirements|per enemy killed/i.test(t))return 750;if(/duration .*on you|increased (fire|cold|lightning|chaos) damage/i.test(t))return 500;return 1000}

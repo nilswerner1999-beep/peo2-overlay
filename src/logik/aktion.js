@@ -11,7 +11,7 @@ function entscheide(o,k){const i=o.ich,m=o.markt,p=o.preis,vw=o.verwerten,A=(far
  if(o.gemme?.wohin&&!teuer){const w=o.gemme.wohin,f=w.find(x=>!x.ok);return f?A('gruen','Einbauen',`in „${f.f}“`):A('grau','Schon drin',`in „${w[0].f}“`)}
  if(p?.boerse&&p.unsicher)return A('gold','Im Markt nachsehen','wird selten gehandelt');
  if(p?.boerse)return teuer?A('rot','Mitnehmen',p.text):wert>=.5?A('gold','Mitnehmen',p.text):A('grau','Kleinkram',p.text);
- if(p?.kandidaten)return A('offen','Erst identifizieren',p.kandidaten.length?`kann ${p.kandidaten[0].name} sein (${p.kandidaten[0].preis})`:'');
+ if(p?.kandidaten)return A('offen','Erst identifizieren',p.kandidaten.length?(/^ca\. 0,/.test(p.kandidaten[0].preis)?'höchstens unter 1 Erhabene wert':`kann ${p.kandidaten[0].name} sein (${p.kandidaten[0].preis})`):'');
  const an=i?.status==='gruen'&&(o.istTeil||o.flasche||o.phiole),frei=/leer|frei/.test(i?.titel||'');
  if(teuer)return A('rot','Verkaufen',`${p.text}${an&&!frei?`. Für dich auch +${i.prozent} %`:''}`);
  if(an&&o.phiole&&i.prozent===undefined)return A('gruen','Anziehen',i.titel);
