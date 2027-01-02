@@ -1,5 +1,5 @@
 // Alles, was Panel und Karte koennen, ohne Electron. main.js reicht die Aufrufe nur durch.
-const EZ=require('./logik/einzig');
+const EZ=require('./logik/einzig'),RK=require('./logik/rueckkehr');
 const fs=require('fs');
 const {lies}=require('./logik/item');const {W,SLOTS,SLOTNAME,VORLAGEN,MARKT,RES,marktSlot}=require('./logik/werte');
 const U=require('./logik/urteil');const S=require('./logik/suche');const B=require('./logik/baum');const T=require('./daten/texte.json');
@@ -141,7 +141,7 @@ module.exports=function(datei){const sitz=SI();
   // '' = Feld ist leer: Die Fertigkeit ist raus. null = nicht erkannt (laedt gerade): Die alte bleibt stehen
   skillsLesen:ids=>{const c=char(),alt=c.skills||[],neu=ids.map((x,i)=>x||(x===''?null:alt[i])||null),n=x=>SK.VON[x]?.n;const dazu=neu.filter(x=>x&&!alt.includes(x)).map(n).filter(Boolean),weg=alt.filter(x=>x&&!neu.includes(x)).map(n).filter(Boolean).map(x=>x+' ist raus');c.skills=neu;if(dazu.length||weg.length||neu.join()!==alt.join())sichern();return[...dazu,...weg]},
   // Aussehen der angelegten Teile vergleichen (nur bei offenem Inventar)
-  bilderPruefen:b=>{const c=char();const r=PL.pruefe(c.bilder||{},Object.fromEntries(Object.entries(b).filter(([k])=>c.ausruestung[k])));c.bilder=r.stand;sichern();return r.neu.map(k=>SLOTNAME[k])},
+  bilderPruefen:b=>{const c=char();const r=PL.pruefe(c.bilder||{},Object.fromEntries(Object.entries(b).filter(([k])=>c.ausruestung[k])));c.bilder=r.stand;c.bilderZeit=Date.now();sichern();return r.neu.map(k=>SLOTNAME[k])},
   platzfelder:()=>PLATZ,
   verwertung:()=>V.uebersicht(exWert),
   goldTipps:()=>{const G=require('./logik/goldwert'),al=exWert('alch'),om=exWert('omen-of-bartering'),n=x=>x<1?'unter 1 Erhabene':`ca. ${Math.round(x)} Erhabene`;return{liste:G.LISTE,tipps:G.TIPPS,sparen:G.SPAREN,mehr:[...(al!==null?[['hammer','Weiße Körperrüstung mit hoher Itemstufe selten machen',`Mit einer Sphäre der Alchemie (${n(al)}) stieg der Preis in einem Test von 200 auf 1.400 Gold. Der Filter blendet weiße Teile aus, nimm also nur welche, die du schon hast.`]]:[]),...(om!==null?[['wuerfel','Omen des Tausches: reines Glücksspiel',`Kostet ${n(om)}. Der nächste Verkauf beim Händler bringt zwischen einem Zehntel und dem Zehnfachen. Wenn, dann nur für dein teuerstes seltenes Teil.`]]:[])]}},
@@ -308,7 +308,7 @@ module.exports=function(datei){const sitz=SI();
    if(c.stufe>=62&&c.stufe<70&&!c.kampagneFertig){const n=A.kampagneSeite();if(n.fertig<n.liste.length)h.push({k:'kampagne',art:'stern',t:'Hast du alle Belohnungen aus der Kampagne?',z:'Passivpunkte, Wille und Widerstände bleiben für immer. Einmal kurz die Liste durchgehen.',ziel:'kampagne',knopf:'Liste ansehen',w:3});h.sort((a,b)=>b.w-a.w)}
    if(!s.budgetAuto&&l&&l.ex>=(s.budget||5)*6){const n=Math.round(l.ex/4/5)*5;h.push({k:'budget',art:'muenze',t:`Du suchst nur bis ${s.budget||5} Erhabene, hast aber etwa ${Math.round(l.ex)}`,z:`Mit einem Höchstpreis von ${n} findest du deutlich bessere Teile und gibst trotzdem nur ein Viertel aus.`,budget:n,knopf:`Auf ${n} setzen`,w:7});h.sort((a,b)=>b.w-a.w)}
    if(c.stufe>=70){const bc=A.buildCheck(),x=bc.l.find(y=>y.k==='fehlt');if(x)h.push({k:'check',art:'schild',t:`Build-Check: ${bc.gut} von ${bc.von} erledigt`,z:`Als Nächstes: ${x.t}.`,ziel:'check',knopf:'Ansehen',w:5.1});h.sort((a,b)=>b.w-a.w)}const be=daten?A.berater():null,um=A.umbau();
-   return{name:c.name,stufe:c.stufe,klasse:c.klasse,kampagne:kampagne(),gebiet:c.gebiet||null,xp:HE.erfahrung(c.stufe,c.gebiet?.stufe),hinweise:h,umbau:um&&um.schritte[um.jetzt]?{t:um.schritte[um.jetzt].t,z:um.schritte[um.jetzt].z,ziel:um.schritte[um.jetzt].gemmen?'gemmen':null,nr:um.jetzt+1,von:um.schritte.length,fertig:um.fertig}:null,
+   return{wieder:A.wieder(),name:c.name,stufe:c.stufe,klasse:c.klasse,kampagne:kampagne(),gebiet:c.gebiet||null,xp:HE.erfahrung(c.stufe,c.gebiet?.stufe),hinweise:h,umbau:um&&um.schritte[um.jetzt]?{t:um.schritte[um.jetzt].t,z:um.schritte[um.jetzt].z,ziel:um.schritte[um.jetzt].gemmen?'gemmen':null,nr:um.jetzt+1,von:um.schritte.length,fertig:um.fertig}:null,
     tun:!um||!um.folgen||um.fertig>=um.schritte.length?(b?.tun||[]).filter(x=>!['schild'].includes(x.ik)).slice(0,2):[],punkt:A.naechsterPunkt(),wid:bed.map(x=>({k:x.k,n:x.name.replace('widerstand',''),jetzt:Math.round(x.jetzt),fehlt:Math.round(x.fehlt)})),geschaetzt:!!c.geschaetzt||!c.gelesen,
     verkaufen:be&&!be.leer?{summe:be.sicher+be.wert,n:be.verkaufen.filter(x=>!x.duenn).length,teile:be.teile.verkaufen.length,top:be.verkaufen.filter(x=>!x.duenn).slice(0,3).map(x=>({name:x.name,n:x.n,nimm:x.nimm,gegen:x.gegen}))}:null,geld:l,kam:c.stufe<62&&A.kampagneSeite().offen.slice(0,3)}},
   naechsterPunkt:()=>{const c=char();if(!c.belegt?.length||!c.geplant?.length)return null;const k=B.knoten(c.geplant[0],c.klasse);return k?{n:k.d[0]||k.n,noch:c.geplant.length}:null},
@@ -332,10 +332,14 @@ module.exports=function(datei){const sitz=SI();
   // hinweis: {t, z, l:[weitere Zeilen], art, w} w=1 nebenbei, 2 wichtig
   // Nach dem Start: die letzten Stunden aus dem Spielprotokoll nachholen, ohne etwas zu melden
   imSpiel:n=>{char().imSpiel=String(n).slice(0,60);sichern();return true},
-  protokollRueckblick:l=>{const c=char();sitz.neu();if(!s.bestNeu){for(const p of s.profile)delete p.bestzeit;s.bestNeu=true}for(const e of l){if(!Number.isFinite(e.zeit)||Date.now()-e.zeit>12*36e5)continue;if(e.art==='gebiet'){const r=sitz.gebiet(e);if(r.davor)bestzeit(c,r.davor)}else if(e.art==='tod'&&c.imSpiel===e.name)sitz.tod(e);else if(e.art==='stufe'&&c.imSpiel===e.name)sitz.stufe(e.stufe,e)}
+  // Nach einer laengeren Pause: was neu gelesen werden soll
+  wieder:()=>{const c=char(),g=s.gespielt,w=s.wieder?.ab;const r=RK.stand(s,c,Date.now(),{plaetze:HE.rundgang(c)});if(s.gespielt!==g||s.wieder?.ab!==w)sichern();return r},
+  wiederWeg:()=>{if(s.wieder){s.wieder.weg=true;sichern()}return true},
+  wiederGruss:()=>{const r=A.wieder();if(!r.aktiv||s.wieder.gruss)return null;s.wieder.gruss=true;sichern();return{art:'hinweis',t:'Willkommen zurück',z:`${s.tastePanel} drücken, dann bringe ich in einer Minute alles auf den neuesten Stand.`,bild:'haken',w:2}},
+  protokollRueckblick:l=>{const c=char();for(const e of l)if(e.art==='gebiet')RK.spiel(s,c,e.zeit);sitz.neu();if(!s.bestNeu){for(const p of s.profile)delete p.bestzeit;s.bestNeu=true}for(const e of l){if(!Number.isFinite(e.zeit)||Date.now()-e.zeit>12*36e5)continue;if(e.art==='gebiet'){const r=sitz.gebiet(e);if(r.davor)bestzeit(c,r.davor)}else if(e.art==='tod'&&c.imSpiel===e.name)sitz.tod(e);else if(e.art==='stufe'&&c.imSpiel===e.name)sitz.stufe(e.stufe,e)}
    // War das Overlay beim Aufstieg aus, steht die richtige Stufe trotzdem im Protokoll
    const auf=l.filter(e=>e.art==='stufe'&&e.name===c.imSpiel).at(-1);if(c.imSpiel&&auf&&auf.stufe>c.stufe){c.stufe=auf.stufe;buildPlan(c)}sichern();return sitz.stand()},
-  protokollEreignis:(e,still)=>{const c=char();const m=(t,z,o={})=>({hinweis:{t,z,art:'haken',w:1,...o}});
+  protokollEreignis:(e,still)=>{const c=char();if(e.art==='gebiet')RK.spiel(s,c,e.zeit||Date.now());const m=(t,z,o={})=>({hinweis:{t,z,art:'haken',w:1,...o}});
    if(e.art==='gebiet'){if(e.karte&&e.stufe>64&&e.stufe-64>(c.tierMax||0))c.tierMax=Math.min(16,e.stufe-64);c.gebiet={stufe:e.stufe,karte:e.karte,akt:e.akt,zeit:still&&e.zeit?e.zeit:Date.now(),name:SI.ort(e.id).name,ruhe:SI.ort(e.id).ruhe};c.ort=null;sichern();if(still)return{gebiet:true};const r=sitz.gebiet(e),xp=HE.erfahrung(c.stufe,e.stufe);
     if(r.neu){const hy=[],b0=r.davor?(r.davor.tode?0:A.serie()):0;knappN=0;if(HY.SERIE.includes(b0))hy.push({art:'serie',n:b0,best:b0>=(char().serieMax||0)});if(r.davor&&!r.davor.tode&&A.comeback()===5)hy.push({art:'comeback',n:5});const wenig=e.stufe<xp.von,b=bestzeit(c,r.davor);if(b>0)hy.push({art:'bestzeit',zeit:r.davorDauer,ort:r.davor.name,ms:b});const tipp=r.nr%4===2?TIPPS[Math.floor(r.nr/4)%TIPPS.length](s):null,best=c.bestzeit?.[r.neu.name],st=sitz.stand();
      const davor=r.davor?`${r.davor.name} davor: ${r.davorDauer}${b?`, neue Bestzeit, ${Math.round(b/1000)} Sekunden schneller`:''}`:null,fuenf=!r.neu.zone&&r.nr>1&&r.nr%5===1?`${r.nr-1} Karten in dieser Sitzung${st.schnitt?`, im Schnitt ${st.schnitt}`:''}${st.tode?'':', ohne einen Tod'}`:null;
