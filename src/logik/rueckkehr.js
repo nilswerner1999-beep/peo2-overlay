@@ -1,5 +1,5 @@
 // Laengere Pause gemacht? Dann sagt die Startseite der Reihe nach, was neu gelesen werden soll. Abgehakt wird von selbst, sobald etwas gelesen ist
-const STD=36e5,AB=12*STD,DANACH=6*STD;
+const STD=36e5,AB=6*STD,DANACH=6*STD;
 const FN={waehrung:'Währung',runen:'Runen',gemmen:'Gemmen',essenzen:'Essenzen',riss:'Riss',delirium:'Delirium',ritual:'Ritual',expedition:'Expedition',abgrund:'Abgrund',kerne:'Seelenkerne',idole:'Idole',wegsteine:'Wegsteine'},MUSS=['waehrung','runen','gemmen'];
 // Ohne Aufzeichnung zaehlt das juengste, was je gelesen wurde
 const anfang=(s,c)=>Math.max(0,...Object.values(s.faecher||{}),...Object.values(c.slotZeit||{}),c.gelesen?.zeit||0,c.baumZeit||0);
