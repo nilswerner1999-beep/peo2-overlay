@@ -4989,5 +4989,15 @@
 "Macht ein weißes oder magisches Teil sofort selten mit vier zufälligen Werten. Am besten für Wegsteine ab Stufe 6.": "Makes a normal or magic item rare right away with four random modifiers. Best for waystones from tier 6.",
 "Weiß oder Blau zu Gelb": "White or blue to yellow",
 "In Karten kommt alles nur als kleine Zeile am Rand. Große Meldungen warten, bis du in der Stadt oder im Versteck bist.": "In maps everything only appears as a small line at the edge. Big messages wait until you are in town or in your hideout.",
-"Stein": "Stone"
+"Stein": "Stone",
+"Eingeflößt: „{}“. {}": "Instilled: “{}”. {}",
+"Eingeflößt ist „{}“. Den Knoten hast du schon im Baum, er bringt dir nichts.": "“{}” is instilled. You already have that passive in your tree, so it gives you nothing.",
+"Dein Amulett gibt dir „{}“. Nach dem Wechsel fehlt das, bis du neu einflößt.": "Your amulet gives you “{}”. After the swap it is missing until you instil again.",
+"Anderen Knoten einflößen": "Instil a different passive",
+"„{}“ hast du schon im Baum, auf dem Amulett bringt er nichts. Geht an der Karaffe des Wahnsinns in der Verwelkten Weide.": "You already have “{}” in your tree, so it does nothing on the amulet. Done at the Decanter of Madness in The Withered Willow.",
+"Dein Amulett gibt dir „{}“.": "Your amulet gives you “{}”.",
+"Dein Amulett gibt dir „{}“. {}.": "Your amulet gives you “{}”. {}.",
+"Nur noch das Beste, dazu seltene Ringe, Amulette und Gürtel für Gold. Für schnelles Laufen in hohen Karten.": "Only the best, plus rare rings, amulets and belts for gold. For fast runs in high maps.",
+"Gibt einen großen Knoten aus dem Baum, ohne Wegpunkte zu kosten. Geht an der Karaffe des Wahnsinns in der Verwelkten Weide.": "Grants a notable from the tree without costing travel points. Done at the Decanter of Madness in The Withered Willow.",
+"Geht an der Karaffe des Wahnsinns in der Verwelkten Weide.": "Done at the Decanter of Madness in The Withered Willow."
 }

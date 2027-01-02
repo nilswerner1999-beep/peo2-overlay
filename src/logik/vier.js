@@ -49,6 +49,9 @@ module.exports=({S,char,spieler,sichern,daten,ex,kurse,sitz,A,name,GM,BU,zufall=
   hoehepunkt:h=>{const c=char();c.hoehe=[{...h,zeit:Date.now()},...(c.hoehe||[])].slice(0,60);sichern();return true},
   hoehepunkte:()=>(char().hoehe||[]).map((h,i)=>({i,id:h.id,zeit:h.zeit,titel:h.titel,unter:h.unter,gross:h.gross,farbe:h.farbe,bild:h.bild})),
   // ---- Erste Male, jedes nur einmal je Charakter
+  // Frueher zaehlten feste Orte wie die Verwelkte Weide als Karte der Stufe 15. Einmal nach dem neu gelesenen Protokoll geradeziehen
+  stufeRichten:wer=>{let n=0;const O=require('../daten/orte.json'),KA=require('./kartenart'),fest=new Set(Object.keys(O).filter(k=>/^(Map|Incursion|Expedition)/.test(k)&&!KA.tier(k,79)).map(k=>O[k][0]));for(const c of S().profile){if(c.stufeFest)continue;const d=wer?.[c.imSpiel];if(!d)continue;c.stufeFest=true;const t=Math.max(0,...Object.keys(d.tier||{}).map(Number));if(!(c.tierMax>t)||!Object.keys(d.orte||{}).some(x=>fest.has(x)))continue;n++;c.tierMax=t;const weg=new Set();for(const [k,ab] of [['t1',5],['t2',10],['t3',15]])if(t<ab&&c.erfolge?.[k]){delete c.erfolge[k];weg.add(ER.L.find(x=>x[0]===k)[1])}if(t<15&&c.erste)delete c.erste.t15;
+   const falsch=h=>weg.has(h.titel)||+(String(h.gross||'').match(/^T(\d+)$/)||[])[1]>t||t<15&&/erste Karte der Stufe 15/.test(h.unter||'');if(c.hoehe)c.hoehe=c.hoehe.filter(h=>!falsch(h)).map(h=>h.dazu?{...h,dazu:h.dazu.filter(x=>!falsch(x))}:h)}sichern();return n},
   erstes:(k,still)=>{const c=char();if(c.erste?.[k])return false;c.erste={...c.erste,[k]:Date.now()};sichern();return !still},
   // ---- Serie nach einem Tod
   comeback:was=>{const c=char();if(was==='tod'){c.cb=0;sichern();return 0}if(c.cb===undefined)return 0;c.cb++;c.cbBest=Math.max(c.cbBest||0,c.cb);sichern();return c.cb},

@@ -1,6 +1,6 @@
 // Lebenslauf des Charakters aus dem Spielprotokoll: Zeit, Karten, Tode und Aufstiege, dazu Kills aus der Antwort auf „/kills“.
 // Die Kills einzelner Gebiete verraet das Spiel nicht. Zwischen zwei Abfragen werden sie nach Kampfzeit auf die Abschnitte verteilt.
-const O=require('../daten/orte.json');
+const O=require('../daten/orte.json'),KA=require('./kartenart');
 const RUHE=id=>{const x=O[id];return x?x[1]===2:/Hideout|[Tt]own|login|Character/.test(id||'')};
 const LANG=12*60e3,PAUSE=75*60e3; // Nach 12 Minuten ohne Gebietswechsel zaehlt nichts mehr, da ist niemand am Spielen
 const leer=()=>({seit:null,bis:null,abschnitt:{},karten:0,tier:{},stufen:{},tage:{},tode:0,todOrt:{},orte:{},kills:[],offen:{},spiel:0,uhr:Array(24).fill(0),serie:0,serieBest:0,sitz:{von:0,bis:0,ms:0,karten:0},sitzBest:null,bei:{},tierMs:{},todL:[]});
@@ -18,8 +18,8 @@ module.exports=({eigen=()=>[],start}={})=>{const S={pos:0,pfad:null,wer:{},zulet
    if(o.zeit-d.sitz.bis>PAUSE)d.sitz={von:o.zeit,bis:0,ms:0,karten:0};d.bis=d.sitz.bis=o.zeit+ms;d.sitz.ms+=ms;if(o.neu&&o.karte)d.sitz.karten++;if(d.sitz.ms>(d.sitzBest?.ms||0))d.sitzBest={...d.sitz};
    if(o.ruhe)return;T(d,o.zeit).ms+=ms;d.uhr[new Date(o.zeit).getHours()]+=ms;if(o.tier)d.tierMs[o.tier]=(d.tierMs[o.tier]||0)+ms;if(!o.abs)return;A(d,o.abs).ms+=ms;d.offen[o.abs]=(d.offen[o.abs]||0)+ms;const n=O[o.id]?.[0];if(n){const x=d.orte[n]??={ms:0,n:0,tode:0};x.ms+=ms;if(o.neu)x.n++;if(o.karte)x.k=1}})}
  function ereignis(e){const t=e.zeit;if(!Number.isFinite(t))return null;if(letzte&&t-letzte>PAUSE)zu(letzte+60e3);letzte=t;
-  if(e.art==='gebiet'){zu(t);const k=e.id+'|'+(e.saat||''),neu=k!==key,abs=ABS(e),ruhe=RUHE(e.id);if(!ruhe)key=k;ort={zeit:t,id:e.id,abs,ruhe,neu:neu&&!ruhe,karte:!!e.karte,tier:e.karte&&!ruhe?Math.max(1,e.stufe-64):0};
-   if(neu&&!ruhe)tun(d=>{if(abs)A(d,abs).gebiete++;if(e.karte){d.karten++;d.serie++;if(d.serie>d.serieBest)d.serieBest=d.serie;T(d,t).karten++;const s=Math.max(1,e.stufe-64);d.tier[s]=(d.tier[s]||0)+1}});return null}
+  if(e.art==='gebiet'){zu(t);const k=e.id+'|'+(e.saat||''),neu=k!==key,abs=ABS(e),ruhe=RUHE(e.id);if(!ruhe)key=k;ort={zeit:t,id:e.id,abs,ruhe,neu:neu&&!ruhe,karte:!!e.karte,tier:e.karte&&!ruhe?KA.tier(e.id,e.stufe)||0:0};
+   if(neu&&!ruhe)tun(d=>{if(abs)A(d,abs).gebiete++;if(e.karte){d.karten++;d.serie++;if(d.serie>d.serieBest)d.serieBest=d.serie;T(d,t).karten++;const s=KA.tier(e.id,e.stufe);if(s)d.tier[s]=(d.tier[s]||0)+1}});return null}
   if(e.art==='stufe'){const x=S.namen[e.name]??={n:0,s:0,t:0};if(e.stufe>x.s)x.n++;x.s=e.stufe;x.t=t}
   if(e.art==='stufe'||e.art==='tod'){if(!eigen().includes(e.name))return null;if(S.zuletzt!==e.name){S.zuletzt=e.name;const p=puffer;puffer=[];buche(e.name,p)}
    const d=D(e.name);d.seit??=t;if(e.art==='stufe'){if(!d.stufen[e.stufe]){d.stufen[e.stufe]=t;d.bei[e.stufe]=[d.spiel+(ort?Math.max(0,Math.min(LANG,t-ort.zeit)):0),d.karten];T(d,t).stufen++}}else{d.tode++;d.serie=0;T(d,t).tode++;if(ort?.abs)A(d,ort.abs).tode++;const n=O[ort?.id]?.[0];if(n){d.todOrt[n]=(d.todOrt[n]||0)+1}(d.todL??=[]).push({t,ort:n||null,tier:ort?.tier||null,ms:ort?t-ort.zeit:null});if(d.todL.length>80)d.todL.shift()}return null}

@@ -1,5 +1,5 @@
 // Was ist seit dem Start passiert? Karten mit Dauer, Tode, Aufstiege. Baut daraus die Meldungen fuer die Insel. Lebt nur im Speicher
-const O=require('../daten/orte.json');
+const O=require('../daten/orte.json'),KA=require('./kartenart');
 const ort=id=>{const x=O[id];return x?{name:x[0],boss:x[1]===1,ruhe:x[1]===2}:{name:null,boss:false,ruhe:/Hideout|[Tt]own/.test(id||'')}};
 const dauer=ms=>{const s=Math.round(ms/1000);return s>=3600?`${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,'0')} Stunden`:`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} Minuten`};
 // Ab welcher Charakterstufe eine Fertigkeitengemme der Stufe 1 bis 20 geht (Spieldaten 1.0)
@@ -17,7 +17,7 @@ module.exports=(jetzt=Date.now)=>{const leer=()=>({start:null,karten:[],tode:0,v
    // Unbekanntes Endgame-Gebiet, ohne dass eine Karte laeuft: zaehlt als eigene Karte. Lieber eine zu viel als ein Overlay, das nicht weiss, wo du bist
    if(!o.ruhe&&(e.karte||e.stufe>=65&&!a?.seit&&!/^(C_)?G\d|^Character/.test(e.id||''))){
     // Tempel, Pruefungen, Boss-Arenen: eigene Eintraege, aber keine Karten. Mehrere Ebenen derselben Pruefung gehoeren zusammen
-    const zone=!/^(Map|Conquerors_|ExpeditionLogBook)/.test(e.id||''),key=zone?'z|'+(o.name||e.id):e.id+'|'+(e.saat||e.stufe),von=a?.zone?a:null;if(a&&a.key===key){const war=!a.seit;a.seit??=t;a.neben=null;return{zurueck:true,war,name:a.name}}halt(t);
+    const zone=!/^(Map|Conquerors_|ExpeditionLogBook)/.test(e.id||'')||KA.KEINE.test(e.id||''),key=zone?'z|'+(o.name||e.id):e.id+'|'+(e.saat||e.stufe),von=a?.zone?a:null;if(a&&a.key===key){const war=!a.seit;a.seit??=t;a.neben=null;return{zurueck:true,war,name:a.name}}halt(t);
     // Ueber einen Zwischenhalt zurueck in eine Karte von eben: Sie laeuft weiter
     const i=S.karten.slice(-4).findLast(k=>k.key===key);if(i&&e.saat){S.karten.splice(S.karten.indexOf(i),1);S.karten.push(i);a=i;a.seit=t;a.neben=null;return{zurueck:true,war:true,name:i.name,zone:von&&{name:von.name,dauer:dauer(von.zeit)}}}
     // Erst mit der naechsten Karte ist die vorige wirklich fertig: Zwischendurch geht man oft ins Versteck
