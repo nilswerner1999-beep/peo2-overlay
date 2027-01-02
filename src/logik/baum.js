@@ -1,5 +1,7 @@
 // Passivbaum: Wege, Punktzahl und Empfehlungen. Bewertung ist eine Faustregel nach Stichworten, keine Schadensrechnung.
-const B=require('../daten/baum.json');const K=B.knoten;
+const B=require('../daten/baum.json');const K=B.knoten;for(const k of Object.values(K))if(k.t==='J'&&!k.d.length){k.n='Juwelenfassung';k.d=['Juwelenfassung']}
+// In den Spieldaten stehen einzelne Woerter noch auf Englisch
+for(const k of Object.values(K))k.d=k.d.map(z=>z.replace(/\bRage\b/g,'Rausch'));
 const SK=require('./skills');
 const klasse=n=>B.klassen.find(c=>c.n===n);
 function knoten(id,kl){const e=klasse(kl)?.ersatz[id];const k=K[id];return e&&(B.ersatz[e]||K[e])?{...k,...(B.ersatz[e]||{n:K[e].n,s:K[e].s,d:K[e].d})}:k}

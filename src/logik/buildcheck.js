@@ -3,7 +3,7 @@
 const B=require('./baum'),SK=require('./skills'),BA=require('./basis'),{SLOTNAME}=require('./werte'),U=require('./urteil');
 const text=i=>[i?.roh||'',...(i?.runen||[]).map(m=>m.text)].join('\n');
 // Hauptfertigkeit: das Erste aus der Leiste, das Schaden macht. Kreaturen zaehlen mit
-const haupt=c=>{const l=SK.liste(c).filter(x=>!x.std&&!x.hilf&&!(c.skillsAus||[]).includes(x.id));return l[0]?.n||null};
+const haupt=c=>{const BU=require('./build'),b=c.build&&BU.von(c),f=b&&BU.stufe(b,BU.lv(c)).f[0];if(f?.id&&(c.skills||[]).includes(f.id))return f.n;const l=SK.liste(c).filter(x=>!x.std&&!x.hilf&&!(c.skillsAus||[]).includes(x.id));return l[0]?.n||null};
 // Aus dem kopierten Text einer Fertigkeitengemme
 function gemme(roh){if(!/^(?:Gegenstandsklasse|Item Class): (?:Fertigkeit|Skill|Wille|Spirit)/m.test(roh||''))return null;const z=r=>+((roh.match(r)||[])[1]||0),s=(roh.match(/^(?:Fassungen|Sockets): ([^\n]+)/m)||[])[1];return{stufe:z(/^(?:Stufe|Level|Gemmenstufe): (\d+)/m),qual:z(/^(?:Qualität|Quality): \+?(\d+)/m),sockel:s?(s.match(/[A-Z]/g)||[]).length:null,verderbt:/^(Verderbt|Corrupted)/m.test(roh)}}
 function pruefe(c,{ex,da={},f4='F4',englisch=false}){const o=[],add=(id,t,k,z,x={})=>o.push({id,t,k,z,...x}),h=haupt(c),g=h?c.gemStand?.[h]:null,a=c.ausruestung||{},preis=id=>{const e=ex(id);return e===null||e===undefined?'':e<1?' Kostet unter 1 Erhabene.':` Kostet ca. ${Math.round(e)} Erhabene.`},hat=id=>da[id]>0?` Du hast ${da[id]}.`:'';
