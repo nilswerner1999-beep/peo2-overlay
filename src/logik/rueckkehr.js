@@ -14,7 +14,7 @@ function stand(s,c,jetzt,o){const w=pause(s,c,jetzt),ab=w?w.ab:jetzt-24*STD,ok=t
   {k:'werte',n:'Werte',ik:'person',t:'Charakterfenster öffnen',taste:'C',z:'Liest deine Stufe und deine Widerstände.',zeit:c.geschaetzt?0:c.gelesen?.zeit||0},
   {k:'teile',n:'Ausrüstung',ik:'schild',t:'Inventar öffnen',taste:'I',z:'Merkt, ob du etwas anderes trägst als beim letzten Mal.',zeit:c.bilderZeit||0,anders,fehlt,nochmal:unklar&&!!c.bilderZeit&&!anders.length&&!fehlt.length,sperrt:anders.length>0||fehlt.length>0||unklar},
   {k:'baum',n:'Passivbaum',ik:'baum',t:'Passivbaum öffnen',taste:'P',z:'Einmal ganz herauszoomen, dann findet es alle Punkte.',zeit:c.baumZeit||0},
-  {k:'truhe',n:'Truhe',ik:'truhe',t:'Truhe öffnen, jedes Fach einzeln',z:'Fach anklicken, Maus von den Symbolen nehmen, Taste drücken. Dann das nächste.',zeit:Math.min(...muss.map(k=>f[k]||0)),fach:[...muss.map(k=>({n:FN[k],da:ok(f[k])})),...mehr.map(k=>({n:FN[k],da:ok(f[k]),frei:true}))]}];
+  {k:'truhe',n:'Truhe',ik:'truhe',t:'Truhe öffnen, jedes Fach einzeln',z:'Fach anklicken, Maus von den Symbolen nehmen, Taste drücken. Dann das nächste. Im Gemmenfach auch blättern, bis alles einmal zu sehen war.',zeit:Math.min(...muss.map(k=>f[k]||0)),fach:[...muss.map(k=>({n:FN[k],da:ok(f[k])})),...mehr.map(k=>({n:FN[k],da:ok(f[k]),frei:true}))]}];
  for(const x of l){x.da=ok(x.zeit)&&!x.sperrt;x.alt=x.zeit?Math.floor((jetzt-x.zeit)/864e5):null}
  const offen=l.filter(x=>!x.da).length;return{aktiv:!!w&&offen>0,fertig:!!w&&!offen,pause:w?dauer((w.los||jetzt)-w.seit):null,schritte:l,offen}}
 module.exports={spiel,pause,stand,dauer,AB};

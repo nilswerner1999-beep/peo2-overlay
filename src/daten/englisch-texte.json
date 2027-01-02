@@ -5055,5 +5055,17 @@
 "Erst ganz herauszoomen. Reicht das nicht, den Baum mit der Maus nach unten ziehen. Dann {}.": "Zoom all the way out first. If that is not enough, drag the tree down with the mouse. Then {}.",
 "Erst ganz herauszoomen. Reicht das nicht, den Baum mit der Maus nach oben ziehen. Dann {}.": "Zoom all the way out first. If that is not enough, drag the tree up with the mouse. Then {}.",
 "Erst ganz herauszoomen. Reicht das nicht, den Baum mit der Maus nach rechts ziehen. Dann {}.": "Zoom all the way out first. If that is not enough, drag the tree to the right with the mouse. Then {}.",
-"Erst ganz herauszoomen. Reicht das nicht, den Baum mit der Maus nach links ziehen. Dann {}.": "Zoom all the way out first. If that is not enough, drag the tree to the left with the mouse. Then {}."
+"Erst ganz herauszoomen. Reicht das nicht, den Baum mit der Maus nach links ziehen. Dann {}.": "Zoom all the way out first. If that is not enough, drag the tree to the left with the mouse. Then {}.",
+"Gemmenfach geht noch weiter": "The gem tab continues",
+"Fach anklicken, Maus von den Symbolen nehmen, Taste drücken. Dann das nächste. Im Gemmenfach auch blättern, bis alles einmal zu sehen war.": "Click a tab, move the mouse off the icons, press the key. Then the next one. In the gem tab also scroll until you have seen everything once.",
+"Nach oben blättern und nochmal {} drücken.": "Scroll up and press {} again.",
+"{} Gemmen gelesen, das Fach geht aber weiter. Blätter nach oben und drück nochmal {}.": "Read {} gems, but the tab continues. Scroll up and press {} again.",
+"Nach unten blättern und nochmal {} drücken.": "Scroll down and press {} again.",
+"{} Gemmen gelesen, das Fach geht aber weiter. Blätter nach unten und drück nochmal {}.": "Read {} gems, but the tab continues. Scroll down and press {} again.",
+"Gemmenfach komplett gelesen: {} ungeschnittene Gemmen.": "Gem tab read completely: {} uncut gems.",
+"Gemmenfach komplett gelesen: {} ungeschnittene Gemme.": "Gem tab read completely: {} uncut gem.",
+"Bei einer konnte ich die Stufe nicht lesen.": "I could not read the level of one.",
+"Bei {} konnte ich die Stufe nicht lesen.": "I could not read the level of {}.",
+"Gehört fest zu deinem Build und bleibt drin. Der Sondereffekt ist der Grund, nicht die einzelnen Werte, deshalb gibt es keine Note.": "Required by your build, so it stays. The special effect is the reason, not the single stats, so there is no score.",
+"Seine Werte liegen bei {} % der möglichen Spanne.": "Its stats are at {}% of the possible range."
 }

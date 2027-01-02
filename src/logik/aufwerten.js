@@ -18,7 +18,7 @@ function liste(char,liga,budget){const aus=[],fest=require('./fest').plaetze(cha
    const gut=y=>y.key&&!y.lokal&&!DEF.includes(y.key);const w=[...z.P.filter(x=>x.w.some(gut)).slice(0,3),...z.S.filter(x=>x.w.some(gut)).slice(0,3)].filter(x=>x.v>0);soll=w.reduce((a,x)=>a+x.v,0)*.6;
    wunsch=w.sort((a,b)=>b.v-a.v).filter((x,i,l)=>l.findIndex(z=>z.w.find(gut).key===x.w.find(gut).key)===i).slice(0,5).map(x=>{const y=x.w.find(gut),min=Math.max(1,Math.floor(y.wert*.6));const n={alleres:['Alle Elementarwiderstände','%'],alleattr:['Alle Attribute','']}[y.key]||[W[y.key][0],W[y.key][3]||''];return{k:y.key,min,t:`${n[0]} ab ${min}${n[1]?' '+n[1]:''}`}})}
   if(!soll)continue;const quote=Math.round(Math.min(100,jetzt/soll*100));
-  aus.push({slot,name:SLOTNAME[slot],teil:it.name,quote,wunsch:wunsch.map(x=>x.t),...links(slot,char,liga,budget)})}
+  aus.push({slot,name:SLOTNAME[slot],teil:it.name,quote,wunsch:wunsch.filter(x=>!x.k||!((it.werte?.[x.k]||0)>=x.min)).map(x=>x.t),...links(slot,char,liga,budget)})}
  return aus.sort((a,b)=>a.quote-b.quote)}
 // Welche Verteidigung traegst du? Danach richtet sich, welche Ruestung ueberhaupt in Frage kommt.
 function verteidigung(char){const s={ruestung:0,ausweichen:0,schild:0};for(const i of Object.values(char.ausruestung))for(const k in s)s[k]+=(i?.kopf?.[k]||0)*(k==='schild'?3:1);if(char.vorlage==='Bogen')s.ausweichen+=1;return Object.entries(s).sort((a,b)=>b[1]-a[1])[0][0]}

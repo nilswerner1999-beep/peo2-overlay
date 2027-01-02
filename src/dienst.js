@@ -62,6 +62,8 @@ module.exports=function(datei){const sitz=SI();
  if(!s.randUmzug){const l=s.leiste;if(l)for(const k of ['s','w'])if(l[k])l[k]+=20;s.randUmzug=true}
  // Einmal nach dem Update: Was nie ein Blick in die Truhe bestaetigt hat, gilt als nur gesehen
  if(!s.quelleUmzug){const fz=Object.values(s.faecher||{}).filter(Number.isFinite),fest=require('./logik/truhelesen').PLATZ;for(const [k,v] of Object.entries(s.vorrat||{}))if(!fest[k]&&!/^uncut-/.test(k)&&!fz.some(z=>Math.abs(z-v.zeit)<5))v.f4=true;s.quelleUmzug=true}
+ // Einmal mit 4.7.1: Die alten Gemmenstufen waren geraten. Das Fach gilt als lange nicht gelesen
+ if(!s.gemUmzug){for(const [k,v] of Object.entries(s.vorrat||{}))if(/^uncut-/.test(k)&&!v.f4)delete s.vorrat[k];if(s.faecher?.gemmen)s.faecher.gemmen=Math.min(s.faecher.gemmen,Date.now()-26*36e5);s.gemUmzug=true}
  if(!s.blitzUmzug){for(const c of s.profile)if(c.build==='ausweiden')wechsle(c,'blitzklinge');s.blitzUmzug=true}
  // Automatisch: ab Stufe 65, oder schon ab 60, wenn das Spielprotokoll sagt, dass du in Karten bist. Wer darunter mitgezogen wird, bleibt bei Kampagne
  const kampagne=()=>s.modus==='kampagne'||(s.modus!=='maps'&&char().stufe<65&&!(char().stufe>=60&&char().gebiet?.karte));
@@ -108,7 +110,7 @@ module.exports=function(datei){const sitz=SI();
  const imPlan=n=>{try{const f=GM.plan(char(),vorratN(),exWert)?.liste.find(x=>x.n===n);return f?`Feste Fertigkeit in deinem Plan.${f.wozu?' '+f.wozu:''}`:null}catch{return null}};
  // Merkt sich die schnellste Zeit je Karte. Gibt zurueck, um wie viel sie besser war
  const bestzeit=(c,k)=>{if(!k||k.tode)return 0;const alt=c.bestzeit?.[k.name];if(alt&&alt<=k.zeit)return 0;c.bestzeit={...c.bestzeit,[k.name]:k.zeit};return alt?alt-k.zeit:0};
- const fremdL=[];let fremdAb=0;let rueckStand=null;const schnapp=()=>{const c=char();rueckStand={i:s.aktiv,vorrat:kopie(s.vorrat||{}),haken:kopie(c.haken||{}),geholt:kopie(c.geholt||{}),spaeter:kopie(c.umbauSpaeter||[]),zeit:Date.now()}};
+ const GF=require('./logik/gemmenfach');let gemF=null;const fremdL=[];let fremdAb=0;let rueckStand=null;const schnapp=()=>{const c=char();rueckStand={i:s.aktiv,vorrat:kopie(s.vorrat||{}),haken:kopie(c.haken||{}),geholt:kopie(c.geholt||{}),spaeter:kopie(c.umbauSpaeter||[]),zeit:Date.now()}};
  const A={
   // ---- Zustand
   zustand:()=>({umbau:!!(char().build&&BU.stufe(BU.von(char()),BU.lv(char())).schritte),build:char().build||null,neu:!!s.neu,s:{...s,erfahrung:s.erfahrung.length,profile:s.profile.map(p=>p.name),rueck:s.rueck.length},char:char(),bedarf:U.bedarf(char()),W,SLOTS,SLOTNAME,vorlagen:Object.keys(VORLAGEN),RES,klassen:B.klassen.map(k=>({n:k.n,asz:k.asz})),stand:daten?.stand,liga:daten?.liga,ggg:daten?.ggg,raten:daten?.raten,alarme:alarme(),vorschlaege:A.vorschlaege(),kampagne:kampagne(),skills:SK.fuerAnzeige(char()),wirkt:SK.gewichte(char()),geaendert:Object.entries(char().bilder||{}).filter(([k,b])=>b.neu&&char().ausruestung[k]).map(([k])=>k)}),
@@ -180,7 +182,12 @@ module.exports=function(datei){const sitz=SI();
   vorrat:()=>({erhabene:(s.vorrat||{}).exalted?.n||0,budget:s.budget,liste:Object.entries(s.vorrat||{}).filter(([id])=>id==='exalted'||VB.NUTZT.has(id)).map(([id,v])=>({id,name:T.waehrung[id]||id,nutzt:VB.NUTZT.has(id),teuer:(exWert(id)||0)>=5&&(daten?.kurse.find(k=>k.id===id)?.vol||0)>=5?exWert(id):null,...v})).sort((a,b)=>a.name.localeCompare(b.name,'de')),brauch:[...new Set(VB.liste(spieler(),exWert).slice(0,6).flatMap(x=>x.ids||[]))].filter(i=>!(s.vorrat||{})[i]).map(i=>T.waehrung[i]||i)}),
   // r: Ergebnis aus truhelesen. Ein Fach mit Runen ersetzt alle bisher gelesenen Runen, das Waehrungsfach seine festen Plaetze
   gelernt:()=>{const b=require('./daten/symbole-dinge.json'),o={...(s.gelernt||{})};for(const k in b)o[k]=[...(o[k]||[]),...b[k]];return o},
-  truheGelesen:r=>{const jetzt=Date.now(),_=fremdAb=jetzt,fr=r.fremd||[],sp=r.fach==='spezial';if(r.fach==='raster'||sp){const sig=q=>q.map(z=>z.px?z.px.join('/'):z.x+','+z.y).join(),k=fremdL.findIndex(f=>sig(f.l)===sig(fr));if(k>=0)fremdL.splice(k,1);if(fr.length)fremdL.push({zeit:jetzt,l:fr});if(fremdL.length>4)fremdL.shift()}const v={...(s.vorrat||{})},l=Object.entries(r.vorrat);const nRune=l.filter(([k])=>/-rune$/.test(k)).length;
+  // Gemmenfach: Ausschnitte sammeln, bis einmal alles zu sehen war. Erst dann zaehlt der Stand als vollstaendig
+  gemmenRest:()=>{const r=GF.rest(gemF);return r&&Date.now()-gemF.zeit<GF.FRISCH?r:null},
+  gemmenGelesen:g=>{const vor=gemF&&GF.vorrat(gemF),war=GF.rest(gemF);gemF=GF.fuege(gemF,g);const n=GF.vorrat(gemF),re=GF.rest(gemF),jetzt=Date.now(),v={...(s.vorrat||{})},un=gemF.zellen.filter(z=>!z.id).length,ges=gemF.zellen.length;
+   if(!re)for(const k in v)if(/^uncut-/.test(k))delete v[k];for(const [k,x] of Object.entries(n))v[k]={n:re&&v[k]&&!v[k].f4?Math.max(x,v[k].n):x,zeit:jetzt};s.vorrat=v;if(!re)s.faecher={...s.faecher,gemmen:jetzt};budgetNach();sichern();
+   const dazu=un?` Bei ${un===1?'einer konnte':`${un} konnte`} ich die Stufe nicht lesen.`:'';return{gemmen:true,rest:re,gleich:!!war&&war===re&&JSON.stringify(vor)===JSON.stringify(n),ok:re?`${ges} Gemmen gelesen, das Fach geht aber weiter. Blätter nach ${re==='oben'?'oben':'unten'} und drück nochmal ${s.tastePanel}.${dazu}`:`Gemmenfach komplett gelesen: ${ges} ungeschnittene Gemme${ges===1?'':'n'}.${dazu}`}},
+  truheGelesen:r=>{if(r.gemmen)return A.gemmenGelesen(r.gemmen);const jetzt=Date.now(),_=fremdAb=jetzt,fr=r.fremd||[],sp=r.fach==='spezial';if(r.fach==='raster'||sp){const sig=q=>q.map(z=>z.px?z.px.join('/'):z.x+','+z.y).join(),k=fremdL.findIndex(f=>sig(f.l)===sig(fr));if(k>=0)fremdL.splice(k,1);if(fr.length)fremdL.push({zeit:jetzt,l:fr});if(fremdL.length>4)fremdL.shift()}const v={...(s.vorrat||{})},l=Object.entries(r.vorrat);const nRune=l.filter(([k])=>/-rune$/.test(k)).length;
    const nGem=l.filter(([k])=>/^uncut-/.test(k)).length;
    // Tafeln, Barya und Ultimatum haben eigene Werte und damit keinen festen Kurs
    const ez=Object.entries(r.einzel||{}).map(([k,n])=>[EINZELN[k]?.[n===1?0:1]||k,n]),keim=Object.keys(r.einzel||{}).filter(k=>KEIM[k]),eTxt=ez.length?`${ez.map(([n,z])=>`${z} ${n}`).join(', ')}: ${keim.length&&keim.length===ez.length?`Im Genesisbaum einpflanzen, das gibt ${keim.map(k=>KEIM[k]).join(' oder ')}`:`Der Preis hängt an den Werten. Maus darauf und ${s.tasteItem}`}`:'';
