@@ -13,6 +13,9 @@ let planWar='',planFertig=[];function plan(L){const d=o.leiter,k=JSON.stringify(
 const setz=(e,h)=>{if(e._h!==h){e._h=h;e.innerHTML=h}};
 function erf(x){const e=$('#x');setz(e,`<span>Stufe <b>${o.stufe}</b></span>${x?`<b class="pz"></b>${x.neu?'<b class="plus"></b>':''}`:''}`);$('#xl').hidden=!x;if(x){$('#xl u').style.setProperty('--p',x.p*100+'%');e.querySelector('.pz').textContent=pz(x.p)+' %';const n=e.querySelector('.plus');if(n)n.textContent=`+${pz(x.neu)} %`}}
 // Nur ueber der Nadel nimmt das Fenster die Maus an, sonst gehen Klicks ins Spiel
+// Verschieben: Zeile anfassen und ziehen
+function schieb(){const v=$('#v'),an=!!o?.schieben;v.hidden=!an;if(an){document.documentElement.style.setProperty('--z',o.z||1);$('#h').classList.add('zu');$('#l').hidden=true;$('#vn').hidden=!o.eigen;was=''}}
+{const v=$('#v');let an=false;v.onpointerdown=e=>{if(e.button||e.target.closest('button'))return;an=true;v.setPointerCapture(e.pointerId);api.ruf('hudZug','los')};v.onpointermove=()=>{if(an)api.ruf('hudZug','mit')};v.onpointerup=()=>{if(!an)return;an=false;api.ruf('hudZug','ende')};$('#vf').onclick=()=>api.ruf('hudFertig');$('#vn').onclick=()=>api.ruf('hudNormal')}
 let mausAn=false;document.addEventListener('mousemove',e=>{const an=!!e.target.closest?.('#los');if(an!==mausAn){mausAn=an;api.ruf('hudMaus',an)}});document.addEventListener('mouseleave',()=>{if(mausAn){mausAn=false;api.ruf('hudMaus',false)}});
 document.addEventListener('click',async e=>{if(!e.target.closest?.('#los'))return;mausAn=false;await api.ruf('hudMaus',false);api.ruf('leiterFest',false)});
 function mal(){const h=$('#h'),L=$('#l');document.documentElement.style.setProperty('--z',o?.z||1);if(o?.leiter){h.classList.add('zu');plan(L);return}L.hidden=true;planWar='';document.body.classList.toggle('ruhig',!!o?.ruhig);if(!o?.karte&&!o?.reise&&!o?.rast){h.classList.add('zu');return}h.classList.remove('zu');const r=o.reise,ra=o.rast,k=o.karte||r||{...ra,name:ra.zonen?'':'Sitzung'},neu=k.name+'|'+!!k.fertig+'|'+!!r;const K=$('#k'),weg=K.classList.contains('weg');
@@ -22,4 +25,4 @@ function mal(){const h=$('#h'),L=$('#l');document.documentElement.style.setPrope
   else if(x?.karten){c='';t=`${ikon('ziel')}<em>noch</em><b>${x.karten}</b><em>${x.karten===1?'Karte':'Karten'}</em>`}else if(n>1){c=n>=10?'heiss':'';t=`${ikon('schild')}<b>${n}</b><em>ohne Tod</em>`}else if(o.schnitt){c='';t=`${ikon('uhr')}<em>Schnitt</em><b>${mm(o.schnitt)}</b>`}
  s.className=c;setz(s,t);
  tick()}
-api.auf('hud',d=>{if(d?.raus){$('#l').className='raus';return}o=d;mal()});setInterval(tick,1000);
+api.auf('hud',d=>{if(d?.raus){$('#l').className='raus';return}o=d;schieb();if(!o?.schieben)mal()});setInterval(tick,1000);

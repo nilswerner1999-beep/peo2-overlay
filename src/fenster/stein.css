@@ -56,6 +56,7 @@ body.pa::after{background:var(--r2)}.pa header{background:none;border-bottom-col
 .neu #k{animation:krein .18s cubic-bezier(.2,.8,.2,1) both}@keyframes krein{from{opacity:0;transform:translateY(8px) scale(.98)}}
 /* Zeile ueber dem Erfahrungsbalken */
 #h{background:rgb(14 15 18/.92)!important;box-shadow:inset 0 0 0 1px var(--r1)!important;color:var(--kreide)!important}#h>span{--f:#e8ab5a!important}#h>span+span::before{background:var(--r2)!important}#h b,#h .n{color:var(--kreide)!important}#h .n{font-family:Hanken,"Segoe UI",sans-serif!important;font-weight:600}#h em{color:var(--nebel)!important}#h #k,#h #b{background:none!important}#h #k.fertig,#h #s.da{--f:#7cc796!important}#h #k.fertig b,#h #s.da b,#h .plus{color:var(--gut)!important}#h #s.warn{--f:#ee8277!important}#h #s.warn b{color:var(--schlecht)!important}#h #s.lohn b,#h #s.heiss b,#h .plus0{color:var(--gold)!important}#xl u{background:var(--gold)!important;box-shadow:none!important}#h .ak a.f{background:var(--gut)}#h .ak a.j{background:var(--gold);box-shadow:none}
+#h .n{line-height:1.35}
 /* Insel */
 .ins #s{background:var(--s1)!important}.ins #s::after{background:var(--r2)}.ins #n{background:var(--gold)}.ins #i span:not(.ka){color:var(--nebel)}
 /* Pop-ups im Grundthema. Die anderen Themen im Studio behalten ihre Farben */

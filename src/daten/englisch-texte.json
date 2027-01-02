@@ -5067,5 +5067,12 @@
 "Bei einer konnte ich die Stufe nicht lesen.": "I could not read the level of one.",
 "Bei {} konnte ich die Stufe nicht lesen.": "I could not read the level of {}.",
 "Gehört fest zu deinem Build und bleibt drin. Der Sondereffekt ist der Grund, nicht die einzelnen Werte, deshalb gibt es keine Note.": "Required by your build, so it stays. The special effect is the reason, not the single stats, so there is no score.",
-"Seine Werte liegen bei {} % der möglichen Spanne.": "Its stats are at {}% of the possible range."
+"Seine Werte liegen bei {} % der möglichen Spanne.": "Its stats are at {}% of the possible range.",
+"Ziehen zum Verschieben": "Drag to move",
+"Normaler Platz": "Default position",
+"Platz": "Position",
+"Im Spiel verschieben": "Move in game",
+"Die Zeile sitzt wieder unten": "The bar is back at the bottom",
+"Einmal probieren": "Worth one try",
+"{} ist die höchste Stufe. {}: {} hast du": "{} is the top tier. {}: you have {}"
 }
