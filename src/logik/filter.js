@@ -41,10 +41,12 @@ const STUFEN={entspannt:'Entspannt',lohnend:'Lohnend',spitze:'Nur Spitze'};const
 const GEMAB=s=>s>=72?15:s>=65?14:s>=58?13:0;
 // Selten gehandelt heisst: Der Kurs ist oft zu hoch. Dann zaehlt nur ein Drittel, ausser du hast den Preis selbst abgelesen
 const echt=k=>!k.eigen&&k.vol!==undefined&&k.vol<2?{...k,div:k.div/3}:k;
-function baue({kurse:kurse0,uniques,exProDiv,char,streng,stand,ex=null,kampagne=false,stumm=[],schwach=[],phiolen=[],gesperrt=[],regeln=null,gemBedarf=[]}){const kurse=kurse0.map(echt),out=[];const R4=regeln||RA;const st=alsStufe(streng);
+function baue({kurse:kurse0,uniques,exProDiv,char,streng,stand,ex=null,kampagne=false,stumm=[],schwach=[],phiolen=[],gesperrt=[],regeln=null,gemBedarf=[],mangel=[]}){const kurse=kurse0.map(echt),out=[];const R4=regeln||RA;const st=alsStufe(streng);
  const block=(titel,bed,stil,art='Show')=>out.push(`${art} # ${titel}`,...bed.map(b=>'\t'+b),...(art==='Hide'?[]:STIL[stil].filter(z=>!stumm.includes(famVon(stil))||!/^PlayAlert/.test(z)).map(z=>'\t'+z)),'');
  const viel=exProDiv/4,grad=(e,f)=>e>=viel?'viel':e>=20?f+'5':e>=5?f:e>=.5?f+'K':f+'0';
  const NAME={geld:'Waehrung',zutat:'Zutaten zum Craften',rune:'Runen und Seelenkerne',gemme:'Gemmen',karte:'Schluessel und Fragmente',keim:'Risse'};
+ // Was dir zum Craften ausgeht, faellt auf, auch wenn es am Markt wenig bringt
+ {const l=kurse.filter(k=>mangel.includes(k.id)&&EN.has(k.n)&&k.div*exProDiv<5).map(k=>k.n).sort();if(l.length)block('FUER MICH: Material, das dir zum Craften ausgeht',[`BaseType == ${q(l)}`],'ichK')}
  {const g=new Map();for(const k of kurse){if(!EN.has(k.n)||/^(Uncut|Waystone)/.test(k.n))continue;const e=k.div*exProDiv,f=GRUPPE[k.k]||'geld',s=grad(e,f),z=e>=viel?0:e>=20?1:e>=5?2:e>=.5?3:4,id=s==='viel'?s:z+f;if(!g.has(id))g.set(id,{s,z,f,l:new Set()});g.get(id).l.add(k.n)}
   // Stapel nach Gesamtwert: 8 Splitter zu 0,8 leuchten wie ein Fund fuer 6
   for(const [ziel,x] of [[20,'5'],[5,'']]){const s=new Map();for(const k of kurse){if(!EN.has(k.n)||/^(Uncut|Waystone)/.test(k.n))continue;const e=k.div*exProDiv,n=Math.ceil(ziel/e);if(e<=0||n<2||n>20)continue;const f=GRUPPE[k.k]||'geld',id=String(n).padStart(2,'0')+f;if(!s.has(id))s.set(id,{n,f,l:new Set()});s.get(id).l.add(k.n)}
@@ -64,7 +66,8 @@ function baue({kurse:kurse0,uniques,exProDiv,char,streng,stand,ex=null,kampagne=
   s('Sekhemas mit 4 Ebenen, bis 8 Punkte',BY,75,'karte5');s('Sekhemas mit 3 Ebenen, bis 6 Punkte',BY,60,'karte5');s('Sekhemas mit 2 Ebenen, bis 4 Punkte',BY,45,kampagne?'karte5':'karteK');s('Sekhemas mit einer Ebene',BY,0,kampagne?'karte':'karteK');
   s('Chaos ab Stufe 75, 10 Raeume, bis 6 Punkte',UL,75,'karte5');s('Chaos ab Stufe 65, starke Seelenkerne',UL,65,'karte');s('Chaos, kurz',UL,0,kampagne?'karte5':'karteK');
   s('besondere Barya',['Test of Cunning Barya','Test of Strength Barya','Test of Time Barya','Test of Will Barya'],0,'karte5');
-  block('Relikte fuer die Pruefung der Sekhemas',['Rarity Normal Magic',`BaseType == ${q(['Amphora Relic','Coffer Relic','Incense Relic','Seal Relic','Tapestry Relic','Urn Relic','Vase Relic'])}`],'karteK')}
+  {const RL=q(['Amphora Relic','Coffer Relic','Incense Relic','Seal Relic','Tapestry Relic','Urn Relic','Vase Relic']);block('Relikte mit Werten, F4 sagt dir ob sie taugen',['Rarity Magic Rare',`BaseType == ${RL}`],'karte')}
+  block('Relikte ohne Werte',['Rarity Normal',`BaseType == ${q(['Amphora Relic','Coffer Relic','Incense Relic','Seal Relic','Tapestry Relic','Urn Relic','Vase Relic'])}`],'karteK')}
  // Fruchtkeime aus Rissen. Der Reiche waechst zu Waehrung und Katalysatoren und ist selbst gut handelbar
  {const s=(t,b,stl,l)=>block(`Fruchtkeim: ${t}`,[...(l?['ItemLevel >= '+l]:[]),`BaseType == ${q(b)}`],stl),R=['Banded Wombgift','Ornate Wombgift','Signet Wombgift'];s('Reich, wird zu Waehrung',['Lavish Wombgift'],'keim5');s('Offenbarend, wird zu einem Bruchstein',['Revelatory Wombgift'],'keim');s('Ring, Amulett oder Guertel mit Spitzenstufen',R,'keim',82);s('Ring, Amulett oder Guertel',R,'keimK')}
  const ub={};for(const u of uniques)if(EN.has(u.b)&&!u.c&&u.div>=.5&&(u.z||0)>=5)ub[u.b]=1;const ul=Object.keys(ub).sort();if(ul.length)block('Einzigartig, kann viel wert sein',['Rarity Unique',`BaseType == ${q(ul)}`],'viel');
@@ -117,7 +120,8 @@ function baue({kurse:kurse0,uniques,exProDiv,char,streng,stand,ex=null,kampagne=
  block('Wegsteine, hoechste Stufen',['Class == "Waystones"','WaystoneTier >= 14'],'karte');
  for(let t=15;t>=6;t--)block(`Wegsteine weit unter deiner Karte (Stufe ${t})`,['Class == "Waystones"',`AreaLevel >= ${64+t}`,`WaystoneTier <= ${t-5}`],spitze?null:'schrott',spitze?'Hide':'Show');
  for(let t=15;t>=3;t--)block(`Wegsteine unter deiner Karte (Stufe ${t})`,['Class == "Waystones"',`AreaLevel >= ${64+t}`,`WaystoneTier <= ${t-2}`],'karteK');
- block('Wegsteine',['Class == "Waystones"'],'karte');block('Tafeln',['BaseType "Tablet"'],'karte');
+ block('Wegsteine',['Class == "Waystones"'],'karte');// Tafeln: Ritual, Abgrund und Riss tragen die gesuchtesten Werte. Weisse sind nur zum Selbermachen
+ block('Tafeln mit den gesuchtesten Werten: Ritual, Abgrund, Riss',['Rarity Magic Rare','BaseType == "Abyss Tablet" "Breach Tablet" "Ritual Tablet"'],'karte5');block('Tafeln mit Werten',['Rarity Magic Rare','BaseType "Tablet"'],'karte');block('Tafeln ohne Werte',['BaseType "Tablet"'],'karteK');
  // Zerlegen nur markieren, wenn es sich nach derselben Rechnung lohnt wie auf der Karte
  {const V=require('./weiter'),ab=V.abWert(),pr=ex||(n=>{const k=kurse.find(k=>k.id===n);return k?k.div*exProDiv:null}),zw=['Wands','Staves','Sceptres'],rk=ALLE.filter(c=>[...RUEST,'Bucklers','Targes','Crest Shields','Tower Shields','Foci'].includes(c)),wk=ALLE.filter(c=>!rk.includes(c)&&!zw.includes(c)&&!SCHMUCK.includes(c)&&c!=='Quivers'),rar='Rarity Normal Magic Rare';
   for(const [n,kl,o] of [['Ruestung',rk,'scrap'],['Waffen',wk,'whetstone'],['Zauberwaffen',zw,'etcher']]){const p=pr(o)||0;if(!p)continue;const min=Math.max(1,Math.ceil(5*ab/p-1e-9));for(const qu of [...new Set([20,15,10,5,min])].filter(x=>x>=min&&x<=20).sort((a,b)=>b-a)){const v=qu/5*p;block(`Zerlegen lohnt: ${n} ab ${qu} % Qualitaet, ca. ${v.toFixed(1)} Erhabene`,[`Quality >= ${qu}`,rar,`Class == ${q(kl)}`],v>=4?'geldK':'zeit')}}
