@@ -3,7 +3,7 @@ const {BrowserWindow,ipcMain}=require('electron');const fs=require('fs'),path=re
 module.exports=async({app,panel,karte,mini,protokoll,problem,win,dienst,screen,clipboard,SPIEL,kills,fuehren,bilder,show})=>{
  /* Die Testbilder bleiben aus dem Installer */const DT=fs.existsSync(path.resolve('src/daten/testbild.png'))?path.resolve('src/daten'):path.join(__dirname,'daten');const aus=path.resolve('selbsttest');fs.mkdirSync(aus,{recursive:true});const log=[];const ok=(n,b,x='')=>{log.push(`${b?'OK    ':'FEHLER'} ${n} ${x}`);console.log(log.at(-1));fs.writeFileSync(path.join(aus,'ergebnis.txt'),log.join('\n'))};const w=ms=>new Promise(f=>setTimeout(f,ms));
  dienst.profil('behalten');dienst.tour('4');await panel.webContents.executeJavaScript(`document.querySelector('#tour')?.remove();document.body.classList.remove('tour')`).catch(()=>{});
- const bild=async(f,n)=>fs.writeFileSync(path.join(aus,n+'.png'),(await f.webContents.capturePage()).toPNG());
+ /* Von einem verdeckten Fenster kommt nie ein Bild zurueck. Dann weiter, statt ewig zu warten */const bild=async(f,n)=>{const b=await Promise.race([f.webContents.capturePage(),new Promise(z=>setTimeout(z,6000,null))]);if(b)fs.writeFileSync(path.join(aus,n+'.png'),b.toPNG())};
  try{
   const proben=JSON.parse(fs.readFileSync(path.join(__dirname,'daten','proben.json'),'utf8'));
   const g=new BrowserWindow({width:900,height:600,title:SPIEL,webPreferences:{nodeIntegration:true,contextIsolation:false}});g.on('page-title-updated',e=>e.preventDefault());
