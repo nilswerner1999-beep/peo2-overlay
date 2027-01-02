@@ -7,6 +7,8 @@ function entscheide(o,k){const i=o.ich,m=o.markt,p=o.preis,vw=o.verwerten,A=(far
  if(o.angelegt||o.fehler)return null;
  if(/trägst/.test(i?.titel||''))return A('grau','Angelegt','trägst du gerade');
  const wert=p&&p.wert!==null&&p.wert!==undefined&&!p.unsicher?p.wert:null,teuer=wert!==null&&wert>=k.div/4;
+ // Juwel mit Stufen auf eine Fertigkeit, die du benutzt: fuer dich viel mehr wert als das Gold vom Haendler
+ if(o.juwel?.skill&&!teuer)return A('gruen','Einsetzen',`+${o.juwel.stufe} ${o.juwel.stufe===1?'Stufe':'Stufen'} für „${o.juwel.skill}“${o.juwel.offen?', deine Fassung ist frei':''}`);
  const plus=i?.build?i.build:i?.prozent>100?'mehr als doppelt so gut':i?.prozent!==undefined?`+${i.prozent} % für dich`:'';
  if(o.gemme?.wohin&&!teuer){const w=o.gemme.wohin,f=w.find(x=>!x.ok);return f?A('gruen','Einbauen',`in „${f.f}“`):A('grau','Schon drin',`in „${w[0].f}“`)}
  if(p?.boerse&&p.unsicher)return A('gold','Im Markt nachsehen','wird selten gehandelt');
@@ -36,9 +38,9 @@ function entscheide(o,k){const i=o.ich,m=o.markt,p=o.preis,vw=o.verwerten,A=(far
  if(o.istTeil)return A('grau','Liegen lassen',vw?`Schon im Inventar? ${vw.haupt.t}${/Scherbe|scherbe/.test(vw.haupt.e)?', nur für Scherben':''}`:'');
  // Alles andere: Juwelen, Flaeschchen, Wegsteine, Tafeln, Quest
  if(o.art==='Map')return i?.status==='rot'?A('lila','Vorsicht',i.titel.replace(/^Vorsicht, /,'')):A('lila','Spielen',i?.status==='gelb'?'ein gefährlicher Modifikator':'keine gefährlichen Modifikatoren');
- if(o.art==='Jewel'&&i?.status==='gruen')return A('gruen','Einsetzen','passt zu deinem Charakter');
+ if(o.art==='Jewel'&&i?.status==='gruen')return A('gruen','Einsetzen',o.juwel?.offen?'passt gut, deine Juwelenfassung ist frei':'passt zu deinem Charakter');
  if(m?.status==='gelb')return A('gold','Verkaufen','vorher im Markt den Preis prüfen');
- if(o.art==='Jewel'&&i?.status==='gelb')return A('gruen','Einsetzen','brauchbar, wenn ein Platz frei ist');
+ if(o.art==='Jewel'&&i?.status==='gelb')return A('gruen','Einsetzen',o.juwel?.offen?'brauchbar, deine Juwelenfassung ist frei':'brauchbar, wenn ein Platz frei ist');
  if(o.flasche&&i.status==='offen')return A('offen','Erst vergleichen',i.titel);if(o.flasche||o.phiole)return A('grau','Liegen lassen',i.titel);
  if((o.art==='Flask'||o.art==='Charm')&&i?.status==='gelb')return A('gruen','Behalten',i.titel);
  if(o.quest)return A('gruen','Behalten','Quest-Gegenstand');
